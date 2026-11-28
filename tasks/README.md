@@ -17,7 +17,7 @@
 | `M01-05` | Integrated | `codex/m01-05`, implementation commit `82eb2e845dc6fc84978bd5b24d12ae4086e6b5fd`, [PR #6](https://github.com/guangtian0330/personalFinance/pull/6), merge `70bbc052ed8742d164d0b69831ce6324940fa3ab`; exact-head Ubuntu/Windows CI passed. |
 | `M01-06` | Integrated | `codex/m01-06`, task commit `126fc48219f1e231fb7359e713c27e72e93e8242`, [PR #9](https://github.com/guangtian0330/personalFinance/pull/9), merge `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d`; [exact-head Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46099733443) and independent review passed. |
 | `M02-01` | Integrated | [PR #11](https://github.com/guangtian0330/personalFinance/pull/11), task commit `fff685cef71a7806b1ba77d0c2aa8f4785d30e4c`, merge `0bf0712e87ff85b2b88691a4a82f215f1d2fd86a`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46165387485) and independent review passed. |
-| `M02-02` | Verified locally | Product owner confirmed the overlap and snapshot rules in ADR-0003. Additive alignment executed under standing preauthorization. Linux gates and independent review passed. |
+| `M02-02` | Integrated | [PR #13](https://github.com/guangtian0330/personalFinance/pull/13), task commit `27387480eb0f442cb46dad668afbcb5ae26cbbc5`, merge `4ed94dfb9463d37e44988743b163e82f166c2bd9`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46171211986) and independent review passed. ADR-0003 records the user-confirmed product rule. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly
