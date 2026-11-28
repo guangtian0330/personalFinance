@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is locally Verified. Integration requires the implementation PR and exact-SHA Ubuntu and Windows CI.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). The next Step is M02-02.
 
 ## Permanent progress checklist and full Step status
 
@@ -35,7 +35,7 @@ SHAs are not written into their own commit.
 | --- | --- | ---: |
 | M00 | Foundation | 5/5 Integrated |
 | M01 | Ledger | 6/6 Integrated |
-| M02 | Budget | 0/5 Integrated |
+| M02 | Budget | 1/5 Integrated |
 | M03 | Onboarding | 0/5 Integrated |
 | M04 | Goals | 0/6 Integrated |
 | M05 | Allocation | 0/6 Integrated |
@@ -59,7 +59,7 @@ SHAs are not written into their own commit.
 | M01-04 | Ledger REST endpoints and idempotency | M01-03 | Integrated | [PR #5](https://github.com/guangtian0330/personalFinance/pull/5), commit `a291f8a0dab79c2e1e6eb547df61094ff8b2d157`, merge `085b48dee46d1d37334b073e73b18c558914dce3`; Ubuntu + Windows CI passed |
 | M01-05 | Accounts and transactions UI | M01-04 | Integrated | [PR #6](https://github.com/guangtian0330/personalFinance/pull/6), implementation commit `82eb2e845dc6fc84978bd5b24d12ae4086e6b5fd`, status commit `1facd75342b2dd5273b330f73a0ae4597c840c83`, merge commit `70bbc052ed8742d164d0b69831ce6324940fa3ab`; exact-SHA CI run 45540761957 passed Ubuntu and Windows |
 | M01-06 | Ledger reconciliation and currency regression suite | M01-05 | Integrated | [PR #9](https://github.com/guangtian0330/personalFinance/pull/9), task commit `126fc48219f1e231fb7359e713c27e72e93e8242`, merge `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d`; [exact-head Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46099733443) and independent review passed |
-| M02-01 | Default financial category trees | M01-06 | Verified | Local format, lint, typecheck, full test and Chromium E2E passed. Independent review passed. |
+| M02-01 | Default financial category trees | M01-06 | Integrated | [PR #11](https://github.com/guangtian0330/personalFinance/pull/11), merge `0bf0712e87ff85b2b88691a4a82f215f1d2fd86a`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-02 | Budget period/version domain | M02-01 | Pending | Not started |
 | M02-03 | Budget actual and variance query | M02-02 | Pending | Not started |
 | M02-04 | Budget UI and monthly overview | M02-03 | Pending | Not started |
@@ -846,3 +846,7 @@ outcome and the next authorization gate are recorded at the top of this file.
 - Independent code review passed after the upgrade fixture was added. The
   reviewer verified that both earlier migrations and the M01-06 regression
   file are unchanged. The user-designated manual review gate is satisfied.
+- [PR #11](https://github.com/guangtian0330/personalFinance/pull/11) merged into
+  `main` as `0bf0712e87ff85b2b88691a4a82f215f1d2fd86a`.
+  Both Ubuntu and Windows passed [GitHub Actions run 46165387485](https://github.com/guangtian0330/personalFinance/actions/runs/46165387485)
+  for exact PR head `fff685cef71a7806b1ba77d0c2aa8f4785d30e4c`.
