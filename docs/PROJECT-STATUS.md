@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). The next Step is M02-02.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is locally Verified.
 
 ## Permanent progress checklist and full Step status
 
@@ -60,7 +60,7 @@ SHAs are not written into their own commit.
 | M01-05 | Accounts and transactions UI | M01-04 | Integrated | [PR #6](https://github.com/guangtian0330/personalFinance/pull/6), implementation commit `82eb2e845dc6fc84978bd5b24d12ae4086e6b5fd`, status commit `1facd75342b2dd5273b330f73a0ae4597c840c83`, merge commit `70bbc052ed8742d164d0b69831ce6324940fa3ab`; exact-SHA CI run 45540761957 passed Ubuntu and Windows |
 | M01-06 | Ledger reconciliation and currency regression suite | M01-05 | Integrated | [PR #9](https://github.com/guangtian0330/personalFinance/pull/9), task commit `126fc48219f1e231fb7359e713c27e72e93e8242`, merge `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d`; [exact-head Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46099733443) and independent review passed |
 | M02-01 | Default financial category trees | M01-06 | Integrated | [PR #11](https://github.com/guangtian0330/personalFinance/pull/11), merge `0bf0712e87ff85b2b88691a4a82f215f1d2fd86a`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M02-02 | Budget period/version domain | M02-01 | Pending | Not started |
+| M02-02 | Budget period/version domain | M02-01 | Verified | Product overlap rule approved. Local checks and independent review passed. |
 | M02-03 | Budget actual and variance query | M02-02 | Pending | Not started |
 | M02-04 | Budget UI and monthly overview | M02-03 | Pending | Not started |
 | M02-05 | Budget/ledger cross-module regression | M02-04 | Pending | Not started |
@@ -850,3 +850,24 @@ outcome and the next authorization gate are recorded at the top of this file.
   `main` as `0bf0712e87ff85b2b88691a4a82f215f1d2fd86a`.
   Both Ubuntu and Windows passed [GitHub Actions run 46165387485](https://github.com/guangtian0330/personalFinance/actions/runs/46165387485)
   for exact PR head `fff685cef71a7806b1ba77d0c2aa8f4785d30e4c`.
+
+## M02-02 budget periods and version evidence
+
+- The original Step left period overlap open. The user confirmed on 2026-11-28
+  that annual and monthly budgets may be active together and that only one
+  version may be active for each workspace, currency, period type and period.
+  Activation retains the prior version and lines as a snapshot. See
+  [ADR-0003](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0003-budget-period-versions.md).
+- The additive schema and budget contract alignment were executed under the
+  user's standing preauthorization clauses 1–6 (按长期预授权执行).
+  Existing endpoints, migrations and regression suites were preserved.
+- Synthetic SQLite tests cover annual and monthly coexistence, currency and
+  workspace isolation, draft revisions, amount precision, rejected writes and
+  rollback, supersession, direct snapshot replacement rejection, and reopen.
+- Cloud Linux with Node 24.22.1, pnpm 11.25.0 and system Chromium 156 passed
+  `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (48 regression, 46 Vitest and 2 harness), and
+  `pnpm test:e2e --config /workspace/.finpath-toolchain/playwright.system.config.mjs`
+  (12 cases).
+- Independent review passed after fixes for SQLite replacement protection and
+  D1 bind limits. The user-designated manual review gate is satisfied.

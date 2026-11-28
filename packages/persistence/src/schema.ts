@@ -4,6 +4,7 @@ import {
   customType,
   foreignKey,
   index,
+  integer,
   primaryKey,
   sqliteTable,
   text,
@@ -187,6 +188,92 @@ export const postings = sqliteTable(
   ],
 );
 
+export const budgetVersions = sqliteTable(
+  'budget_versions',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    id: text('id').notNull(),
+    periodType: text('period_type', { enum: ['monthly', 'annual'] }).notNull(),
+    periodStart: text('period_start').notNull(),
+    periodEnd: text('period_end').notNull(),
+    currency: text('currency', { enum: ['CAD', 'CNY', 'JPY'] }).notNull(),
+    version: integer('version').notNull(),
+    revision: integer('revision').notNull().default(1),
+    state: text('state', { enum: ['draft', 'active', 'superseded'] })
+      .notNull()
+      .default('draft'),
+    effectiveAt: text('effective_at'),
+    createdBy: text('created_by').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.id] }),
+    uniqueIndex('budget_versions_number_uq').on(
+      table.workspaceId,
+      table.currency,
+      table.periodType,
+      table.periodStart,
+      table.periodEnd,
+      table.version,
+    ),
+    uniqueIndex('budget_versions_active_uq')
+      .on(table.workspaceId, table.currency, table.periodType, table.periodStart, table.periodEnd)
+      .where(sql`${table.state} = 'active'`),
+    index('budget_versions_workspace_period_idx').on(
+      table.workspaceId,
+      table.periodStart,
+      table.periodEnd,
+    ),
+    check('budget_versions_currency_ck', sql`${table.currency} ${currencyCheck}`),
+    check(
+      'budget_versions_state_ck',
+      sql`
+      (${table.state} = 'draft' AND ${table.effectiveAt} IS NULL)
+      OR (${table.state} IN ('active', 'superseded') AND ${table.effectiveAt} IS NOT NULL)
+    `,
+    ),
+    check('budget_versions_numbers_ck', sql`${table.version} >= 1 AND ${table.revision} >= 1`),
+    check(
+      'budget_versions_period_ck',
+      sql`
+      ${table.periodStart} GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-01'
+      AND ${table.periodEnd} GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-01'
+      AND COALESCE(
+        (${table.periodType} = 'monthly' AND ${table.periodEnd} = date(${table.periodStart}, '+1 month'))
+        OR (${table.periodType} = 'annual' AND substr(${table.periodStart}, 6) = '01-01'
+          AND ${table.periodEnd} = date(${table.periodStart}, '+1 year')), 0
+      )
+    `,
+    ),
+  ],
+);
+
+export const budgetLines = sqliteTable(
+  'budget_lines',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    versionId: text('version_id').notNull(),
+    categoryId: text('category_id').notNull(),
+    plannedMinor: int64Money('planned_minor').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.versionId, table.categoryId] }),
+    foreignKey({
+      columns: [table.workspaceId, table.versionId],
+      foreignColumns: [budgetVersions.workspaceId, budgetVersions.id],
+    }),
+    foreignKey({
+      columns: [table.workspaceId, table.categoryId],
+      foreignColumns: [categories.workspaceId, categories.id],
+    }),
+    check(
+      'budget_lines_amount_ck',
+      sql`typeof(${table.plannedMinor}) = 'integer' AND ${table.plannedMinor} >= 0`,
+    ),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -195,4 +282,6 @@ export const persistenceSchema = {
   journalTransactions,
   categories,
   postings,
+  budgetVersions,
+  budgetLines,
 };

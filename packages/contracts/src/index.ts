@@ -164,3 +164,25 @@ export type AccountResponse = z.infer<typeof AccountResponseSchema>;
 export type CreateTransactionRequest = z.infer<typeof CreateTransactionRequestSchema>;
 export type TransactionResponse = z.infer<typeof TransactionResponseSchema>;
 export type TransactionPageResponse = z.infer<typeof TransactionPageResponseSchema>;
+
+const BudgetPeriodShape = {
+  periodType: z.enum(['monthly', 'annual']),
+  periodStart: z.iso.date(),
+  periodEnd: z.iso.date(),
+};
+const BudgetLineSchema = z.strictObject({
+  categoryId: CategoryIdSchema,
+  planned: AmountSchema,
+});
+export const BudgetDraftSchema = z.strictObject({
+  ...BudgetPeriodShape,
+  currency: CurrencySchema,
+  lines: z.array(BudgetLineSchema),
+});
+export const BudgetVersionSchema = BudgetDraftSchema.extend({
+  id: z.string().min(1),
+  version: z.number().int().positive(),
+  revision: z.number().int().positive(),
+  state: z.enum(['draft', 'active', 'superseded']),
+  effectiveAt: TimestampSchema.nullable(),
+});

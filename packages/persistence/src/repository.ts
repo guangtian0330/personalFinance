@@ -1,4 +1,11 @@
-import type { Account, CategoryFlowType, JournalTransaction } from '@finpath/core';
+import type {
+  Account,
+  BudgetDraft,
+  BudgetLine,
+  BudgetVersion,
+  CategoryFlowType,
+  JournalTransaction,
+} from '@finpath/core';
 
 export interface JournalCursor {
   readonly occurredAt: string;
@@ -50,4 +57,26 @@ export interface CategoryRepository {
   create(workspaceId: string, id: string, input: NewCategory): Promise<Category | undefined>;
   edit(workspaceId: string, id: string, input: CategoryEdit): Promise<Category | undefined>;
   archive(workspaceId: string, id: string, archivedAt: string): Promise<Category | undefined>;
+}
+
+export interface BudgetRepository {
+  createDraft(
+    workspaceId: string,
+    createdBy: string,
+    id: string,
+    input: BudgetDraft,
+  ): Promise<void>;
+  replaceDraftLines(
+    workspaceId: string,
+    id: string,
+    expectedRevision: number,
+    lines: readonly BudgetLine[],
+  ): Promise<void>;
+  activate(
+    workspaceId: string,
+    id: string,
+    expectedRevision: number,
+    effectiveAt: string,
+  ): Promise<void>;
+  get(workspaceId: string, id: string): Promise<BudgetVersion | null>;
 }

@@ -3,9 +3,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { drizzle } from 'drizzle-orm/d1';
+import { createBudgetRepository } from './budgets.js';
 import { createCategoryRepository } from './categories.js';
 import { createLedgerRepository } from './ledger.js';
-import type { CategoryRepository, LedgerRepository } from './repository.js';
+import type { BudgetRepository, CategoryRepository, LedgerRepository } from './repository.js';
 import { persistenceSchema } from './schema.js';
 import type { PersistenceDatabase } from './accounts.js';
 
@@ -91,6 +92,7 @@ const migrationPaths = [
   new URL('../migrations/0000_m01_02_base_schema.sql', import.meta.url),
   new URL('../migrations/0001_m01_04_idempotency.sql', import.meta.url),
   new URL('../migrations/0002_m02_01_categories.sql', import.meta.url),
+  new URL('../migrations/0003_m02_02_budgets.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -103,6 +105,7 @@ export function openLocalLedger(options: {
 }): {
   readonly ledger: LedgerRepository;
   readonly categories: CategoryRepository;
+  readonly budgets: BudgetRepository;
   close(): void;
 } {
   const databasePath = resolve(options.databasePath ?? defaultLocalDatabasePath());
@@ -121,6 +124,7 @@ export function openLocalLedger(options: {
     return {
       ledger: createLedgerRepository(database),
       categories: createCategoryRepository(database),
+      budgets: createBudgetRepository(database),
       close() {
         native.close();
       },
@@ -150,6 +154,8 @@ function applyMigrations(database: DatabaseSync): void {
     if (!postingColumns.some((column) => column.name === 'category_id')) {
       executeMigration(database, migrationPaths[2]);
     }
+    const budgetColumns = database.prepare('PRAGMA table_info(budget_versions)').all();
+    if (budgetColumns.length === 0) executeMigration(database, migrationPaths[3]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');
