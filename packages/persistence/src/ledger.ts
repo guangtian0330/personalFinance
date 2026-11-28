@@ -86,6 +86,7 @@ export async function getTransaction(
       transactionId: postings.transactionId,
       accountId: postings.accountId,
       side: postings.side,
+      categoryId: postings.categoryId,
       amountMinor: sql<string>`CAST(${postings.amountMinor} AS TEXT)`,
       currency: postings.currency,
     })
@@ -103,6 +104,7 @@ export async function getTransaction(
     reversalOfId: row.reversalOfId,
     postings: entries.map(
       (entry): Posting => ({
+        ...(entry.categoryId === null ? {} : { categoryId: entry.categoryId }),
         id: entry.id,
         workspaceId: entry.workspaceId,
         transactionId: entry.transactionId,
@@ -164,6 +166,7 @@ export async function createJournalAtomically(
   });
   const postingInsert = db.insert(postings).values(
     transaction.postings.map((posting) => ({
+      categoryId: posting.categoryId,
       id: posting.id,
       workspaceId: posting.workspaceId,
       transactionId: posting.transactionId,

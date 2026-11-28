@@ -15,6 +15,13 @@
       "when": 1793763830676,
       "tag": "0001_m01_04_idempotency",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795883167343,
+      "tag": "0002_m02_01_categories",
+      "breakpoints": true
     }
   ]
 }

@@ -3,8 +3,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { drizzle } from 'drizzle-orm/d1';
+import { createCategoryRepository } from './categories.js';
 import { createLedgerRepository } from './ledger.js';
-import type { LedgerRepository } from './repository.js';
+import type { CategoryRepository, LedgerRepository } from './repository.js';
 import { persistenceSchema } from './schema.js';
 import type { PersistenceDatabase } from './accounts.js';
 
@@ -89,6 +90,7 @@ const localRoot = findWorkspaceRoot(dirname(fileURLToPath(import.meta.url)));
 const migrationPaths = [
   new URL('../migrations/0000_m01_02_base_schema.sql', import.meta.url),
   new URL('../migrations/0001_m01_04_idempotency.sql', import.meta.url),
+  new URL('../migrations/0002_m02_01_categories.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -100,6 +102,7 @@ export function openLocalLedger(options: {
   readonly seedDemoWorkspace: boolean;
 }): {
   readonly ledger: LedgerRepository;
+  readonly categories: CategoryRepository;
   close(): void;
 } {
   const databasePath = resolve(options.databasePath ?? defaultLocalDatabasePath());
@@ -117,6 +120,7 @@ export function openLocalLedger(options: {
     const database = drizzle(client, { schema: persistenceSchema }) as PersistenceDatabase;
     return {
       ledger: createLedgerRepository(database),
+      categories: createCategoryRepository(database),
       close() {
         native.close();
       },
@@ -139,6 +143,17 @@ function applyMigrations(database: DatabaseSync): void {
   const journalColumns = database.prepare('PRAGMA table_info(journal_transactions)').all();
   if (!journalColumns.some((column) => column.name === 'request_hash')) {
     executeMigration(database, migrationPaths[1]);
+  }
+  database.exec('BEGIN IMMEDIATE');
+  try {
+    const postingColumns = database.prepare('PRAGMA table_info(postings)').all();
+    if (!postingColumns.some((column) => column.name === 'category_id')) {
+      executeMigration(database, migrationPaths[2]);
+    }
+    database.exec('COMMIT');
+  } catch (error) {
+    database.exec('ROLLBACK');
+    throw error;
   }
 }
 

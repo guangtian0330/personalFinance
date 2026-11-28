@@ -125,6 +125,34 @@ export const journalTransactions = sqliteTable(
   ],
 );
 
+export const categories = sqliteTable(
+  'categories',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    id: text('id').notNull(),
+    parentId: text('parent_id'),
+    flowType: text('flow_type', { enum: ['income', 'expense'] }).notNull(),
+    slug: text('slug').notNull(),
+    name: text('name').notNull(),
+    archivedAt: text('archived_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.id] }),
+    uniqueIndex('categories_workspace_flow_slug_uq').on(
+      table.workspaceId,
+      table.flowType,
+      table.slug,
+    ),
+    foreignKey({
+      columns: [table.workspaceId, table.parentId],
+      foreignColumns: [table.workspaceId, table.id],
+    }),
+    check('categories_flow_ck', sql`${table.flowType} IN ('income', 'expense')`),
+  ],
+);
+
 export const postings = sqliteTable(
   'postings',
   {
@@ -133,6 +161,7 @@ export const postings = sqliteTable(
     transactionId: text('transaction_id').notNull(),
     accountId: text('account_id').notNull(),
     side: text('side').notNull(),
+    categoryId: text('category_id'),
     amountMinor: int64Money('amount_minor').notNull(),
     currency: text('currency').notNull(),
   },
@@ -164,5 +193,6 @@ export const persistenceSchema = {
   memberships,
   accounts,
   journalTransactions,
+  categories,
   postings,
 };

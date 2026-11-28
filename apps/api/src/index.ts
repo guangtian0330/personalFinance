@@ -1,6 +1,9 @@
 import {
   API_PREFIX,
   AccountResponseSchema,
+  CategoryResponseSchema,
+  CreateCategoryRequestSchema,
+  EditCategoryRequestSchema,
   CreateTransactionRequestSchema,
   EmptyQuerySchema,
   HealthCheckRequestSchema,
@@ -21,7 +24,7 @@ import {
   toJsonMoney,
 } from '@finpath/core';
 import type { JournalTransaction } from '@finpath/core';
-import type { LedgerRepository } from '@finpath/persistence/repository';
+import type { CategoryRepository, LedgerRepository } from '@finpath/persistence/repository';
 import { Hono } from 'hono';
 import { ApiFailure, errorResponse, type ApiEnvironment } from './errors.ts';
 import {
@@ -35,7 +38,10 @@ import {
 
 export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
-  dependencies: { readonly ledger?: LedgerRepository } = {},
+  dependencies: {
+    readonly ledger?: LedgerRepository;
+    readonly categories?: CategoryRepository;
+  } = {},
 ) {
   // Construct before listening: unsafe mock configurations fail at startup.
   const authProvider = createAuthProvider(authConfig);
@@ -122,6 +128,59 @@ export function createApp(
       }),
     );
     return context.json(response);
+  });
+
+  const categoryPath = `${API_PREFIX}/private/categories`;
+  app.get(categoryPath, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    const categories = dependencies.categories;
+    if (!categories) throw new ApiFailure('INTERNAL_ERROR');
+    const items = await categories.list(workspaceId);
+    return context.json(items.map((item) => CategoryResponseSchema.parse(item)));
+  });
+
+  app.post(categoryPath, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    const categories = dependencies.categories;
+    if (!categories) throw new ApiFailure('INTERNAL_ERROR');
+    const parsed = CreateCategoryRequestSchema.safeParse(await readCategoryJson(context.req.raw));
+    if (!parsed.success) throw new ApiFailure('INVALID_REQUEST');
+    const category = await categoryWrite(() =>
+      categories.create(workspaceId, crypto.randomUUID(), {
+        ...parsed.data,
+        parentId: parsed.data.parentId ?? null,
+      }),
+    );
+    return context.json(CategoryResponseSchema.parse(category), 201);
+  });
+
+  app.patch(`${categoryPath}/:id`, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    const categories = dependencies.categories;
+    if (!categories) throw new ApiFailure('INTERNAL_ERROR');
+    const parsed = EditCategoryRequestSchema.safeParse(await readCategoryJson(context.req.raw));
+    if (!parsed.success) throw new ApiFailure('INVALID_REQUEST');
+    const { name, parentId } = parsed.data;
+    const category = await categoryWrite(() =>
+      categories.edit(workspaceId, context.req.param('id'), {
+        name,
+        ...(parentId === undefined ? {} : { parentId }),
+      }),
+    );
+    return context.json(CategoryResponseSchema.parse(category));
+  });
+
+  app.post(`${categoryPath}/:id/archive`, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    const categories = dependencies.categories;
+    if (!categories) throw new ApiFailure('INTERNAL_ERROR');
+    const category = await categories.archive(
+      workspaceId,
+      context.req.param('id'),
+      new Date().toISOString(),
+    );
+    if (!category) throw new ApiFailure('NOT_FOUND');
+    return context.json(CategoryResponseSchema.parse(category));
   });
 
   app.get(`${API_PREFIX}/private/transactions`, async (context) => {
@@ -246,12 +305,28 @@ export function createApp(
       throw error;
     }
 
+    if (request.kind !== 'transfer' && request.categoryId !== undefined) {
+      const categoryId = request.categoryId;
+      const accountId =
+        request.kind === 'income' ? request.incomeAccountId : request.expenseAccountId;
+      transaction = {
+        ...transaction,
+        postings: transaction.postings.map((posting) =>
+          posting.accountId === accountId ? { ...posting, categoryId } : posting,
+        ),
+      };
+    }
     try {
       await ledger.createAtomically(transaction, idempotencyKey, requestHash);
-    } catch {
+    } catch (error) {
       // A concurrent request may have committed the same workspace/key first.
       const raced = await ledger.findByIdempotencyKey(auth.workspaceId, idempotencyKey);
-      if (!raced) throw new ApiFailure('INTERNAL_ERROR');
+      if (!raced) {
+        if (hasDatabaseMessage(error, 'invalid posting category')) {
+          throw new ApiFailure('UNPROCESSABLE_ENTITY');
+        }
+        throw new ApiFailure('INTERNAL_ERROR');
+      }
       if (raced.requestHash !== requestHash) throw new ApiFailure('CONFLICT');
       return context.json(
         TransactionResponseSchema.parse(toTransactionResponse(raced.transaction)),
@@ -304,6 +379,7 @@ function toTransactionResponse(transaction: {
   description: string;
   reversalOfId: string | null;
   postings: readonly {
+    categoryId?: string;
     id: string;
     accountId: string;
     side: string;
@@ -319,6 +395,7 @@ function toTransactionResponse(transaction: {
     description: transaction.description,
     reversalOfId: transaction.reversalOfId,
     postings: transaction.postings.map((posting) => ({
+      ...(posting.categoryId === undefined ? {} : { categoryId: posting.categoryId }),
       id: posting.id,
       accountId: posting.accountId,
       side: posting.side as 'debit' | 'credit',
@@ -376,6 +453,43 @@ function decodeCursor(value: string): { occurredAt: string; id: string } | null 
   } catch {
     return null;
   }
+}
+
+async function readCategoryJson(request: Request): Promise<unknown> {
+  if (
+    request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json'
+  ) {
+    throw new ApiFailure('INVALID_REQUEST');
+  }
+  try {
+    return await request.json();
+  } catch {
+    throw new ApiFailure('INVALID_REQUEST');
+  }
+}
+
+function hasDatabaseMessage(error: unknown, message: string): boolean {
+  for (let current = error; current instanceof Error; current = current.cause) {
+    if (current.message.includes(message)) return true;
+  }
+  return false;
+}
+
+async function categoryWrite<T>(write: () => Promise<T | undefined>): Promise<T> {
+  let category: T | undefined;
+  try {
+    category = await write();
+  } catch (error) {
+    if (hasDatabaseMessage(error, 'invalid category')) {
+      throw new ApiFailure('UNPROCESSABLE_ENTITY');
+    }
+    if (hasDatabaseMessage(error, 'UNIQUE constraint failed: categories.')) {
+      throw new ApiFailure('CONFLICT');
+    }
+    throw error;
+  }
+  if (!category) throw new ApiFailure('NOT_FOUND');
+  return category;
 }
 
 export default createApp();

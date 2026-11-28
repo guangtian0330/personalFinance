@@ -1,6 +1,6 @@
 # FinPath project status
 
-Updated: 2026-11-27 (America/Toronto).
+Updated: 2026-11-28 (America/Toronto).
 
 ## Current stage
 
@@ -20,7 +20,7 @@ Updated: 2026-11-27 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- Next task in sequence: M02-01 remains unstarted.
+- M02-01 is locally Verified. Integration requires the implementation PR and exact-SHA Ubuntu and Windows CI.
 
 ## Permanent progress checklist and full Step status
 
@@ -34,7 +34,7 @@ SHAs are not written into their own commit.
 | Milestone | Area | Integrated |
 | --- | --- | ---: |
 | M00 | Foundation | 5/5 Integrated |
-| M01 | Ledger | 5/6 Integrated |
+| M01 | Ledger | 6/6 Integrated |
 | M02 | Budget | 0/5 Integrated |
 | M03 | Onboarding | 0/5 Integrated |
 | M04 | Goals | 0/6 Integrated |
@@ -59,7 +59,7 @@ SHAs are not written into their own commit.
 | M01-04 | Ledger REST endpoints and idempotency | M01-03 | Integrated | [PR #5](https://github.com/guangtian0330/personalFinance/pull/5), commit `a291f8a0dab79c2e1e6eb547df61094ff8b2d157`, merge `085b48dee46d1d37334b073e73b18c558914dce3`; Ubuntu + Windows CI passed |
 | M01-05 | Accounts and transactions UI | M01-04 | Integrated | [PR #6](https://github.com/guangtian0330/personalFinance/pull/6), implementation commit `82eb2e845dc6fc84978bd5b24d12ae4086e6b5fd`, status commit `1facd75342b2dd5273b330f73a0ae4597c840c83`, merge commit `70bbc052ed8742d164d0b69831ce6324940fa3ab`; exact-SHA CI run 45540761957 passed Ubuntu and Windows |
 | M01-06 | Ledger reconciliation and currency regression suite | M01-05 | Integrated | [PR #9](https://github.com/guangtian0330/personalFinance/pull/9), task commit `126fc48219f1e231fb7359e713c27e72e93e8242`, merge `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d`; [exact-head Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46099733443) and independent review passed |
-| M02-01 | Default financial category trees | M01-06 | Pending | Not started |
+| M02-01 | Default financial category trees | M01-06 | Verified | Local format, lint, typecheck, full test and Chromium E2E passed. Independent review passed. |
 | M02-02 | Budget period/version domain | M02-01 | Pending | Not started |
 | M02-03 | Budget actual and variance query | M02-02 | Pending | Not started |
 | M02-04 | Budget UI and monthly overview | M02-03 | Pending | Not started |
@@ -829,3 +829,20 @@ behavior, API contracts, database migrations or financial algorithms changed.
 Bootstrap originally stopped pending formal documents and M00-01 authorization.
 The user supplied Delivery2 and explicitly requested M00-01 on 2026-10-30; its
 outcome and the next authorization gate are recorded at the top of this file.
+
+## M02-01 category trees and historical reference evidence
+
+- The user approved the optional posting classification and additive migration
+  on 2026-11-28. See [ADR-0002](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0002-category-references.md).
+- Synthetic SQLite and API cases cover defaults, three-level hierarchy,
+  wrong-flow and cross-workspace parents, cycles, archival, archived writes,
+  idempotent replay, and upgrading and reopening a database with posted history.
+  The M01-06 reconciliation suite ran unchanged.
+- Cloud Linux, Node 24.22.1, pnpm 11.25.0 and system Chromium 156. From the
+  repository root, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (48 regression, 41 Vitest, 2 harness), and
+  `pnpm test:e2e --config /workspace/.finpath-toolchain/playwright.system.config.mjs`
+  (12 desktop and narrow cases) passed.
+- Independent code review passed after the upgrade fixture was added. The
+  reviewer verified that both earlier migrations and the M01-06 regression
+  file are unchanged. The user-designated manual review gate is satisfied.

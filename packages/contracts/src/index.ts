@@ -49,6 +49,32 @@ export const AccountResponseSchema = z.strictObject({
   liquidityClass: z.string().nullable(),
 });
 
+const CategoryIdSchema = z.string().min(1).max(128);
+const CategoryNameSchema = z.string().trim().min(1).max(100);
+const CategoryShape = {
+  flowType: z.enum(['income', 'expense']),
+  slug: z
+    .string()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  name: CategoryNameSchema,
+};
+export const CreateCategoryRequestSchema = z.strictObject({
+  ...CategoryShape,
+  parentId: CategoryIdSchema.nullable().optional(),
+});
+export const EditCategoryRequestSchema = z.strictObject({
+  name: CategoryNameSchema,
+  parentId: CategoryIdSchema.nullable().optional(),
+});
+export const CategoryResponseSchema = z.object({
+  ...CategoryShape,
+  id: CategoryIdSchema,
+  parentId: CategoryIdSchema.nullable(),
+  archivedAt: TimestampSchema.nullable(),
+});
+
 const TransactionBaseShape = {
   occurredAt: TimestampSchema,
   description: DescriptionSchema,
@@ -58,12 +84,14 @@ const TransactionBaseShape = {
 export const CreateTransactionRequestSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('income'),
+    categoryId: CategoryIdSchema.optional(),
     ...TransactionBaseShape,
     cashAccountId: z.string().min(1),
     incomeAccountId: z.string().min(1),
   }),
   z.strictObject({
     kind: z.literal('expense'),
+    categoryId: CategoryIdSchema.optional(),
     ...TransactionBaseShape,
     expenseAccountId: z.string().min(1),
     paymentAccountId: z.string().min(1),
@@ -77,6 +105,7 @@ export const CreateTransactionRequestSchema = z.discriminatedUnion('kind', [
 ]);
 
 export const PostingResponseSchema = z.strictObject({
+  categoryId: CategoryIdSchema.optional(),
   id: z.string().min(1),
   accountId: z.string().min(1),
   side: z.enum(['debit', 'credit']),

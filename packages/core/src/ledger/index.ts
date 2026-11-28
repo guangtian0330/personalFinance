@@ -24,6 +24,7 @@ export const JOURNAL_KINDS = [
 export type JournalStatus = 'posted' | 'reversed';
 
 export interface Posting {
+  readonly categoryId?: string;
   readonly id: string;
   readonly workspaceId: string;
   readonly transactionId: string;
