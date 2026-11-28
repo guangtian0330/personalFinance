@@ -1,4 +1,4 @@
-import type { Account, JournalTransaction } from '@finpath/core';
+import type { Account, CategoryFlowType, JournalTransaction } from '@finpath/core';
 
 export interface JournalCursor {
   readonly occurredAt: string;
@@ -30,4 +30,24 @@ export interface LedgerRepository {
     idempotencyKey: string,
     requestHash: string,
   ): Promise<void>;
+}
+
+export interface Category {
+  readonly id: string;
+  readonly workspaceId: string;
+  readonly parentId: string | null;
+  readonly flowType: CategoryFlowType;
+  readonly slug: string;
+  readonly name: string;
+  readonly archivedAt: string | null;
+}
+
+export type NewCategory = Pick<Category, 'parentId' | 'flowType' | 'slug' | 'name'>;
+export type CategoryEdit = { name: string; parentId?: string | null };
+
+export interface CategoryRepository {
+  list(workspaceId: string): Promise<Category[]>;
+  create(workspaceId: string, id: string, input: NewCategory): Promise<Category | undefined>;
+  edit(workspaceId: string, id: string, input: CategoryEdit): Promise<Category | undefined>;
+  archive(workspaceId: string, id: string, archivedAt: string): Promise<Category | undefined>;
 }

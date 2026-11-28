@@ -37,3 +37,5 @@ export {
   toJsonMoney,
 } from './money/index.js';
 export type { CurrencyCode, JsonMoney, Money } from './money/index.js';
+export { CATEGORY_FLOW_TYPES, DEFAULT_CATEGORIES } from './categories/index.js';
+export type { CategoryFlowType } from './categories/index.js';

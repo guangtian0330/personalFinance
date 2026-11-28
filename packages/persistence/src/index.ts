@@ -18,3 +18,5 @@ export {
   users,
   workspaces,
 } from './schema.js';
+export { createCategoryRepository } from './categories.js';
+export type { CategoryRepository } from './repository.js';

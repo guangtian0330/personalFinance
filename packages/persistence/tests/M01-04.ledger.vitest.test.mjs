@@ -8,6 +8,7 @@ import { createLedgerRepository, persistenceSchema } from '@finpath/persistence'
 const migrationPaths = [
   new URL('../migrations/0000_m01_02_base_schema.sql', import.meta.url),
   new URL('../migrations/0001_m01_04_idempotency.sql', import.meta.url),
+  new URL('../migrations/0002_m02_01_categories.sql', import.meta.url),
 ];
 const migrations = migrationPaths.map((path) => readFileSync(path, 'utf8'));
 const localAuth = {

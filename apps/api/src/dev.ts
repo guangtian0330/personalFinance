@@ -28,7 +28,7 @@ try {
     ...(process.env.FINPATH_SQLITE_PATH ? { databasePath: process.env.FINPATH_SQLITE_PATH } : {}),
     seedDemoWorkspace: process.env.MOCK_AUTH === 'true',
   });
-  app = createApp(authConfig, { ledger: localLedger.ledger });
+  app = createApp(authConfig, { ledger: localLedger.ledger, categories: localLedger.categories });
 } catch {
   localLedger?.close();
   console.error(
