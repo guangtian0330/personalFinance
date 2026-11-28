@@ -41,3 +41,5 @@ export { CATEGORY_FLOW_TYPES, DEFAULT_CATEGORIES } from './categories/index.js';
 export type { CategoryFlowType } from './categories/index.js';
 export { validateBudgetLines, validateBudgetPeriod } from './budgets/index.js';
 export type { BudgetDraft, BudgetLine, BudgetPeriod, BudgetVersion } from './budgets/index.js';
+export { calculateBudgetVariance } from './budgets/variance.js';
+export type { BudgetVariance, ExpenseMovement } from './budgets/variance.js';

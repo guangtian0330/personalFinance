@@ -4,6 +4,7 @@ import {
   type BudgetDraft,
   type BudgetLine,
 } from '@finpath/core';
+import { getBudgetVariance } from './budget-variance.js';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { PersistenceDatabase } from './accounts.js';
 import type { BudgetRepository } from './repository.js';
@@ -33,7 +34,7 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
     return statements;
   }
 
-  return {
+  const repository: BudgetRepository = {
     async createDraft(workspaceId, createdBy, id, input: BudgetDraft) {
       validateBudgetPeriod(input);
       validateBudgetLines(input.currency, input.lines);
@@ -93,6 +94,11 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
       if (!updated) throw new RangeError('Budget version not found');
     },
 
+    async getVariance(workspaceId, id) {
+      const budget = await repository.get(workspaceId, id);
+      return budget ? getBudgetVariance(db, budget) : null;
+    },
+
     async get(workspaceId, id) {
       const rows = await db
         .select({
@@ -125,6 +131,7 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
       };
     },
   };
+  return repository;
 }
 
 // The transition trigger aborts the entire write on a stale revision.

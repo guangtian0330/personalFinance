@@ -186,3 +186,17 @@ export const BudgetVersionSchema = BudgetDraftSchema.extend({
   state: z.enum(['draft', 'active', 'superseded']),
   effectiveAt: TimestampSchema.nullable(),
 });
+
+const SignedMinorSchema = z.string().regex(/^(0|-?[1-9]\d*)$/);
+export const BudgetVarianceResponseSchema = z.strictObject({
+  ...BudgetPeriodShape,
+  currency: CurrencySchema,
+  lines: z.array(
+    z.strictObject({
+      categoryId: CategoryIdSchema,
+      plannedMinor: AmountSchema.shape.amountMinor,
+      actualMinor: SignedMinorSchema,
+      varianceMinor: SignedMinorSchema,
+    }),
+  ),
+});

@@ -1,6 +1,7 @@
 import {
   API_PREFIX,
   AccountResponseSchema,
+  BudgetVarianceResponseSchema,
   CategoryResponseSchema,
   CreateCategoryRequestSchema,
   EditCategoryRequestSchema,
@@ -24,7 +25,11 @@ import {
   toJsonMoney,
 } from '@finpath/core';
 import type { JournalTransaction } from '@finpath/core';
-import type { CategoryRepository, LedgerRepository } from '@finpath/persistence/repository';
+import type {
+  BudgetRepository,
+  CategoryRepository,
+  LedgerRepository,
+} from '@finpath/persistence/repository';
 import { Hono } from 'hono';
 import { ApiFailure, errorResponse, type ApiEnvironment } from './errors.ts';
 import {
@@ -41,6 +46,7 @@ export function createApp(
   dependencies: {
     readonly ledger?: LedgerRepository;
     readonly categories?: CategoryRepository;
+    readonly budgets?: BudgetRepository;
   } = {},
 ) {
   // Construct before listening: unsafe mock configurations fail at startup.
@@ -181,6 +187,24 @@ export function createApp(
     );
     if (!category) throw new ApiFailure('NOT_FOUND');
     return context.json(CategoryResponseSchema.parse(category));
+  });
+
+  app.get(`${API_PREFIX}/private/budgets/:id/variance`, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    if (!dependencies.budgets) throw new ApiFailure('INTERNAL_ERROR');
+    const report = await dependencies.budgets.getVariance(workspaceId, context.req.param('id'));
+    if (!report) throw new ApiFailure('NOT_FOUND');
+    return context.json(
+      BudgetVarianceResponseSchema.parse({
+        ...report,
+        lines: report.lines.map((line) => ({
+          categoryId: line.categoryId,
+          plannedMinor: line.plannedMinor.toString(),
+          actualMinor: line.actualMinor.toString(),
+          varianceMinor: line.varianceMinor.toString(),
+        })),
+      }),
+    );
   });
 
   app.get(`${API_PREFIX}/private/transactions`, async (context) => {

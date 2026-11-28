@@ -2,6 +2,7 @@ import type {
   Account,
   BudgetDraft,
   BudgetLine,
+  BudgetVariance,
   BudgetVersion,
   CategoryFlowType,
   JournalTransaction,
@@ -79,4 +80,5 @@ export interface BudgetRepository {
     effectiveAt: string,
   ): Promise<void>;
   get(workspaceId: string, id: string): Promise<BudgetVersion | null>;
+  getVariance(workspaceId: string, id: string): Promise<BudgetVariance | null>;
 }
