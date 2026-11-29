@@ -19,6 +19,7 @@
 | `M02-01` | Integrated | [PR #11](https://github.com/guangtian0330/personalFinance/pull/11), task commit `fff685cef71a7806b1ba77d0c2aa8f4785d30e4c`, merge `0bf0712e87ff85b2b88691a4a82f215f1d2fd86a`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46165387485) and independent review passed. |
 | `M02-02` | Integrated | [PR #13](https://github.com/guangtian0330/personalFinance/pull/13), task commit `27387480eb0f442cb46dad668afbcb5ae26cbbc5`, merge `4ed94dfb9463d37e44988743b163e82f166c2bd9`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46171211986) and independent review passed. ADR-0003 records the user-confirmed product rule. |
 | `M02-03` | Integrated | [PR #15](https://github.com/guangtian0330/personalFinance/pull/15), task commit `ee1cf9ed18884e4abca88d424b2600a417a169d1`, merge `db200704d724282960458bae966082ba2c18374d`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46192503630) and independent review passed. ADR-0004 records the user-confirmed refund rule. |
+| `M02-04` | Verified locally | ADR-0005 records the approved additive API alignment under standing preauthorization. Linux gates and independent review passed. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly

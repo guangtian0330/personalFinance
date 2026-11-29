@@ -2,10 +2,11 @@ import {
   validateBudgetLines,
   validateBudgetPeriod,
   type BudgetDraft,
+  type BudgetVersion,
   type BudgetLine,
 } from '@finpath/core';
 import { getBudgetVariance } from './budget-variance.js';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { PersistenceDatabase } from './accounts.js';
 import type { BudgetRepository } from './repository.js';
 import { budgetLines, budgetVersions } from './schema.js';
@@ -75,13 +76,27 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
       await db.batch([update, remove, ...lineInserts(workspaceId, id, lines)]);
     },
 
-    async activate(workspaceId, id, expectedRevision, effectiveAt) {
+    async activate(workspaceId, id, expectedRevision, effectiveAt, expectedActiveVersion) {
       if (
         !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(effectiveAt) ||
         new Date(effectiveAt).toISOString() !== effectiveAt
       ) {
         throw new RangeError('Budget activation requires a canonical UTC timestamp');
       }
+      const expectedActive =
+        expectedActiveVersion === undefined
+          ? undefined
+          : sql`
+        COALESCE((
+          SELECT active.version FROM budget_versions AS active
+          WHERE active.workspace_id = ${budgetVersions.workspaceId}
+            AND active.currency = ${budgetVersions.currency}
+            AND active.period_type = ${budgetVersions.periodType}
+            AND active.period_start = ${budgetVersions.periodStart}
+            AND active.period_end = ${budgetVersions.periodEnd}
+            AND active.state = 'active'
+        ), 0) = ${expectedActiveVersion}
+      `;
       const [updated] = await db
         .update(budgetVersions)
         .set({
@@ -89,48 +104,73 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
           effectiveAt,
           revision: checkedRevision(expectedRevision),
         })
-        .where(scope(workspaceId, id))
+        .where(and(scope(workspaceId, id), expectedActive))
         .returning({ id: budgetVersions.id });
-      if (!updated) throw new RangeError('Budget version not found');
+      if (!updated)
+        throw new RangeError('Budget version not found or activation precondition failed');
     },
 
-    async getVariance(workspaceId, id) {
+    list(workspaceId) {
+      return readVersions(workspaceId);
+    },
+
+    async getVariance(workspaceId, id, includeTransactions = false) {
       const budget = await repository.get(workspaceId, id);
-      return budget ? getBudgetVariance(db, budget) : null;
+      return budget ? getBudgetVariance(db, budget, includeTransactions) : null;
     },
 
     async get(workspaceId, id) {
-      const rows = await db
-        .select({
-          budget: budgetVersions,
-          categoryId: budgetLines.categoryId,
-          plannedMinor: sql<string | null>`CAST(${budgetLines.plannedMinor} AS TEXT)`,
-        })
-        .from(budgetVersions)
-        .leftJoin(
-          budgetLines,
-          and(
-            eq(budgetLines.workspaceId, budgetVersions.workspaceId),
-            eq(budgetLines.versionId, budgetVersions.id),
-          ),
-        )
-        .where(scope(workspaceId, id))
-        .orderBy(asc(budgetLines.categoryId));
-      const [first] = rows;
-      if (!first) return null;
-      const currency = first.budget.currency;
-      return {
-        ...first.budget,
-        version: Number(first.budget.version),
-        revision: Number(first.budget.revision),
-        lines: rows.flatMap(({ categoryId, plannedMinor }) =>
-          categoryId === null || plannedMinor === null
-            ? []
-            : [{ categoryId, planned: { currency, amountMinor: BigInt(plannedMinor) } }],
-        ),
-      };
+      const [version] = await readVersions(workspaceId, id);
+      return version ?? null;
     },
   };
+
+  async function readVersions(workspaceId: string, id?: string): Promise<BudgetVersion[]> {
+    const rows = await db
+      .select({
+        budget: budgetVersions,
+        categoryId: budgetLines.categoryId,
+        plannedMinor: sql<string | null>`CAST(${budgetLines.plannedMinor} AS TEXT)`,
+      })
+      .from(budgetVersions)
+      .leftJoin(
+        budgetLines,
+        and(
+          eq(budgetLines.workspaceId, budgetVersions.workspaceId),
+          eq(budgetLines.versionId, budgetVersions.id),
+        ),
+      )
+      .where(
+        id === undefined ? eq(budgetVersions.workspaceId, workspaceId) : scope(workspaceId, id),
+      )
+      .orderBy(
+        desc(budgetVersions.periodStart),
+        desc(budgetVersions.version),
+        asc(budgetVersions.id),
+        asc(budgetLines.categoryId),
+      );
+
+    const versions = new Map<string, BudgetVersion & { lines: BudgetLine[] }>();
+    for (const { budget, categoryId, plannedMinor } of rows) {
+      let version = versions.get(budget.id);
+      if (!version) {
+        version = {
+          ...budget,
+          version: Number(budget.version),
+          revision: Number(budget.revision),
+          lines: [],
+        };
+        versions.set(budget.id, version);
+      }
+      if (categoryId !== null && plannedMinor !== null) {
+        version.lines.push({
+          categoryId,
+          planned: { currency: budget.currency, amountMinor: BigInt(plannedMinor) },
+        });
+      }
+    }
+    return [...versions.values()];
+  }
   return repository;
 }
 

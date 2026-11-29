@@ -2,6 +2,14 @@ import {
   API_ERRORS,
   API_PREFIX,
   AccountResponseSchema,
+  BudgetListSchema,
+  BudgetVarianceResponseSchema,
+  BudgetVersionSchema,
+  CategoryListSchema,
+  type BudgetDraftRequest,
+  type BudgetVarianceResponse,
+  type BudgetVersionResponse,
+  type CategoryResponse,
   CreateTransactionRequestSchema,
   ApiErrorResponseSchema,
   HealthCheckRequestSchema,
@@ -91,6 +99,45 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         200,
       );
     },
+    getCategories(signal?: AbortSignal): Promise<CategoryResponse[]> {
+      return request(
+        '/private/categories',
+        { cache: 'no-store', signal: signal ?? null },
+        CategoryListSchema,
+        200,
+      );
+    },
+    getBudgets(signal?: AbortSignal): Promise<BudgetVersionResponse[]> {
+      return request(
+        '/private/budgets',
+        { cache: 'no-store', signal: signal ?? null },
+        BudgetListSchema,
+        200,
+      );
+    },
+    getBudgetVariance(id: string, signal?: AbortSignal): Promise<BudgetVarianceResponse> {
+      return request(
+        `/private/budgets/${encodeURIComponent(id)}/variance?includeTransactions=true`,
+        { cache: 'no-store', signal: signal ?? null },
+        BudgetVarianceResponseSchema,
+        200,
+      );
+    },
+    createBudget(input: BudgetDraftRequest): Promise<BudgetVersionResponse> {
+      return request('/private/budgets', jsonPost(input), BudgetVersionSchema, 201);
+    },
+    activateBudget(
+      id: string,
+      expectedVersion: number,
+      expectedActive: number,
+    ): Promise<BudgetVersionResponse> {
+      return request(
+        `/private/budgets/${encodeURIComponent(id)}/activate`,
+        jsonPost({ expectedVersion }, { 'If-Match': `"${expectedActive}"` }),
+        BudgetVersionSchema,
+        200,
+      );
+    },
     getAccounts(signal?: AbortSignal): Promise<AccountResponse[]> {
       return request(
         '/private/accounts',
@@ -147,3 +194,12 @@ const AccountListSchema = {
     return { success: true as const, data: accounts };
   },
 };
+
+function jsonPost(input: unknown, headers: Record<string, string> = {}): RequestInit {
+  return {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+  };
+}

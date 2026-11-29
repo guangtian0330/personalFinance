@@ -1,7 +1,12 @@
 import {
   API_PREFIX,
   AccountResponseSchema,
+  ActivateBudgetRequestSchema,
+  BudgetDraftSchema,
+  BudgetListSchema,
+  BudgetVarianceQuerySchema,
   BudgetVarianceResponseSchema,
+  BudgetVersionSchema,
   CategoryResponseSchema,
   CreateCategoryRequestSchema,
   EditCategoryRequestSchema,
@@ -24,7 +29,7 @@ import {
   fromJsonMoney,
   toJsonMoney,
 } from '@finpath/core';
-import type { JournalTransaction } from '@finpath/core';
+import type { BudgetVersion, JournalTransaction } from '@finpath/core';
 import type {
   BudgetRepository,
   CategoryRepository,
@@ -101,11 +106,15 @@ export function createApp(
     const query = uniqueQueryParams(url);
     const transactionList =
       url.pathname === `${API_PREFIX}/private/transactions` && context.req.method === 'GET';
-    const valid =
-      query !== null &&
-      (transactionList
-        ? TransactionQuerySchema.safeParse(query).success
-        : EmptyQuerySchema.safeParse(query).success);
+    const varianceQuery =
+      context.req.method === 'GET' &&
+      /^\/api\/v1\/private\/budgets\/[^/]+\/variance$/.test(url.pathname);
+    const querySchema = transactionList
+      ? TransactionQuerySchema
+      : varianceQuery
+        ? BudgetVarianceQuerySchema
+        : EmptyQuerySchema;
+    const valid = query !== null && querySchema.safeParse(query).success;
     if (!valid) {
       throw new ApiFailure('INVALID_REQUEST');
     }
@@ -149,7 +158,7 @@ export function createApp(
     const { workspaceId } = getAuthContext(context);
     const categories = dependencies.categories;
     if (!categories) throw new ApiFailure('INTERNAL_ERROR');
-    const parsed = CreateCategoryRequestSchema.safeParse(await readCategoryJson(context.req.raw));
+    const parsed = CreateCategoryRequestSchema.safeParse(await readJson(context.req.raw));
     if (!parsed.success) throw new ApiFailure('INVALID_REQUEST');
     const category = await categoryWrite(() =>
       categories.create(workspaceId, crypto.randomUUID(), {
@@ -164,7 +173,7 @@ export function createApp(
     const { workspaceId } = getAuthContext(context);
     const categories = dependencies.categories;
     if (!categories) throw new ApiFailure('INTERNAL_ERROR');
-    const parsed = EditCategoryRequestSchema.safeParse(await readCategoryJson(context.req.raw));
+    const parsed = EditCategoryRequestSchema.safeParse(await readJson(context.req.raw));
     if (!parsed.success) throw new ApiFailure('INVALID_REQUEST');
     const { name, parentId } = parsed.data;
     const category = await categoryWrite(() =>
@@ -189,10 +198,97 @@ export function createApp(
     return context.json(CategoryResponseSchema.parse(category));
   });
 
+  const budgetsPath = `${API_PREFIX}/private/budgets`;
+  app.get(budgetsPath, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    const budgets = requireBudgets(dependencies.budgets);
+    const versions = await budgets.list(workspaceId);
+    return context.json(BudgetListSchema.parse(versions.map(toBudgetVersionResponse)));
+  });
+
+  app.post(budgetsPath, async (context) => {
+    const { workspaceId, actorId } = getAuthContext(context);
+    const budgets = requireBudgets(dependencies.budgets);
+    const parsed = BudgetDraftSchema.safeParse(await readJson(context.req.raw));
+    if (!parsed.success) throw new ApiFailure('INVALID_REQUEST');
+    const id = crypto.randomUUID();
+    try {
+      const lines = parsed.data.lines.map(({ categoryId, planned }) => ({
+        categoryId,
+        planned: fromJsonMoney(planned),
+      }));
+      await budgets.createDraft(workspaceId, actorId, id, { ...parsed.data, lines });
+    } catch (error) {
+      if (
+        error instanceof RangeError ||
+        error instanceof TypeError ||
+        hasDatabaseMessage(error, 'budget lines require a draft')
+      ) {
+        throw new ApiFailure('UNPROCESSABLE_ENTITY');
+      }
+      throw error;
+    }
+    const created = await budgets.get(workspaceId, id);
+    if (!created) throw new ApiFailure('INTERNAL_ERROR');
+    return context.json(toBudgetVersionResponse(created), 201);
+  });
+
+  app.post(`${budgetsPath}/:id/activate`, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    const budgets = requireBudgets(dependencies.budgets);
+    const id = context.req.param('id');
+    const parsed = ActivateBudgetRequestSchema.safeParse(await readJson(context.req.raw));
+    if (!parsed.success) throw new ApiFailure('INVALID_REQUEST');
+    const match = context.req.header('If-Match');
+    const expectedActive =
+      match === undefined ? undefined : Number(/^"(0|[1-9]\d*)"$/.exec(match)?.[1]);
+    if (expectedActive !== undefined && !Number.isSafeInteger(expectedActive)) {
+      throw new ApiFailure('INVALID_REQUEST');
+    }
+    const prior = await budgets.get(workspaceId, id);
+    if (!prior) throw new ApiFailure('NOT_FOUND');
+    if (prior.state === 'active' && prior.revision === parsed.data.expectedVersion + 1) {
+      return context.json(toBudgetVersionResponse(prior));
+    }
+    try {
+      await budgets.activate(
+        workspaceId,
+        id,
+        parsed.data.expectedVersion,
+        new Date().toISOString(),
+        expectedActive,
+      );
+    } catch (error) {
+      if (
+        error instanceof RangeError ||
+        hasDatabaseMessage(error, 'invalid budget version transition') ||
+        hasDatabaseMessage(error, 'UNIQUE constraint failed: budget_versions.')
+      ) {
+        const raced = await budgets.get(workspaceId, id);
+        if (raced?.state === 'active' && raced.revision === parsed.data.expectedVersion + 1) {
+          return context.json(toBudgetVersionResponse(raced));
+        }
+        throw new ApiFailure('CONFLICT');
+      }
+      if (hasDatabaseMessage(error, 'budget activation requires current expense categories')) {
+        throw new ApiFailure('UNPROCESSABLE_ENTITY');
+      }
+      throw error;
+    }
+    const active = await budgets.get(workspaceId, id);
+    if (!active) throw new ApiFailure('INTERNAL_ERROR');
+    return context.json(toBudgetVersionResponse(active));
+  });
+
   app.get(`${API_PREFIX}/private/budgets/:id/variance`, async (context) => {
     const { workspaceId } = getAuthContext(context);
-    if (!dependencies.budgets) throw new ApiFailure('INTERNAL_ERROR');
-    const report = await dependencies.budgets.getVariance(workspaceId, context.req.param('id'));
+    const budgets = requireBudgets(dependencies.budgets);
+    const includeTransactions = context.req.query('includeTransactions') === 'true';
+    const report = await budgets.getVariance(
+      workspaceId,
+      context.req.param('id'),
+      includeTransactions,
+    );
     if (!report) throw new ApiFailure('NOT_FOUND');
     return context.json(
       BudgetVarianceResponseSchema.parse({
@@ -202,6 +298,7 @@ export function createApp(
           plannedMinor: line.plannedMinor.toString(),
           actualMinor: line.actualMinor.toString(),
           varianceMinor: line.varianceMinor.toString(),
+          ...(includeTransactions ? { transactionIds: line.transactionIds ?? [] } : {}),
         })),
       }),
     );
@@ -479,7 +576,39 @@ function decodeCursor(value: string): { occurredAt: string; id: string } | null 
   }
 }
 
-async function readCategoryJson(request: Request): Promise<unknown> {
+function requireBudgets(budgets: BudgetRepository | undefined): BudgetRepository {
+  if (!budgets) throw new ApiFailure('INTERNAL_ERROR');
+  return budgets;
+}
+
+function toBudgetVersionResponse(budget: BudgetVersion) {
+  const {
+    id,
+    periodType,
+    periodStart,
+    periodEnd,
+    currency,
+    state,
+    version,
+    revision,
+    effectiveAt,
+    lines,
+  } = budget;
+  return BudgetVersionSchema.parse({
+    id,
+    periodType,
+    periodStart,
+    periodEnd,
+    currency,
+    state,
+    version,
+    revision,
+    effectiveAt,
+    lines: lines.map(({ categoryId, planned }) => ({ categoryId, planned: toJsonMoney(planned) })),
+  });
+}
+
+async function readJson(request: Request): Promise<unknown> {
   if (
     request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json'
   ) {

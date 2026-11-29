@@ -1,0 +1,379 @@
+import type {
+  BudgetDraftRequest,
+  BudgetVarianceResponse,
+  BudgetVersionResponse,
+  CategoryResponse,
+  TransactionResponse,
+} from '@finpath/contracts';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ApiError, type createApiClient } from './api-client.js';
+import { amountToMinorUnits, formatMinorUnits, localDateTimeValue } from './ledger-view.js';
+
+type Currency = BudgetDraftRequest['currency'];
+type Client = ReturnType<typeof createApiClient>;
+
+export function BudgetPanel({
+  client,
+  transactions,
+}: {
+  client: Client;
+  transactions: readonly TransactionResponse[];
+}) {
+  const [month, setMonth] = useState(() => localDateTimeValue().slice(0, 7));
+  const [currency, setCurrency] = useState<Currency>('CAD');
+  const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [versions, setVersions] = useState<BudgetVersionResponse[]>([]);
+  const [refresh, setRefresh] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Explicit reload after a user retry.
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    void Promise.all([
+      client.getCategories(controller.signal),
+      client.getBudgets(controller.signal),
+    ])
+      .then(([items, budgets]) => {
+        if (controller.signal.aborted) return;
+        setCategories(items.filter((item) => item.flowType === 'expense'));
+        setVersions(budgets);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError('无法加载预算。请重试。');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [client, refresh]);
+
+  const active = activeMonth(versions, month, currency);
+
+  return (
+    <section className="budget-panel" aria-label="月度预算">
+      <div className="budget-controls">
+        <label htmlFor="budget-month">预算月份</label>
+        <input
+          id="budget-month"
+          type="month"
+          value={month}
+          disabled={saving}
+          min="0001-01"
+          max="9999-11"
+          onChange={(event) => setMonth(event.target.value)}
+        />
+        <details>
+          <summary>高级选项</summary>
+          <label htmlFor="budget-currency">预算币种</label>
+          <select
+            id="budget-currency"
+            value={currency}
+            disabled={saving}
+            onChange={(event) => setCurrency(event.target.value as Currency)}
+          >
+            <option value="CAD">CAD</option>
+            <option value="CNY">CNY</option>
+            <option value="JPY">JPY</option>
+          </select>
+        </details>
+      </div>
+      {loading && <p role="status">正在加载预算…</p>}
+      {error && (
+        <div>
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => setRefresh(refresh + 1)}>
+            重试预算加载
+          </button>
+        </div>
+      )}
+      {!loading && !error && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && (
+        <MonthlyBudget
+          key={`${month}:${currency}`}
+          client={client}
+          month={month}
+          currency={currency}
+          categories={categories}
+          active={active}
+          onSaving={setSaving}
+          transactions={transactions}
+          onSaved={(saved) =>
+            setVersions((current) => [
+              saved,
+              ...current
+                .filter((value) => value.id !== saved.id)
+                .map((value) =>
+                  value.state === 'active' &&
+                  value.currency === saved.currency &&
+                  value.periodType === saved.periodType &&
+                  value.periodStart === saved.periodStart
+                    ? { ...value, state: 'superseded' as const }
+                    : value,
+                ),
+            ])
+          }
+        />
+      )}
+    </section>
+  );
+}
+
+function MonthlyBudget({
+  client,
+  month,
+  currency,
+  categories,
+  active,
+  transactions,
+  onSaved,
+  onSaving,
+}: {
+  client: Client;
+  month: string;
+  currency: Currency;
+  categories: readonly CategoryResponse[];
+  active: BudgetVersionResponse | undefined;
+  transactions: readonly TransactionResponse[];
+  onSaved: (version: BudgetVersionResponse) => void;
+  onSaving: (saving: boolean) => void;
+}) {
+  const options = categories.filter((category) => !category.archivedAt);
+  const [categoryId, setCategoryId] = useState(options[0]?.id ?? '');
+  const [amount, setAmount] = useState('');
+  const [report, setReport] = useState<BudgetVarianceResponse | null>(null);
+  const [reportError, setReportError] = useState('');
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportRefresh, setReportRefresh] = useState(0);
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+  const locked = useRef(false);
+  const draft = useRef<{ request: string; version: BudgetVersionResponse; base: number } | null>(
+    null,
+  );
+  const activeId = active?.id;
+
+  // A refreshed transaction list triggers an updated report for the same budget.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Explicit report refresh triggers.
+  useEffect(() => {
+    if (!activeId) return;
+    const controller = new AbortController();
+    setReport(null);
+    setReportError('');
+    setReportLoading(true);
+    void client
+      .getBudgetVariance(activeId, controller.signal)
+      .then((value) => {
+        if (!controller.signal.aborted) setReport(value);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReportError('无法加载预算差异。');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setReportLoading(false);
+      });
+    return () => controller.abort();
+  }, [activeId, client, reportRefresh, transactions]);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (locked.current || !categoryId) return;
+    locked.current = true;
+    onSaving(true);
+    setSaving(true);
+    setSaveError('');
+    setNotice('');
+    try {
+      const amountMinor = amountToMinorUnits(amount, currency);
+      if (BigInt(amountMinor) > 9223372036854775807n) throw new Error('INVALID_AMOUNT');
+      const periodStart = `${month}-01`;
+      const end = new Date(`${periodStart}T00:00:00Z`);
+      end.setUTCMonth(end.getUTCMonth() + 1);
+      const latest = activeMonth(await client.getBudgets(), month, currency);
+      const input: BudgetDraftRequest = {
+        periodType: 'monthly',
+        periodStart,
+        periodEnd: end.toISOString().slice(0, 10),
+        currency,
+        lines: [
+          ...(latest?.lines ?? []).filter((line) => line.categoryId !== categoryId),
+          { categoryId, planned: { currency, amountMinor } },
+        ],
+      };
+      const request = JSON.stringify(input);
+      const base = latest?.version ?? 0;
+      let saved: BudgetVersionResponse;
+      if (latest && draft.current?.version.id === latest.id && draft.current.request === request) {
+        saved = latest;
+      } else {
+        if (!draft.current || draft.current.request !== request || draft.current.base !== base) {
+          draft.current = { request, version: await client.createBudget(input), base };
+        }
+        saved = await client.activateBudget(
+          draft.current.version.id,
+          draft.current.version.revision,
+          base,
+        );
+      }
+      draft.current = null;
+      onSaved(saved);
+      setNotice('预算已保存。');
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 409) draft.current = null;
+      setSaveError(
+        failure instanceof Error && failure.message === 'INVALID_AMOUNT'
+          ? '请输入该币种支持的有效预算金额。'
+          : '预算暂时无法保存。请检查分类和金额后重试。',
+      );
+    } finally {
+      locked.current = false;
+      onSaving(false);
+      setSaving(false);
+    }
+  }
+
+  const total = report?.lines.reduce(
+    (sum, line) => ({
+      planned: sum.planned + BigInt(line.plannedMinor),
+      actual: sum.actual + BigInt(line.actualMinor),
+    }),
+    { planned: 0n, actual: 0n },
+  );
+  const names = new Map(categories.map(({ id, name }) => [id, name]));
+  const history = new Map(transactions.map((transaction) => [transaction.id, transaction]));
+
+  return (
+    <div className="budget-grid">
+      <div>
+        <h3>预算概览</h3>
+        {!active && <p>本月暂无生效预算。</p>}
+        {reportLoading && <p role="status">正在计算预算差异…</p>}
+        {reportError && (
+          <div>
+            <p role="alert">{reportError}</p>
+            <button type="button" onClick={() => setReportRefresh(reportRefresh + 1)}>
+              重试计算
+            </button>
+          </div>
+        )}
+        {report && total && (
+          <>
+            <dl className="budget-totals">
+              <div>
+                <dt>计划</dt>
+                <dd>{formatMinorUnits(total.planned, currency)}</dd>
+              </div>
+              <div>
+                <dt>实际</dt>
+                <dd>{formatMinorUnits(total.actual, currency)}</dd>
+              </div>
+              <div>
+                <dt>差异</dt>
+                <dd>
+                  <Variance amount={total.actual - total.planned} currency={currency} />
+                </dd>
+              </div>
+            </dl>
+            <ul className="budget-lines">
+              {report.lines.map((line) => (
+                <li key={line.categoryId}>
+                  <strong>{names.get(line.categoryId) ?? line.categoryId}</strong>
+                  <div className="budget-line-figures">
+                    <span>计划 {formatMinorUnits(BigInt(line.plannedMinor), currency)}</span>
+                    <span>实际 {formatMinorUnits(BigInt(line.actualMinor), currency)}</span>
+                    <Variance amount={BigInt(line.varianceMinor)} currency={currency} />
+                  </div>
+                  <details>
+                    <summary>计入的交易（{line.transactionIds?.length ?? 0}）</summary>
+                    <ul>
+                      {line.transactionIds?.map((id) => {
+                        const transaction = history.get(id);
+                        return (
+                          <li key={id}>
+                            {transaction ? (
+                              <>
+                                {transaction.description} ·{' '}
+                                <time dateTime={transaction.occurredAt}>
+                                  {new Date(transaction.occurredAt).toLocaleString('zh-CN')}
+                                </time>
+                              </>
+                            ) : (
+                              id
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+      <form onSubmit={save}>
+        <h3>设置分类预算</h3>
+        <label htmlFor="budget-category">预算分类</label>
+        <select
+          id="budget-category"
+          value={categoryId}
+          disabled={saving || options.length === 0}
+          onChange={(event) => {
+            setCategoryId(event.target.value);
+            setSaveError('');
+          }}
+          required
+        >
+          {options.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+        <label htmlFor="budget-amount">计划金额（{currency}）</label>
+        <input
+          id="budget-amount"
+          inputMode="decimal"
+          value={amount}
+          required
+          disabled={saving}
+          onChange={(event) => {
+            setAmount(event.target.value);
+            setSaveError('');
+          }}
+        />
+        {saveError && <p role="alert">{saveError}</p>}
+        {notice && <p role="status">{notice}</p>}
+        <button type="submit" disabled={saving || !categoryId}>
+          {saving ? '正在保存预算…' : '保存预算'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function Variance({ amount, currency }: { amount: bigint; currency: Currency }) {
+  return (
+    <strong className={amount > 0n ? 'budget-over' : undefined}>
+      {amount > 0n ? '超支 +' : amount < 0n ? '低于计划 ' : ''}
+      {formatMinorUnits(amount, currency)}
+    </strong>
+  );
+}
+
+function activeMonth(
+  versions: readonly BudgetVersionResponse[],
+  month: string,
+  currency: Currency,
+) {
+  return versions.find(
+    (version) =>
+      version.state === 'active' &&
+      version.periodType === 'monthly' &&
+      version.periodStart === `${month}-01` &&
+      version.currency === currency,
+  );
+}

@@ -197,6 +197,20 @@ export const BudgetVarianceResponseSchema = z.strictObject({
       plannedMinor: AmountSchema.shape.amountMinor,
       actualMinor: SignedMinorSchema,
       varianceMinor: SignedMinorSchema,
+      transactionIds: z.array(z.string().min(1)).optional(),
     }),
   ),
 });
+
+export const BudgetListSchema = z.array(BudgetVersionSchema);
+export const ActivateBudgetRequestSchema = z.strictObject({
+  expectedVersion: z.number().int().positive(),
+});
+export const BudgetVarianceQuerySchema = z.strictObject({
+  includeTransactions: z.literal('true').optional(),
+});
+export const CategoryListSchema = z.array(CategoryResponseSchema);
+export type CategoryResponse = z.infer<typeof CategoryResponseSchema>;
+export type BudgetDraftRequest = z.infer<typeof BudgetDraftSchema>;
+export type BudgetVersionResponse = z.infer<typeof BudgetVersionSchema>;
+export type BudgetVarianceResponse = z.infer<typeof BudgetVarianceResponseSchema>;
