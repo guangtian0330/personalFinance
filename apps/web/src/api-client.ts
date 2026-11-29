@@ -14,6 +14,12 @@ import {
   ApiErrorResponseSchema,
   HealthCheckRequestSchema,
   HealthResponseSchema,
+  GoalResponseSchema,
+  GoalListSchema,
+  GoalFundingPreviewResponseSchema,
+  type CreateGoalRequest,
+  type GoalResponse,
+  type GoalFundingPreview,
   DashboardPreferencesSchema,
   type DashboardPreferences,
   OnboardingPreferencesSchema,
@@ -166,6 +172,41 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         200,
       );
       return result.preferences;
+    },
+    getGoals(signal?: AbortSignal): Promise<GoalResponse[]> {
+      return request(
+        '/private/goals',
+        { cache: 'no-store', signal: signal ?? null },
+        GoalListSchema,
+        200,
+      );
+    },
+    createGoal(input: CreateGoalRequest): Promise<GoalResponse> {
+      return request('/private/goals', jsonPost(input), GoalResponseSchema, 201);
+    },
+    transitionGoal(
+      goal: GoalResponse,
+      to: GoalResponse['state'],
+      reason: string,
+    ): Promise<GoalResponse> {
+      return request(
+        `/private/goals/${encodeURIComponent(goal.id)}/transition`,
+        jsonPost({ to, expectedVersion: goal.version, reason }),
+        GoalResponseSchema,
+        200,
+      );
+    },
+    previewGoalFunding(
+      goalId: string,
+      sourceAccountId: string,
+      amountMinor: string,
+    ): Promise<GoalFundingPreview> {
+      return request(
+        '/private/goal-allocations/preview',
+        jsonPost({ goalId, sourceAccountId, amountMinor, action: 'reserve' }),
+        GoalFundingPreviewResponseSchema,
+        200,
+      );
     },
     getCategories(signal?: AbortSignal): Promise<CategoryResponse[]> {
       return request(

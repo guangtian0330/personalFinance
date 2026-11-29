@@ -137,5 +137,6 @@ export interface ReservationRepository {
     actorId: string,
     request: ReservationRequest,
   ): Promise<ReservationEvent[]>;
+  available(workspaceId: string, accountId: string): Promise<bigint>;
   history(workspaceId: string, accountId: string): Promise<ReservationEvent[]>;
 }

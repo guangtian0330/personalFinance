@@ -26,6 +26,7 @@ interface DashboardProps {
   showTransactions: boolean;
   showBudgets: boolean;
   onOpenBudgets: () => void;
+  onOpenGoals: () => void;
 }
 
 export function Dashboard({
@@ -38,6 +39,7 @@ export function Dashboard({
   showTransactions,
   showBudgets,
   onOpenBudgets,
+  onOpenGoals,
 }: DashboardProps) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -188,6 +190,11 @@ export function Dashboard({
                         <p>可发现{disabledReason ? ` · 需启用${disabledReason}` : ''}</p>
                       )}
                       {reason && feature.status !== 'enabled' && <p>推荐 · {reason}</p>}
+                      {id === 'goals' && (
+                        <button type="button" aria-controls="goal-management" onClick={onOpenGoals}>
+                          打开目标管理预览
+                        </button>
+                      )}
                     </div>
                     {reason && feature.status !== 'enabled' && (
                       <button

@@ -6,6 +6,7 @@ import type {
   DashboardPreferences,
   TransactionResponse,
 } from '@finpath/contracts';
+import { GoalPanel } from './GoalPanel.js';
 import { Dashboard } from './Dashboard.js';
 import { OnboardingPanel } from './OnboardingPanel.js';
 import { BudgetPanel } from './BudgetPanel.js';
@@ -55,9 +56,11 @@ export function App() {
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [entryCategory, setEntryCategory] = useState('');
   const [budgetOpen, setBudgetOpen] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
   const [initialOnboarding, setInitialOnboarding] = useState<DashboardPreferences | null>();
   const onboardingLoaded = useRef(false);
   const budgetDisclosure = useRef<HTMLDetailsElement>(null);
+  const goalDisclosure = useRef<HTMLDetailsElement>(null);
   const showTransactions =
     initialOnboarding?.features.some(
       (item) => item.featureId === 'transactions' && item.status === 'enabled',
@@ -97,6 +100,13 @@ export function App() {
     budgetDisclosure.current.open = true;
     budgetDisclosure.current.querySelector('summary')?.focus();
     budgetDisclosure.current.scrollIntoView({ block: 'start' });
+  }
+
+  function openGoals() {
+    if (!goalDisclosure.current) return;
+    goalDisclosure.current.open = true;
+    goalDisclosure.current.querySelector('summary')?.focus();
+    goalDisclosure.current.scrollIntoView({ block: 'start' });
   }
 
   async function refreshDashboard() {
@@ -323,6 +333,7 @@ export function App() {
         showTransactions={showTransactions}
         showBudgets={showBudgets}
         onOpenBudgets={openBudgets}
+        onOpenGoals={openGoals}
       />
       {showTransactions && (
         <section className="ledger-main" id="transactions" aria-labelledby="ledger-title">
@@ -564,6 +575,19 @@ export function App() {
           {budgetOpen && (
             <BudgetPanel client={client} transactions={transactions} onCategories={setCategories} />
           )}
+        </details>
+      )}
+      {initialOnboarding && (
+        <details
+          className="budget-disclosure"
+          id="goal-management"
+          ref={goalDisclosure}
+          onToggle={(event) => {
+            if (event.currentTarget.open) setGoalOpen(true);
+          }}
+        >
+          <summary>目标管理（预览）</summary>
+          {goalOpen && <GoalPanel accounts={accounts} client={client} />}
         </details>
       )}
       <footer>

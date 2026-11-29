@@ -30,6 +30,7 @@
 | `M04-02` | Integrated | [PR #35](https://github.com/guangtian0330/personalFinance/pull/35), merge `92b1039225d4ed88c4978a47a07b8f599b6ea333`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46273707684) for `a0c772b6db070c6c3d906694dcea47766676be69`. Exact goal gap, overdue and calendar-horizon vectors. Linux gates and independent review passed. |
 | `M04-03` | Integrated | [PR #37](https://github.com/guangtian0330/personalFinance/pull/37), merge `1feac3e6882f51edd520cb82cd1acb787cd18658`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46275260286) for `c534154151e20ba7d8deac20a0d4124967ad6a10`. IT-002 reservation and reassignment evidence. ADR-0011 records standing preauthorization. |
 | `M04-04` | Integrated | [PR #39](https://github.com/guangtian0330/personalFinance/pull/39), merge `4d57aeb8c7c3aad9172821da4ce428324ad7eb25`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46276659345) for `149d779117b3d549c75b8a6bdce8b8a729750747`. User-confirmed quota in ADR-0012. Linux gates, two-connection race and independent review passed. |
+| `M04-05` | Verified locally | Goal management, consent and read-only preview. ADR-0013 records standing preauthorization. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly

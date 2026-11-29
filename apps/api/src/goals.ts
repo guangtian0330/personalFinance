@@ -2,11 +2,18 @@ import {
   API_PREFIX,
   CreateGoalRequestSchema,
   GoalListSchema,
+  GoalFundingPreviewRequestSchema,
+  GoalFundingPreviewResponseSchema,
+  type GoalFundingPreview,
   GoalResponseSchema,
   TransitionGoalRequestSchema,
 } from '@finpath/contracts';
 import { canTransitionGoal, fromJsonMoney, type Goal } from '@finpath/core';
-import type { GoalRepository } from '@finpath/persistence/repository';
+import type {
+  GoalRepository,
+  LedgerRepository,
+  ReservationRepository,
+} from '@finpath/persistence/repository';
 import type { Hono } from 'hono';
 import { getAuthContext } from './auth.ts';
 import { ApiFailure, type ApiEnvironment } from './errors.ts';
@@ -15,6 +22,8 @@ import { hasDatabaseMessage, readJson } from './request.ts';
 export function registerGoalRoutes(
   app: Hono<ApiEnvironment>,
   repository: GoalRepository | undefined,
+  ledger?: LedgerRepository,
+  reservations?: ReservationRepository,
 ) {
   const path = `${API_PREFIX}/private/goals`;
   app.get(path, async (context) => {
@@ -97,6 +106,38 @@ export function registerGoalRoutes(
       throw error;
     }
     return context.json(toResponse({ ...current, state: to, version: expectedVersion + 1 }));
+  });
+  app.post(`${API_PREFIX}/private/goal-allocations/preview`, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    if (!repository || !ledger || !reservations) throw new ApiFailure('SERVICE_UNAVAILABLE');
+    const body = GoalFundingPreviewRequestSchema.safeParse(await readJson(context.req.raw));
+    if (!body.success) throw new ApiFailure('INVALID_REQUEST');
+    const { goalId, sourceAccountId, amountMinor } = body.data;
+    const [goal, accounts] = await Promise.all([
+      repository.get(workspaceId, goalId),
+      ledger.listAccounts(workspaceId),
+    ]);
+    const account = accounts.find((candidate) => candidate.id === sourceAccountId);
+    if (!goal || !account) throw new ApiFailure('NOT_FOUND');
+    const reasons: GoalFundingPreview['reasons'] = [];
+    if (account.kind !== 'asset' || account.liquidityClass !== 'liquid')
+      reasons.push('ACCOUNT_INELIGIBLE');
+    if (account.currency !== goal.target.currency) reasons.push('CURRENCY_MISMATCH');
+    if (goal.state !== 'active') reasons.push('GOAL_NOT_ACTIVE');
+    try {
+      fromJsonMoney({ currency: goal.target.currency, amountMinor });
+    } catch {
+      throw new ApiFailure('UNPROCESSABLE_ENTITY');
+    }
+    if (
+      reasons.length === 0 &&
+      BigInt(amountMinor) > (await reservations.available(workspaceId, sourceAccountId))
+    ) {
+      reasons.push('INSUFFICIENT_FUNDS');
+    }
+    return context.json(
+      GoalFundingPreviewResponseSchema.parse({ feasible: reasons.length === 0, reasons }),
+    );
   });
 }
 

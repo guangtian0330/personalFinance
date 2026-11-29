@@ -634,3 +634,44 @@ footer {
 .dashboard-cards button {
   width: auto;
 }
+
+.goal-panel form,
+.goal-panel fieldset,
+.goal-component {
+  display: grid;
+  gap: 8px;
+}
+.goal-panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.goal-panel button {
+  width: fit-content;
+  max-width: 100%;
+}
+.goal-panel input,
+.goal-panel select {
+  max-width: 100%;
+}
+.goal-panel form {
+  max-width: 33rem;
+}
+.goal-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.goal-items {
+  list-style: none;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.goal-items > li,
+.goal-confirmation {
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid #dfe5dc;
+  border-radius: 8px;
+}
