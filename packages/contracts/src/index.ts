@@ -214,3 +214,9 @@ export type CategoryResponse = z.infer<typeof CategoryResponseSchema>;
 export type BudgetDraftRequest = z.infer<typeof BudgetDraftSchema>;
 export type BudgetVersionResponse = z.infer<typeof BudgetVersionSchema>;
 export type BudgetVarianceResponse = z.infer<typeof BudgetVarianceResponseSchema>;
+
+export const WorkspaceFeatureSchema = z.strictObject({
+  featureId: z.string().min(1),
+  status: z.enum(['enabled', 'available', 'comingSoon']),
+  missingDependencies: z.array(z.string().min(1)),
+});

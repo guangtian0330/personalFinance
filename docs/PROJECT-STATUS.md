@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Its human UX record is pending. The next Step is M03-01.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Its human UX record is pending. M03-01 is locally Verified.
 
 ## Permanent progress checklist and full Step status
 
@@ -64,7 +64,7 @@ SHAs are not written into their own commit.
 | M02-03 | Budget actual and variance query | M02-02 | Integrated | [PR #15](https://github.com/guangtian0330/personalFinance/pull/15), merge `db200704d724282960458bae966082ba2c18374d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-04 | Budget UI and monthly overview | M02-03 | Integrated | [PR #17](https://github.com/guangtian0330/personalFinance/pull/17), squash `9fed3f1673af8729e67aaf4dfe52fb1931ba77d1`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-05 | Budget/ledger cross-module regression | M02-04 | Integrated | [PR #19](https://github.com/guangtian0330/personalFinance/pull/19), merge `69f973486dc45abb256b61e0916be9ec55d7d223`; exact-SHA Ubuntu/Windows CI and independent review passed. Human budget UX pending. |
-| M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Pending | Not started |
+| M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Verified | Local dependency and authorization cases, full gates, and independent review passed. |
 | M03-02 | Three-screen skippable onboarding | M03-01 | Pending | Not started |
 | M03-03 | Explainable module recommendations | M03-02 | Pending | Not started |
 | M03-04 | Personalized dashboard/navigation | M03-03 | Pending | Not started |
@@ -956,3 +956,19 @@ outcome and the next authorization gate are recorded at the top of this file.
 - [PR #19](https://github.com/guangtian0330/personalFinance/pull/19) merged into `main` as `69f973486dc45abb256b61e0916be9ec55d7d223`.
   Both Ubuntu and Windows passed [GitHub Actions run 46212240392](https://github.com/guangtian0330/personalFinance/actions/runs/46212240392)
   for exact PR head `c46d8e75a3b63a58805ab104900a63287d53e4cd`.
+
+## M03-01 feature manifest and visibility evidence
+
+- The pure workspace policy validates manifest dependencies, derives available,
+  enabled and coming-soon states, and preserves preferences and data when a
+  feature is hidden. A synthetic SQLite/API fixture verifies the persisted
+  budget remains readable to its authenticated owner and denied to an
+  anonymous request even when Budget is hidden.
+- The additive feature-state schema aligns with the PRD under standing
+  preauthorization clauses 1–6 (按长期预授权执行). See
+  [ADR-0006](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0006-feature-visibility-policy.md).
+- On cloud Linux, Node 24.22.1, pnpm 11.25.0 and system Chromium 156 passed
+  `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (48 regression, 54 Vitest and 2 harness), six retained M01-05 Web Node
+  tests, and `pnpm test:e2e --config /workspace/.finpath-toolchain/playwright.system.config.mjs`
+  (16 cases). Independent code review passed.
