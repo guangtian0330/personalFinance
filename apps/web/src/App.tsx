@@ -67,6 +67,31 @@ export function App() {
       (item) => item.featureId === 'budgets' && item.status === 'enabled',
     ) ?? true;
 
+  const [routeNotice, setRouteNotice] = useState('');
+  useEffect(() => {
+    function guardFeatureRoute() {
+      const { pathname, hash, search } = window.location;
+      const [name = ''] = (pathname === '/' ? hash.slice(1) : pathname.slice(1)).split('/');
+      if (initialOnboarding === undefined && (name === 'transactions' || name === 'budgets'))
+        return;
+      if (!['transactions', 'budgets', 'goals', 'reports'].includes(name)) return;
+      const allowed =
+        (name === 'transactions' && showTransactions) || (name === 'budgets' && showBudgets);
+      if (!allowed) {
+        window.history.replaceState(null, '', `/${search}#dashboard-title`);
+        setRouteNotice('此模块尚不可用。请在「更多」查看状态。');
+        document.getElementById('dashboard-title')?.focus();
+        return;
+      }
+      setRouteNotice('');
+      if (pathname !== '/') window.history.replaceState(null, '', `/${search}#${name}`);
+      if (name === 'budgets' && budgetDisclosure.current) budgetDisclosure.current.open = true;
+    }
+    guardFeatureRoute();
+    window.addEventListener('hashchange', guardFeatureRoute);
+    return () => window.removeEventListener('hashchange', guardFeatureRoute);
+  }, [initialOnboarding, showTransactions, showBudgets]);
+
   function openBudgets() {
     if (!budgetDisclosure.current) return;
     budgetDisclosure.current.open = true;
@@ -287,6 +312,7 @@ export function App() {
           onProfileSaved={refreshDashboard}
         />
       )}
+      {routeNotice && <p role="status">{routeNotice}</p>}
       <Dashboard
         profile={initialOnboarding}
         client={client}

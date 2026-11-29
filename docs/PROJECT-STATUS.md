@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is Integrated through [PR #28](https://github.com/guangtian0330/personalFinance/pull/28). The next Step is M03-05.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is Integrated through [PR #28](https://github.com/guangtian0330/personalFinance/pull/28). M03-05 is locally Verified. Muse’s onboarding/features UX review is pending.
 
 ## Permanent progress checklist and full Step status
 
@@ -68,7 +68,7 @@ SHAs are not written into their own commit.
 | M03-02 | Three-screen skippable onboarding | M03-01 | Integrated | [PR #23](https://github.com/guangtian0330/personalFinance/pull/23), merge `1c9cf63cc3497ea4e610e5b996e6ec5bb911975d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M03-03 | Explainable module recommendations | M03-02 | Integrated | [PR #25](https://github.com/guangtian0330/personalFinance/pull/25), merge `fdfcb09d403be679df0e020e72f9ec92683f53a3`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M03-04 | Personalized dashboard/navigation | M03-03 | Integrated | [PR #28](https://github.com/guangtian0330/personalFinance/pull/28), merge `06b734146a781c0937f9549e82d4b11494a18189`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M03-05 | Onboarding E2E, privacy and a11y | M03-04 | Pending | Not started |
+| M03-05 | Onboarding E2E, privacy and a11y | M03-04 | Verified | Linux gates and independent re-review passed. Muse UX pending. |
 | M04-01 | Goal aggregate and lifecycle state machine | M02-05 | Pending | Not started |
 | M04-02 | Deadline horizon and monthly gap | M04-01 | Pending | Not started |
 | M04-03 | Virtual goal reservation event ledger | M04-02, M01-06 | Pending | Not started |
@@ -1060,3 +1060,23 @@ Follow-up backlog recorded by Muse (nonblocking for this gate)
   `pnpm test` (48 regression, 57 Vitest and 2 harness), six retained ledger
   Node cases, and 20 E2E cases with system Chromium 156. Independent re-review passed.
 - [PR #28](https://github.com/guangtian0330/personalFinance/pull/28) merged into main as 06b734146a781c0937f9549e82d4b11494a18189. [Exact-SHA CI](https://github.com/guangtian0330/personalFinance/actions/runs/46226247700) passed on Ubuntu and Windows for b0ba68719e06242cdc090f4b7269c1a12085d324.
+
+## M03-05 onboarding, privacy and accessibility evidence
+
+- The browser fixture covers skip all, persisted resume and edit, durable
+  decline, keyboard and narrow viewport, and budget data surviving off/on.
+- Unsupported deep links explain the fallback and focus Home. Budget
+  visibility does not alter authentication or access to stored budgets.
+  The privacy case checks console, browser storage, fixture output, URLs
+  and other request bodies for survey fields and synthetic answers.
+- Cloud Linux format, lint, typecheck, full test (48 regression, 57 Vitest,
+  2 harness), six retained ledger Node cases and 22 E2E cases passed.
+  Independent code re-review passed.
+- Muse’s delegated human UX review remains pending. Use the synthetic fixture
+  at the exact merged implementation revision. Check skipping all questions,
+  refreshing midway, editing an answer, declining a suggestion and retaining
+  the decline after refresh, disabling and reenabling a module without data
+  loss, keyboard reachability and focus at desktop and narrow widths,
+  unavailable-route fallback and anonymous denial, and sanitized telemetry.
+  Record reviewer, date and timezone, revision, environment and fixture,
+  per-item results, overall PASS or FAIL, and evidence references.
