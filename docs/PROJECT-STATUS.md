@@ -85,7 +85,7 @@ SHAs are not written into their own commit.
 | M04-06 | Funding pools + ledger integration gate | M04-05 | Integrated | [PR #43](https://github.com/guangtian0330/personalFinance/pull/43), merge `4cc9ba7ac1651616934030491647088fb635f6c2`; exact-SHA CI and independent review passed. Muse U PASS 8/8. |
 | M05-01 | Algorithm registry and decision trace schema | M04-06 | Integrated | [PR #46](https://github.com/guangtian0330/personalFinance/pull/46), merge `3e4ffeb32659566fcc496347c55d0b990c4179f2`; exact-SHA CI and independent re-review passed. |
 | M05-02 | Priority score and urgency evidence | M05-01 | Integrated | [PR #48](https://github.com/guangtian0330/personalFinance/pull/48), merge `057c1df301700dfa4269147ad0da06140f6d9e1e`; exact-SHA CI and independent re-review passed. User-confirmed V1 policy in ADR-0015. |
-| M05-03 | Safe allocatable monthly cash and risk labels | M05-02, M02-05 | Pending | Not started |
+| M05-03 | Safe allocatable monthly cash and risk labels | M05-02, M02-05 | Verified | IT-004 baseline/shock and dated outlay vectors passed. Linux gates and independent re-review passed. |
 | M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Pending | Not started |
 | M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Pending | Not started |
 | M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Pending | Not started |
@@ -1240,3 +1240,17 @@ preview, and the shortfall amount in the rejection message. The M03-05
   regression, 80 Vitest, two harness), plus six retained ledger cases and
   all 24 Playwright cases with the workspace system Chromium configuration.
 - [PR #48](https://github.com/guangtian0330/personalFinance/pull/48) merged as `057c1df301700dfa4269147ad0da06140f6d9e1e`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46298384878) passed for `8289eb8391b1f30335886119d931e63df403bec0`.
+
+## M05-03 safe cash and risk evidence
+
+- CAD 2,000 baseline and CAD 1,000 shock capacity support IT-004. Projected
+  liquidity counts annual commitments in their scheduled month and consumes
+  net payroll once. The horizon trough limits proposed earmarks without
+  changing baseline cash. Reserve months, warning buffer and critical-floor
+  policy are explicit inputs.
+- Five focused cases cover calendar boundaries, the horizon trough, reserve
+  replenishment, zero versus unknown income, unavailable FX and invalid input.
+  Independent re-review passed after distinguishing monthly and horizon risk.
+- Cloud Linux format, lint, typecheck, build and full tests passed (48 Node
+  regression, 85 Vitest and two harness), plus six retained ledger cases and
+  all 24 Playwright cases with the workspace system Chromium configuration.

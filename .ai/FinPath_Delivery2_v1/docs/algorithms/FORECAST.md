@@ -25,3 +25,22 @@ Nominal expense in year n: `E_n = E_0*(1+inflation)^n` if constant scenario infl
 ## Tests
 
 0 revenue, positive essentials -> negative free and CRITICAL; net paycheck already excludes contributions -> no duplicate subtraction; annual insurance in target month -> reduced safe cash; scenario adds lost income -> baseline unmodified; leap year + local monthly boundary; zero/unknown FX -> explicit limitation; tiny noise under threshold -> stable recommended goals.
+
+## M05-03 capacity calculation
+
+Supply consecutive workspace calendar months, normalized net receipts,
+essentials and debt in the reporting currency. Payroll deductions already
+reflected in net receipts are excluded from outlays. Dated commitments are
+assigned to their workspace month. An annual February 29 commitment falls on
+the last day of February in a non-leap year. Missing amounts or unavailable FX
+produce warnings and prevent a safe-capacity estimate across the affected horizon.
+
+Provide the reserve months, warning buffer and whether a floor breach is
+critical as explicit policy inputs. The calculation has no preset values for
+those settings. Monthly labels describe the baseline projection. Horizon risk
+reports the strongest condition from that month through the end, in order
+CRITICAL, UNCERTAIN, TIGHT, HEALTHY. The capacity
+calculation separately limits each month by the lowest available balance above
+the floor through the end of the horizon, after earlier proposed earmarks.
+Earmarks and reserve replenishment reduce available capacity. The projected
+baseline liquid balance reflects external flows.

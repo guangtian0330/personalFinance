@@ -74,3 +74,10 @@ export {
   rankPriorityCandidates,
 } from './algorithms/priority.js';
 export type { PriorityCandidate, PriorityRating } from './algorithms/priority.js';
+export { forecastSafeCash } from './forecast/safe-cash.js';
+export type {
+  CashRisk,
+  CommittedOutlay,
+  SafeCashInput,
+  SafeCashMonth,
+} from './forecast/safe-cash.js';
