@@ -43,3 +43,10 @@ export { validateBudgetLines, validateBudgetPeriod } from './budgets/index.js';
 export type { BudgetDraft, BudgetLine, BudgetPeriod, BudgetVersion } from './budgets/index.js';
 export { calculateBudgetVariance } from './budgets/variance.js';
 export type { BudgetVariance, ExpenseMovement } from './budgets/variance.js';
+export { createFeaturePolicy, FEATURE_MANIFEST } from './features/index.js';
+export type {
+  FeatureChange,
+  FeatureDefinition,
+  WorkspaceFeature,
+  WorkspaceFeaturePreferences,
+} from './features/index.js';
