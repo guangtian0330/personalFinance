@@ -32,6 +32,7 @@ export interface MonthlyCashForecastInput
   extends Omit<SafeCashInput, 'months' | 'committedOutlays'> {
   readonly asOf: string;
   readonly timezone: string;
+  readonly includeAsOfDate?: false;
   readonly horizonMonths: number;
   readonly rules: readonly RecurringForecastRule[];
   readonly posted: readonly PostedForecastEntry[];
@@ -135,6 +136,7 @@ export function projectMonthlyCash(input: MonthlyCashForecastInput) {
       const date = calendarDate(ordinal, start.getUTCDate());
       if (
         date < asOf ||
+        (input.includeAsOfDate === false && date === asOf) ||
         (rule.endDate !== undefined && date > rule.endDate) ||
         settled.has(
           JSON.stringify([rule.id, date, rule.kind, rule.amount?.currency ?? input.currency]),

@@ -95,7 +95,7 @@ SHAs are not written into their own commit.
 | M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Integrated | [PR #54](https://github.com/guangtian0330/personalFinance/pull/54), merge `8ed6268a7345af7fb5011834ac97eeaca115cedd`; exact-SHA CI and independent re-review passed. ADR-0017 records the delegated decision. |
 | M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Integrated | [PR #56](https://github.com/guangtian0330/personalFinance/pull/56), merge `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46319932702) and independent review passed. Muse U pending. |
 | M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Integrated | [PR #58](https://github.com/guangtian0330/personalFinance/pull/58), merge `fd549a8f49518e3c16be46c552607fd40e433678`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46321034361) and independent re-review passed. ADR-0018. |
-| M06-02 | Detached scenario simulation | M06-01 | Pending | Not started |
+| M06-02 | Detached scenario simulation | M06-01 | Verified | Detached IT-004 scenarios and independent re-review passed. ADR-0019. |
 | M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Pending | Not started |
 | M06-04 | Retirement transition budget preview | M06-03 | Pending | Not started |
 | M06-05 | Scenario vs official plan integration gate | M06-04 | Pending | Not started |
@@ -1340,3 +1340,17 @@ preview, and the shortfall amount in the rejection message. The M03-05
   harness and six retained ledger cases passed. All 26 browser cases passed
   using workspace system Chromium. Independent re-review passed.
 - [PR #58](https://github.com/guangtian0330/personalFinance/pull/58) merged as `fd549a8f49518e3c16be46c552607fd40e433678`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46321034361) passed for `b5dad8a7224798424b234b6bb23a9200395ac222`.
+
+## M06-02 detached scenario evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0019 records the designed
+  scenario routes, explicit hypothetical overlays, dated liquidity inputs,
+  and additive scenario storage. The server derives workspace currency,
+  time zone, opening availability and goal deadline.
+- The SQLite API integration verifies CAD 2,000 to CAD 1,000, an isolated
+  deadline delay, stable replay with reordered rules, date cutoff and
+  same-day duplicate prevention, restart persistence, tenant isolation and
+  unchanged ledger, budget, goal and accepted plan tables.
+- Linux format, lint, typecheck, build, 48 Node regression, 98 Vitest,
+  two harness, six retained ledger and 26 browser cases passed using
+  workspace system Chromium. Independent re-review passed.

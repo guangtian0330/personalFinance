@@ -1,3 +1,5 @@
+import { createScenarioRepository } from './scenarios.js';
+import type { ScenarioRepository } from './repository.js';
 import { createFundingPlanRepository } from './funding-plans.js';
 import type { AlgorithmDefinition } from '@finpath/core';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -117,6 +119,7 @@ const migrationPaths = [
   new URL('../migrations/0008_m04_06_reservation_withdrawal_guard.sql', import.meta.url),
   new URL('../migrations/0009_m05_01_decision_trace.sql', import.meta.url),
   new URL('../migrations/0010_m05_05_accepted_funding_plans.sql', import.meta.url),
+  new URL('../migrations/0011_m06_02_scenarios.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -131,6 +134,7 @@ export function openLocalLedger(options: {
   readonly ledger: LedgerRepository;
   readonly decisions: DecisionTraceRepository;
   readonly fundingPlans: FundingPlanRepository;
+  readonly scenarios: ScenarioRepository;
   readonly categories: CategoryRepository;
   readonly budgets: BudgetRepository;
   readonly goals: GoalRepository;
@@ -155,6 +159,7 @@ export function openLocalLedger(options: {
       ledger: createLedgerRepository(database),
       decisions: createDecisionTraceRepository(database, options.algorithmRegistry),
       fundingPlans: createFundingPlanRepository(database),
+      scenarios: createScenarioRepository(database),
       categories: createCategoryRepository(database),
       budgets: createBudgetRepository(database),
       goals: createGoalRepository(database),
@@ -213,6 +218,8 @@ function applyMigrations(database: DatabaseSync): void {
       executeMigration(database, migrationPaths[9]);
     if (database.prepare('PRAGMA table_info(funding_plan_acceptances)').all().length === 0)
       executeMigration(database, migrationPaths[10]);
+    if (database.prepare('PRAGMA table_info(scenarios)').all().length === 0)
+      executeMigration(database, migrationPaths[11]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');

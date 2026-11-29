@@ -459,6 +459,27 @@ export const fundingPlanAcceptances = sqliteTable(
   ],
 );
 
+export const scenarios = sqliteTable(
+  'scenarios',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    baselineSnapshotId: text('baseline_snapshot_id').notNull(),
+    changesJson: text('changes_json').notNull(),
+    snapshotJson: text('snapshot_json').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.id] }),
+    foreignKey({
+      columns: [table.workspaceId, table.createdBy],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+  ],
+);
 export const persistenceSchema = {
   users,
   workspaces,
@@ -476,4 +497,5 @@ export const persistenceSchema = {
   allocationEvents,
   fundingPlanVersions,
   fundingPlanAcceptances,
+  scenarios,
 };

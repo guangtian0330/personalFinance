@@ -151,6 +151,7 @@ export interface ReservationRepository {
   fundingPlanSnapshot(
     workspaceId: string,
     currency?: CurrencyCode,
+    asOf?: string,
   ): Promise<FundingPlanWorkspaceSnapshot>;
   commit(
     workspaceId: string,
@@ -215,4 +216,18 @@ export interface FundingPlanRepository {
       readonly inputSnapshot: string;
     },
   ): Promise<AcceptedFundingPlan>;
+}
+
+export interface ScenarioRepository {
+  settings(workspaceId: string): Promise<{ timezone: string; currency: string } | undefined>;
+  list(workspaceId: string): Promise<string[]>;
+  save(input: {
+    id: string;
+    workspaceId: string;
+    baselineHash: string;
+    changesJson: string;
+    snapshotJson: string;
+    createdBy: string;
+    createdAt: string;
+  }): Promise<string>;
 }

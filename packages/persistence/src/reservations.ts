@@ -38,10 +38,10 @@ export function createReservationRepository(db: PersistenceDatabase): Reservatio
   }
 
   return {
-    async fundingPlanSnapshot(workspaceId, currency) {
+    async fundingPlanSnapshot(workspaceId, currency, asOf) {
       // A single statement supplies every workspace fact from the same SQLite snapshot.
       const [{ token } = { token: '[]' }] = await db.all<{ token: string }>(sql`
-        SELECT (${fundingSnapshotToken(workspaceId, currency)}) AS token
+        SELECT (${fundingSnapshotToken(workspaceId, currency, asOf)}) AS token
       `);
       const rows = JSON.parse(token) as [
         'goal' | 'liquid' | 'reserved',
@@ -150,7 +150,7 @@ function assertSameEvents(saved: ReservationEvent[], expected: ReservationEvent[
   return saved;
 }
 
-export function fundingSnapshotRows(workspaceId: string, currency?: CurrencyCode) {
+export function fundingSnapshotRows(workspaceId: string, currency?: CurrencyCode, asOf?: string) {
   return sql`
         WITH eligible AS (
           SELECT id FROM accounts WHERE workspace_id = ${workspaceId}
@@ -168,26 +168,34 @@ export function fundingSnapshotRows(workspaceId: string, currency?: CurrencyCode
         SELECT 'liquid', account_id,
                CAST(CASE side WHEN 'debit' THEN amount_minor ELSE -amount_minor END AS TEXT),
                NULL, NULL, NULL, NULL, NULL
-          FROM postings WHERE workspace_id = ${workspaceId} AND account_id IN (SELECT id FROM eligible)
+          FROM postings AS p WHERE p.workspace_id = ${workspaceId}
+            AND p.account_id IN (SELECT id FROM eligible)
+            AND (${asOf ?? null} IS NULL OR EXISTS (
+              SELECT 1 FROM journal_transactions AS jt
+              WHERE jt.workspace_id = p.workspace_id AND jt.id = p.transaction_id
+                AND jt.occurred_at <= ${asOf ?? null}
+            ))
         UNION ALL
         SELECT 'liquid', source_account_id,
                CAST(CASE action WHEN 'release' THEN amount_minor ELSE -amount_minor END AS TEXT),
                NULL, NULL, NULL, NULL, NULL
           FROM allocation_events WHERE workspace_id = ${workspaceId}
             AND source_account_id IN (SELECT id FROM eligible)
+            AND (${asOf ?? null} IS NULL OR at <= ${asOf ?? null})
         UNION ALL
         SELECT 'reserved', goal_id,
                CAST(CASE action WHEN 'reserve' THEN amount_minor ELSE -amount_minor END AS TEXT),
                NULL, NULL, NULL, NULL, NULL
           FROM allocation_events WHERE workspace_id = ${workspaceId} AND currency = ${currency ?? null}
+            AND (${asOf ?? null} IS NULL OR at <= ${asOf ?? null})
       `;
 }
 
-export function fundingSnapshotToken(workspaceId: string, currency?: CurrencyCode) {
+export function fundingSnapshotToken(workspaceId: string, currency?: CurrencyCode, asOf?: string) {
   return sql`
     SELECT json_group_array(json_array(kind, id, amount, state, version, deadline, currency, createdAt))
     FROM (
-      SELECT * FROM (${fundingSnapshotRows(workspaceId, currency)})
+      SELECT * FROM (${fundingSnapshotRows(workspaceId, currency, asOf)})
       ORDER BY kind, id, amount, state, version, deadline, currency, createdAt
     )
   `;
