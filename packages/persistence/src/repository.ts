@@ -1,4 +1,11 @@
-import type { Goal, GoalDraft, GoalEvent, GoalState } from '@finpath/core';
+import type {
+  Goal,
+  GoalDraft,
+  GoalEvent,
+  GoalState,
+  ReservationEvent,
+  ReservationRequest,
+} from '@finpath/core';
 import type {
   Account,
   BudgetDraft,
@@ -121,4 +128,13 @@ export interface GoalRepository {
     at: string,
   ): Promise<void>;
   history(workspaceId: string, id: string): Promise<GoalEvent[]>;
+}
+
+export interface ReservationRepository {
+  commit(
+    workspaceId: string,
+    actorId: string,
+    request: ReservationRequest,
+  ): Promise<ReservationEvent[]>;
+  history(workspaceId: string, accountId: string): Promise<ReservationEvent[]>;
 }

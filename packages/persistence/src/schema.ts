@@ -366,6 +366,46 @@ export const goalEvents = sqliteTable(
   ],
 );
 
+export const allocationEvents = sqliteTable(
+  'allocation_events',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    groupId: text('event_group_id').notNull(),
+    ordinal: integer('ordinal').notNull(),
+    accountId: text('source_account_id').notNull(),
+    goalId: text('goal_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    action: text('action', { enum: ['reserve', 'release'] }).notNull(),
+    amountMinor: int64Money('amount_minor').notNull(),
+    currency: text('currency', { enum: ['CAD', 'CNY', 'JPY'] }).notNull(),
+    at: text('at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.groupId, table.ordinal] }),
+    index('allocation_events_workspace_account_idx').on(table.workspaceId, table.accountId),
+    foreignKey({
+      columns: [table.workspaceId, table.accountId, table.currency],
+      foreignColumns: [accounts.workspaceId, accounts.id, accounts.currency],
+    }),
+    foreignKey({
+      columns: [table.workspaceId, table.goalId],
+      foreignColumns: [goals.workspaceId, goals.id],
+    }),
+    foreignKey({
+      columns: [table.workspaceId, table.actorId],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+    check(
+      'allocation_event_amount_ck',
+      sql`typeof(${table.amountMinor}) = 'integer' AND ${table.amountMinor} > 0`,
+    ),
+    check(
+      'allocation_event_action_ck',
+      sql`${table.action} IN ('reserve', 'release') AND ${table.ordinal} IN (0, 1)`,
+    ),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -380,4 +420,5 @@ export const persistenceSchema = {
   goals,
   goalComponents,
   goalEvents,
+  allocationEvents,
 };

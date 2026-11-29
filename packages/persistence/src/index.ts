@@ -24,3 +24,5 @@ export { createBudgetRepository } from './budgets.js';
 export type { BudgetRepository } from './repository.js';
 export { createGoalRepository } from './goals.js';
 export type { GoalRepository } from './repository.js';
+export { createReservationRepository } from './reservations.js';
+export type { ReservationRepository } from './repository.js';

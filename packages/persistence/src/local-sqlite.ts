@@ -8,6 +8,8 @@ import { createCategoryRepository } from './categories.js';
 import { createOnboardingRepository } from './onboarding.js';
 import { createGoalRepository } from './goals.js';
 import type { GoalRepository } from './repository.js';
+import { createReservationRepository } from './reservations.js';
+import type { ReservationRepository } from './repository.js';
 import { createLedgerRepository } from './ledger.js';
 import type {
   BudgetRepository,
@@ -103,6 +105,7 @@ const migrationPaths = [
   new URL('../migrations/0003_m02_02_budgets.sql', import.meta.url),
   new URL('../migrations/0004_m03_02_onboarding.sql', import.meta.url),
   new URL('../migrations/0005_m04_01_goals.sql', import.meta.url),
+  new URL('../migrations/0006_m04_03_reservations.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -117,6 +120,7 @@ export function openLocalLedger(options: {
   readonly categories: CategoryRepository;
   readonly budgets: BudgetRepository;
   readonly goals: GoalRepository;
+  readonly reservations: ReservationRepository;
   readonly onboarding: OnboardingProfileRepository;
   close(): void;
 } {
@@ -138,6 +142,7 @@ export function openLocalLedger(options: {
       categories: createCategoryRepository(database),
       budgets: createBudgetRepository(database),
       goals: createGoalRepository(database),
+      reservations: createReservationRepository(database),
       onboarding: createOnboardingRepository(database),
       close() {
         native.close();
@@ -174,6 +179,8 @@ function applyMigrations(database: DatabaseSync): void {
     if (onboardingColumns.length === 0) executeMigration(database, migrationPaths[4]);
     if (database.prepare('PRAGMA table_info(goals)').all().length === 0)
       executeMigration(database, migrationPaths[5]);
+    if (database.prepare('PRAGMA table_info(allocation_events)').all().length === 0)
+      executeMigration(database, migrationPaths[6]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');
