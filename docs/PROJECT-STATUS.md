@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is locally Verified and its human UX record is pending.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Its human UX record is pending. The next Step is M03-01.
 
 ## Permanent progress checklist and full Step status
 
@@ -35,7 +35,7 @@ SHAs are not written into their own commit.
 | --- | --- | ---: |
 | M00 | Foundation | 5/5 Integrated |
 | M01 | Ledger | 6/6 Integrated |
-| M02 | Budget | 4/5 Integrated |
+| M02 | Budget | 5/5 Integrated |
 | M03 | Onboarding | 0/5 Integrated |
 | M04 | Goals | 0/6 Integrated |
 | M05 | Allocation | 0/6 Integrated |
@@ -63,7 +63,7 @@ SHAs are not written into their own commit.
 | M02-02 | Budget period/version domain | M02-01 | Integrated | [PR #13](https://github.com/guangtian0330/personalFinance/pull/13), merge `4ed94dfb9463d37e44988743b163e82f166c2bd9`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-03 | Budget actual and variance query | M02-02 | Integrated | [PR #15](https://github.com/guangtian0330/personalFinance/pull/15), merge `db200704d724282960458bae966082ba2c18374d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-04 | Budget UI and monthly overview | M02-03 | Integrated | [PR #17](https://github.com/guangtian0330/personalFinance/pull/17), squash `9fed3f1673af8729e67aaf4dfe52fb1931ba77d1`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M02-05 | Budget/ledger cross-module regression | M02-04 | Verified | IT-001 budget subset and independent code review passed. Human budget reconciliation UX remains pending. |
+| M02-05 | Budget/ledger cross-module regression | M02-04 | Integrated | [PR #19](https://github.com/guangtian0330/personalFinance/pull/19), merge `69f973486dc45abb256b61e0916be9ec55d7d223`; exact-SHA Ubuntu/Windows CI and independent review passed. Human budget UX pending. |
 | M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Pending | Not started |
 | M03-02 | Three-screen skippable onboarding | M03-01 | Pending | Not started |
 | M03-03 | Explainable module recommendations | M03-02 | Pending | Not started |
@@ -953,3 +953,6 @@ outcome and the next authorization gate are recorded at the top of this file.
 - Human budget reconciliation UX remains `PENDING`. The steps and expected
   values are in [TEST-MILESTONES](testing/TEST-MILESTONES.md).
   The pending UX gate applies to consuming dashboard work starting at M03-04.
+- [PR #19](https://github.com/guangtian0330/personalFinance/pull/19) merged into `main` as `69f973486dc45abb256b61e0916be9ec55d7d223`.
+  Both Ubuntu and Windows passed [GitHub Actions run 46212240392](https://github.com/guangtian0330/personalFinance/actions/runs/46212240392)
+  for exact PR head `c46d8e75a3b63a58805ab104900a63287d53e4cd`.
