@@ -83,7 +83,7 @@ SHAs are not written into their own commit.
 | M04-04 | Atomic 3-active-goal limit and lifecycle APIs | M04-03 | Integrated | [PR #39](https://github.com/guangtian0330/personalFinance/pull/39), merge `4d57aeb8c7c3aad9172821da4ce428324ad7eb25`; exact-SHA CI and independent review passed. User confirmed three active top-level goals per workspace. Goal API race and independent review passed. |
 | M04-05 | Goal creation and management UI | M04-04 | Integrated | [PR #41](https://github.com/guangtian0330/personalFinance/pull/41), merge `ffdb206d20a8d046bcbd572d568bcb0cd3860be1`; exact-SHA CI and independent review passed. Goal management browser flows and independent re-review passed. |
 | M04-06 | Funding pools + ledger integration gate | M04-05 | Integrated | [PR #43](https://github.com/guangtian0330/personalFinance/pull/43), merge `4cc9ba7ac1651616934030491647088fb635f6c2`; exact-SHA CI and independent review passed. Muse U PASS 8/8. |
-| M05-01 | Algorithm registry and decision trace schema | M04-06 | Pending | Not started |
+| M05-01 | Algorithm registry and decision trace schema | M04-06 | Verified | Local registry-to-persistence replay and independent re-review passed. |
 | M05-02 | Priority score and urgency evidence | M05-01 | Pending | Not started |
 | M05-03 | Safe allocatable monthly cash and risk labels | M05-02, M02-05 | Pending | Not started |
 | M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Pending | Not started |
@@ -1211,3 +1211,17 @@ Nonblocking follow-ups: reserve/release currently use the persistence layer.
 Track UI and HTTP entry points for M05 allocation, the reserved total in the
 preview, and the shortfall amount in the rejection message. The M03-05
 `.eyebrow` contrast follow-up (4.44:1) and existing M02-05 follow-ups remain open.
+
+## M05-01 algorithm registry and decision evidence
+
+- Registry uses semantic versions and separates reference methods from product
+  policy. Accepted decisions capture workspace/actor, input snapshot and SHA-256,
+  weight policy and provenance. Migration 0009 adds decision storage and guards
+  against unauthorized acceptance and changes to accepted rows.
+- Three focused tests exercise replay with a synthetic upgrade, unknown versions,
+  corrupt hashes, tenant scope, actor permissions and immutable history.
+  Independent re-review passed after adding the atomic membership guard.
+- Cloud Linux format, lint, typecheck, build and full test passed (48 regression,
+  68 Vitest, 2 harness). Six retained ledger Node cases passed. All 24 browser
+  cases passed with the workspace system Chromium configuration after the default
+  Playwright cache proved to lack its browser binary.

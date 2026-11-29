@@ -1,3 +1,4 @@
+import type { AlgorithmParameters } from '@finpath/core';
 import type {
   Goal,
   GoalDraft,
@@ -139,4 +140,35 @@ export interface ReservationRepository {
   ): Promise<ReservationEvent[]>;
   available(workspaceId: string, accountId: string): Promise<bigint>;
   history(workspaceId: string, accountId: string): Promise<ReservationEvent[]>;
+}
+
+type AcceptDecision = Readonly<{
+  id: string;
+  workspaceId: string;
+  algorithmId: string;
+  algorithmVersion: string;
+  input: AlgorithmParameters;
+  policy?: AlgorithmParameters;
+  createdAt: string;
+  acceptedAt: string;
+  acceptedBy: string;
+}>;
+
+type DecisionTraceRecord = Readonly<{
+  id: string;
+  workspaceId: string;
+  algorithmId: string;
+  algorithmVersion: string;
+  inputHash: string;
+  inputSnapshot: string;
+  policy: string;
+  provenance: string;
+  createdAt: string;
+  acceptedAt: string;
+  acceptedBy: string;
+}>;
+
+export interface DecisionTraceRepository {
+  accept(decision: AcceptDecision): Promise<DecisionTraceRecord>;
+  read(workspaceId: string, id: string): Promise<DecisionTraceRecord | undefined>;
 }

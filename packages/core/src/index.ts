@@ -62,3 +62,9 @@ export { calculateGoalMonthlyNeed, classifyGoalHorizon } from './goals/planning.
 export type { GoalHorizon, GoalMonthlyNeed } from './goals/planning.js';
 export { reservationEvents } from './allocations/index.js';
 export type { ReservationEvent, ReservationRequest } from './allocations/index.js';
+export { ALGORITHM_REGISTRY, PRIORITY_WEIGHT_POLICY } from './algorithms/registry.js';
+export type {
+  AlgorithmDefinition,
+  AlgorithmJson,
+  AlgorithmParameters,
+} from './algorithms/registry.js';

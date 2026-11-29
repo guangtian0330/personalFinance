@@ -406,6 +406,40 @@ export const allocationEvents = sqliteTable(
   ],
 );
 
+export const fundingPlanVersions = sqliteTable(
+  'funding_plan_versions',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    algorithmId: text('algorithm_id').notNull(),
+    algorithmVersion: text('algorithm_version').notNull(),
+    inputHash: text('input_hash').notNull(),
+    inputSnapshot: text('input_snapshot_json').notNull(),
+    policy: text('policy_json').notNull(),
+    provenance: text('provenance_json').notNull(),
+    createdAt: text('created_at').notNull(),
+    acceptedAt: text('accepted_at'),
+    acceptedBy: text('accepted_by'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.id] }),
+    foreignKey({
+      columns: [table.workspaceId, table.acceptedBy],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+    check(
+      'funding_plan_acceptance_ck',
+      sql`(${table.acceptedAt} IS NULL) = (${table.acceptedBy} IS NULL)`,
+    ),
+    check(
+      'funding_plan_hash_ck',
+      sql`length(${table.inputHash}) = 64 AND ${table.inputHash} NOT GLOB '*[^0-9a-f]*'`,
+    ),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -421,4 +455,5 @@ export const persistenceSchema = {
   goalComponents,
   goalEvents,
   allocationEvents,
+  fundingPlanVersions,
 };
