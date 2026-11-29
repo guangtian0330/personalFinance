@@ -292,6 +292,80 @@ export const onboardingProfiles = sqliteTable(
   ],
 );
 
+export const goals = sqliteTable(
+  'goals',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    id: text('id').notNull(),
+    title: text('title').notNull(),
+    goalType: text('goal_type', { enum: ['simple', 'composite'] }).notNull(),
+    currency: text('currency', { enum: ['CAD', 'CNY', 'JPY'] }).notNull(),
+    targetMinor: int64Money('target_minor').notNull(),
+    deadline: text('deadline'),
+    state: text('state').notNull().default('draft'),
+    version: integer('version').notNull().default(1),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.id] }),
+    index('goals_workspace_state_idx').on(table.workspaceId, table.state),
+    check('goals_type_ck', sql`${table.goalType} IN ('simple', 'composite')`),
+    check('goals_currency_ck', sql`${table.currency} ${currencyCheck}`),
+    check(
+      'goals_target_ck',
+      sql`typeof(${table.targetMinor}) = 'integer' AND ${table.targetMinor} > 0`,
+    ),
+  ],
+);
+
+export const goalComponents = sqliteTable(
+  'goal_components',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    goalId: text('goal_id').notNull(),
+    id: text('id').notNull(),
+    title: text('title').notNull(),
+    amountMinor: int64Money('amount_minor').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.goalId, table.id] }),
+    foreignKey({
+      columns: [table.workspaceId, table.goalId],
+      foreignColumns: [goals.workspaceId, goals.id],
+    }),
+    check(
+      'goal_components_amount_ck',
+      sql`typeof(${table.amountMinor}) = 'integer' AND ${table.amountMinor} > 0`,
+    ),
+  ],
+);
+
+export const goalEvents = sqliteTable(
+  'goal_events',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    goalId: text('goal_id').notNull(),
+    version: integer('version').notNull(),
+    actorId: text('actor_id').notNull(),
+    priorState: text('prior_state'),
+    newState: text('new_state').notNull(),
+    reason: text('rationale').notNull(),
+    at: text('at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.goalId, table.version] }),
+    foreignKey({
+      columns: [table.workspaceId, table.goalId],
+      foreignColumns: [goals.workspaceId, goals.id],
+    }),
+    foreignKey({
+      columns: [table.workspaceId, table.actorId],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -303,4 +377,7 @@ export const persistenceSchema = {
   budgetVersions,
   budgetLines,
   onboardingProfiles,
+  goals,
+  goalComponents,
+  goalEvents,
 };

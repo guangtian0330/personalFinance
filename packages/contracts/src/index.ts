@@ -276,3 +276,33 @@ export const DashboardPreferencesSchema = OnboardingPreferencesSchema.extend({
   recommendations: OnboardingResponseSchema.shape.recommendations,
 });
 export type DashboardPreferences = z.infer<typeof DashboardPreferencesSchema>;
+
+export const GoalStateSchema = z.enum([
+  'draft',
+  'queued',
+  'active',
+  'paused',
+  'funded',
+  'executing',
+  'completed',
+  'cancelled',
+]);
+const PositiveMinorSchema = z
+  .string()
+  .regex(/^[1-9]\d*$/)
+  .max(19);
+export const CreateGoalRequestSchema = z.strictObject({
+  title: DescriptionSchema,
+  type: z.enum(['simple', 'composite']),
+  targetMinor: PositiveMinorSchema,
+  currency: CurrencySchema,
+  deadline: z.iso.date().nullable(),
+  components: z
+    .array(z.strictObject({ title: DescriptionSchema, targetMinor: PositiveMinorSchema }))
+    .optional(),
+});
+export const TransitionGoalRequestSchema = z.strictObject({
+  to: GoalStateSchema,
+  reason: DescriptionSchema,
+  expectedVersion: z.number().int().positive(),
+});

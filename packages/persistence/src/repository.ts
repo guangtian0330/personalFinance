@@ -1,3 +1,4 @@
+import type { Goal, GoalDraft, GoalEvent, GoalState } from '@finpath/core';
 import type {
   Account,
   BudgetDraft,
@@ -105,4 +106,19 @@ export interface OnboardingProfileRepository {
     progressJson: string,
     expectedRevision?: number,
   ): Promise<boolean>;
+}
+
+export interface GoalRepository {
+  create(workspaceId: string, actorId: string, draft: GoalDraft, at: string): Promise<void>;
+  get(workspaceId: string, id: string): Promise<Goal | null>;
+  transition(
+    workspaceId: string,
+    actorId: string,
+    id: string,
+    expectedVersion: number,
+    to: GoalState,
+    reason: string,
+    at: string,
+  ): Promise<void>;
+  history(workspaceId: string, id: string): Promise<GoalEvent[]>;
 }

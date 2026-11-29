@@ -6,6 +6,8 @@ import { drizzle } from 'drizzle-orm/d1';
 import { createBudgetRepository } from './budgets.js';
 import { createCategoryRepository } from './categories.js';
 import { createOnboardingRepository } from './onboarding.js';
+import { createGoalRepository } from './goals.js';
+import type { GoalRepository } from './repository.js';
 import { createLedgerRepository } from './ledger.js';
 import type {
   BudgetRepository,
@@ -100,6 +102,7 @@ const migrationPaths = [
   new URL('../migrations/0002_m02_01_categories.sql', import.meta.url),
   new URL('../migrations/0003_m02_02_budgets.sql', import.meta.url),
   new URL('../migrations/0004_m03_02_onboarding.sql', import.meta.url),
+  new URL('../migrations/0005_m04_01_goals.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -113,6 +116,7 @@ export function openLocalLedger(options: {
   readonly ledger: LedgerRepository;
   readonly categories: CategoryRepository;
   readonly budgets: BudgetRepository;
+  readonly goals: GoalRepository;
   readonly onboarding: OnboardingProfileRepository;
   close(): void;
 } {
@@ -133,6 +137,7 @@ export function openLocalLedger(options: {
       ledger: createLedgerRepository(database),
       categories: createCategoryRepository(database),
       budgets: createBudgetRepository(database),
+      goals: createGoalRepository(database),
       onboarding: createOnboardingRepository(database),
       close() {
         native.close();
@@ -167,6 +172,8 @@ function applyMigrations(database: DatabaseSync): void {
     if (budgetColumns.length === 0) executeMigration(database, migrationPaths[3]);
     const onboardingColumns = database.prepare('PRAGMA table_info(onboarding_profiles)').all();
     if (onboardingColumns.length === 0) executeMigration(database, migrationPaths[4]);
+    if (database.prepare('PRAGMA table_info(goals)').all().length === 0)
+      executeMigration(database, migrationPaths[5]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');
