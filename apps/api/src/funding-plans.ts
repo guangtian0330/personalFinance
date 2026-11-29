@@ -1,5 +1,8 @@
 import {
+  AcceptedFundingPlanSchema,
   API_PREFIX,
+  FundingPlanConfirmRequestSchema,
+  FundingPlanHistorySchema,
   FundingPlanPreviewRequestSchema,
   FundingPlanPreviewResponseSchema,
   type FundingPlanPreviewRequest,
@@ -12,11 +15,15 @@ import {
   proposeFundingPlan,
   rankPriorityCandidates,
 } from '@finpath/core';
-import type { ReservationRepository } from '@finpath/persistence/repository';
+import type {
+  AcceptedFundingPlan,
+  FundingPlanRepository,
+  ReservationRepository,
+} from '@finpath/persistence/repository';
 import type { Hono } from 'hono';
 import { getAuthContext } from './auth.ts';
 import { ApiFailure, type ApiEnvironment } from './errors.ts';
-import { readJson } from './request.ts';
+import { hasDatabaseMessage, readJson } from './request.ts';
 
 function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
@@ -30,12 +37,23 @@ function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-async function hashInputs(input: unknown) {
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(canonicalJson(input)),
-  );
+async function hashSnapshot(snapshot: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(snapshot));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function hashInputs(input: unknown) {
+  return hashSnapshot(canonicalJson(input));
+}
+
+function acceptedResponse(plan: AcceptedFundingPlan) {
+  return AcceptedFundingPlanSchema.parse({
+    id: plan.id,
+    revision: plan.revision,
+    acceptedAt: plan.acceptedAt,
+    acceptedBy: plan.acceptedBy,
+    proposal: JSON.parse(plan.proposalJson),
+  });
 }
 
 function fundingMonths(asOf: string, deadline: string | null) {
@@ -50,18 +68,96 @@ const algorithm = { algorithmId: 'GOAL_ALLOC_RULES', version: '1.0.0' } as const
 export function registerFundingPlanRoutes(
   app: Hono<ApiEnvironment>,
   reservations?: ReservationRepository,
+  plans?: FundingPlanRepository,
 ) {
-  app.post(`${API_PREFIX}/private/funding-plans/preview`, async (context) => {
+  const route = `${API_PREFIX}/private/funding-plans`;
+  app.post(`${route}/preview`, async (context) => {
     const { workspaceId } = getAuthContext(context);
     if (!reservations) throw new ApiFailure('SERVICE_UNAVAILABLE');
     const body = FundingPlanPreviewRequestSchema.safeParse(await readJson(context.req.raw));
     if (!body.success) throw new ApiFailure('INVALID_REQUEST');
     try {
-      return context.json(
-        FundingPlanPreviewResponseSchema.parse(await preview(workspaceId, body.data, reservations)),
-      );
+      const { response } = await preview(workspaceId, body.data, reservations);
+      const expectedVersion =
+        body.data.includeConfirmation && plans && response.status === 'ready'
+          ? await plans.currentRevision(workspaceId)
+          : null;
+      const confirmation =
+        expectedVersion === null
+          ? {}
+          : {
+              confirmation: {
+                planId: await hashInputs([response.inputsHash, expectedVersion]),
+                expectedVersion,
+              },
+            };
+      return context.json(FundingPlanPreviewResponseSchema.parse({ ...response, ...confirmation }));
     } catch (error) {
       if (error instanceof RangeError) throw new ApiFailure('UNPROCESSABLE_ENTITY');
+      throw error;
+    }
+  });
+  app.get(route, async (context) => {
+    const { workspaceId } = getAuthContext(context);
+    if (!plans) throw new ApiFailure('SERVICE_UNAVAILABLE');
+    return context.json(
+      FundingPlanHistorySchema.parse((await plans.list(workspaceId)).map(acceptedResponse)),
+    );
+  });
+
+  app.post(`${route}/:id/confirm`, async (context) => {
+    const { workspaceId, actorId } = getAuthContext(context);
+    if (!plans || !reservations) throw new ApiFailure('SERVICE_UNAVAILABLE');
+    const body = FundingPlanConfirmRequestSchema.safeParse(await readJson(context.req.raw));
+    if (!body.success) throw new ApiFailure('INVALID_REQUEST');
+    const { expectedVersion, inputsHash, previewRequest } = body.data;
+    const id = context.req.param('id');
+    if ((await hashInputs([inputsHash, expectedVersion])) !== id) throw new ApiFailure('CONFLICT');
+    const revision = expectedVersion + 1;
+    const replay = async () => {
+      const accepted = await plans.read(workspaceId, id);
+      return accepted?.inputsHash === inputsHash && accepted.revision === revision
+        ? accepted
+        : undefined;
+    };
+    const prior = await replay();
+    if (prior) return context.json(acceptedResponse(prior));
+    if ((await plans.currentRevision(workspaceId)) !== expectedVersion)
+      throw new ApiFailure('CONFLICT');
+    try {
+      const computed = await preview(workspaceId, previewRequest, reservations);
+      if (
+        computed.response.status !== 'ready' ||
+        computed.response.inputsHash !== inputsHash ||
+        !computed.audit
+      ) {
+        throw new ApiFailure('CONFLICT');
+      }
+      const record = await plans.accept({
+        id,
+        workspaceId,
+        revision,
+        algorithmId: algorithm.algorithmId,
+        algorithmVersion: algorithm.version,
+        inputsHash,
+        acceptedAt: new Date().toISOString(),
+        acceptedBy: actorId,
+        proposalJson: JSON.stringify(computed.response),
+        ...computed.audit,
+      });
+      return context.json(acceptedResponse(record));
+    } catch (error) {
+      const repeated = await replay();
+      if (repeated) return context.json(acceptedResponse(repeated));
+      if (hasDatabaseMessage(error, 'active owner or editor'))
+        throw new ApiFailure('UNPROCESSABLE_ENTITY');
+      if (
+        error instanceof RangeError ||
+        hasDatabaseMessage(error, 'funding proposal stale or already accepted') ||
+        hasDatabaseMessage(error, 'UNIQUE constraint failed') ||
+        hasDatabaseMessage(error, 'FOREIGN KEY constraint failed')
+      )
+        throw new ApiFailure('CONFLICT');
       throw error;
     }
   });
@@ -72,13 +168,14 @@ async function preview(
   request: FundingPlanPreviewRequest,
   reservations: ReservationRepository,
 ) {
-  const { overrides } = request;
+  const { overrides, includeConfirmation: _includeConfirmation, ...proposalRequest } = request;
   const cashFlow = overrides?.cashFlow;
   const requestedIds = [...request.goalIds].sort();
   const {
     goals: allGoals,
     availableByAccount,
     reservedByGoal,
+    token,
   } = await reservations.fundingPlanSnapshot(workspaceId, cashFlow?.currency);
   const requested = requestedIds.map((id) => allGoals.find((goal) => goal.id === id));
   if (requested.some((goal) => goal === undefined)) throw new ApiFailure('NOT_FOUND');
@@ -97,7 +194,11 @@ async function preview(
   const trace = {
     algorithm,
     workspaceId,
-    request: { ...request, goalIds: requestedIds },
+    request: {
+      ...proposalRequest,
+      ...(overrides === undefined ? {} : { overrides }),
+      goalIds: requestedIds,
+    },
     activeIds,
     goals: goalInputs.map(({ targetMinor, ...goal }) => ({
       ...goal,
@@ -106,11 +207,8 @@ async function preview(
     })),
   };
   const insufficient = (warnings: string[], inputsHash: string) => ({
-    ...base,
-    status: 'insufficientData' as const,
-    lines: [],
-    warnings,
-    inputsHash,
+    response: { ...base, status: 'insufficientData' as const, lines: [], warnings, inputsHash },
+    audit: undefined,
   });
   if (!cashFlow) return insufficient(['FORECAST_INPUTS_REQUIRED'], await hashInputs(trace));
   if (
@@ -130,12 +228,13 @@ async function preview(
   const candidates = goalInputs.filter(
     ({ state }) => state === 'active' || state === 'queued' || state === 'paused',
   );
-  const inputsHash = await hashInputs({
+  const inputSnapshot = canonicalJson({
     ...trace,
     availableByAccount: [...availableByAccount.keys()]
       .sort()
       .map((id) => [id, availableByAccount.get(id)?.toString()]),
   });
+  const inputsHash = await hashSnapshot(inputSnapshot);
   if (
     availableByAccount.size === 0 ||
     candidates.some(({ currency }) => currency !== cashFlow.currency)
@@ -242,9 +341,12 @@ async function preview(
     overrides?.remainderGoalId,
   );
   return {
-    ...base,
-    ...result,
-    inputsHash,
-    warnings: [...new Set([...inputWarnings, ...result.warnings])],
+    response: {
+      ...base,
+      ...result,
+      inputsHash,
+      warnings: [...new Set([...inputWarnings, ...result.warnings])],
+    },
+    audit: { currency: cashFlow.currency, inputSnapshot, snapshotToken: token },
   };
 }

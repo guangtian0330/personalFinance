@@ -1,6 +1,12 @@
 import {
   API_ERRORS,
   API_PREFIX,
+  AcceptedFundingPlanSchema,
+  FundingPlanHistorySchema,
+  FundingPlanPreviewResponseSchema,
+  type AcceptedFundingPlanResponse,
+  type FundingPlanPreview,
+  type FundingPlanPreviewRequest,
   AccountResponseSchema,
   BudgetListSchema,
   BudgetVarianceResponseSchema,
@@ -205,6 +211,35 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         '/private/goal-allocations/preview',
         jsonPost({ goalId, sourceAccountId, amountMinor, action: 'reserve' }),
         GoalFundingPreviewResponseSchema,
+        200,
+      );
+    },
+    previewFundingPlan(input: FundingPlanPreviewRequest): Promise<FundingPlanPreview> {
+      return request(
+        '/private/funding-plans/preview',
+        jsonPost(input),
+        FundingPlanPreviewResponseSchema,
+        200,
+      );
+    },
+    confirmFundingPlan(
+      id: string,
+      expectedVersion: number,
+      inputsHash: string,
+      previewRequest: FundingPlanPreviewRequest,
+    ): Promise<AcceptedFundingPlanResponse> {
+      return request(
+        `/private/funding-plans/${encodeURIComponent(id)}/confirm`,
+        jsonPost({ expectedVersion, inputsHash, previewRequest }),
+        AcceptedFundingPlanSchema,
+        200,
+      );
+    },
+    getFundingPlanHistory(signal?: AbortSignal): Promise<AcceptedFundingPlanResponse[]> {
+      return request(
+        '/private/funding-plans',
+        { cache: 'no-store', signal: signal ?? null },
+        FundingPlanHistorySchema,
         200,
       );
     },

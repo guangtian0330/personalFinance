@@ -133,6 +133,7 @@ export interface GoalRepository {
 }
 
 export interface FundingPlanWorkspaceSnapshot {
+  readonly token: string;
   readonly goals: readonly {
     id: string;
     state: GoalState;
@@ -189,4 +190,29 @@ type DecisionTraceRecord = Readonly<{
 export interface DecisionTraceRepository {
   accept(decision: AcceptDecision): Promise<DecisionTraceRecord>;
   read(workspaceId: string, id: string): Promise<DecisionTraceRecord | undefined>;
+}
+
+export interface AcceptedFundingPlan {
+  readonly id: string;
+  readonly revision: number;
+  readonly algorithmId: string;
+  readonly algorithmVersion: string;
+  readonly inputsHash: string;
+  readonly acceptedAt: string;
+  readonly acceptedBy: string;
+  readonly proposalJson: string;
+}
+
+export interface FundingPlanRepository {
+  currentRevision(workspaceId: string): Promise<number>;
+  list(workspaceId: string): Promise<AcceptedFundingPlan[]>;
+  read(workspaceId: string, id: string): Promise<AcceptedFundingPlan | undefined>;
+  accept(
+    plan: AcceptedFundingPlan & {
+      readonly workspaceId: string;
+      readonly currency: CurrencyCode;
+      readonly snapshotToken: string;
+      readonly inputSnapshot: string;
+    },
+  ): Promise<AcceptedFundingPlan>;
 }

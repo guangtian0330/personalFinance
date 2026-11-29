@@ -1,3 +1,4 @@
+import { createFundingPlanRepository } from './funding-plans.js';
 import type { AlgorithmDefinition } from '@finpath/core';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -9,7 +10,11 @@ import { createBudgetRepository } from './budgets.js';
 import { createCategoryRepository } from './categories.js';
 import { createOnboardingRepository } from './onboarding.js';
 import { createGoalRepository } from './goals.js';
-import type { DecisionTraceRepository, GoalRepository } from './repository.js';
+import type {
+  DecisionTraceRepository,
+  FundingPlanRepository,
+  GoalRepository,
+} from './repository.js';
 import { createReservationRepository } from './reservations.js';
 import type { ReservationRepository } from './repository.js';
 import { createLedgerRepository } from './ledger.js';
@@ -111,6 +116,7 @@ const migrationPaths = [
   new URL('../migrations/0007_m04_04_goal_quota.sql', import.meta.url),
   new URL('../migrations/0008_m04_06_reservation_withdrawal_guard.sql', import.meta.url),
   new URL('../migrations/0009_m05_01_decision_trace.sql', import.meta.url),
+  new URL('../migrations/0010_m05_05_accepted_funding_plans.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -124,6 +130,7 @@ export function openLocalLedger(options: {
 }): {
   readonly ledger: LedgerRepository;
   readonly decisions: DecisionTraceRepository;
+  readonly fundingPlans: FundingPlanRepository;
   readonly categories: CategoryRepository;
   readonly budgets: BudgetRepository;
   readonly goals: GoalRepository;
@@ -147,6 +154,7 @@ export function openLocalLedger(options: {
     return {
       ledger: createLedgerRepository(database),
       decisions: createDecisionTraceRepository(database, options.algorithmRegistry),
+      fundingPlans: createFundingPlanRepository(database),
       categories: createCategoryRepository(database),
       budgets: createBudgetRepository(database),
       goals: createGoalRepository(database),
@@ -203,6 +211,8 @@ function applyMigrations(database: DatabaseSync): void {
     if (!hasShortfallGuard) executeMigration(database, migrationPaths[8]);
     if (database.prepare('PRAGMA table_info(funding_plan_versions)').all().length === 0)
       executeMigration(database, migrationPaths[9]);
+    if (database.prepare('PRAGMA table_info(funding_plan_acceptances)').all().length === 0)
+      executeMigration(database, migrationPaths[10]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');

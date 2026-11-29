@@ -40,49 +40,23 @@ export function createReservationRepository(db: PersistenceDatabase): Reservatio
   return {
     async fundingPlanSnapshot(workspaceId, currency) {
       // A single statement supplies every workspace fact from the same SQLite snapshot.
-      const rows = await db.all<{
-        kind: 'goal' | 'liquid' | 'reserved';
-        id: string;
-        amount: string;
-        state: GoalState;
-        version: string;
-        deadline: string | null;
-        currency: CurrencyCode;
-        createdAt: string | null;
-      }>(sql`
-        WITH eligible AS (
-          SELECT id FROM accounts WHERE workspace_id = ${workspaceId}
-            AND account_kind = 'asset' AND currency = ${currency ?? null}
-            AND liquidity_class = 'liquid' AND archived_at IS NULL
-        )
-        SELECT 'goal' AS kind, g.id, CAST(g.target_minor AS TEXT) AS amount,
-               g.state, CAST(g.version AS TEXT) AS version, g.deadline, g.currency, e.at AS createdAt
-          FROM goals g LEFT JOIN goal_events e
-            ON e.workspace_id = g.workspace_id AND e.goal_id = g.id AND e.version = 1
-          WHERE g.workspace_id = ${workspaceId}
-        UNION ALL
-        SELECT 'liquid', id, '0', NULL, NULL, NULL, NULL, NULL FROM eligible
-        UNION ALL
-        SELECT 'liquid', account_id,
-               CAST(CASE side WHEN 'debit' THEN amount_minor ELSE -amount_minor END AS TEXT),
-               NULL, NULL, NULL, NULL, NULL
-          FROM postings WHERE workspace_id = ${workspaceId} AND account_id IN (SELECT id FROM eligible)
-        UNION ALL
-        SELECT 'liquid', source_account_id,
-               CAST(CASE action WHEN 'release' THEN amount_minor ELSE -amount_minor END AS TEXT),
-               NULL, NULL, NULL, NULL, NULL
-          FROM allocation_events WHERE workspace_id = ${workspaceId}
-            AND source_account_id IN (SELECT id FROM eligible)
-        UNION ALL
-        SELECT 'reserved', goal_id,
-               CAST(CASE action WHEN 'reserve' THEN amount_minor ELSE -amount_minor END AS TEXT),
-               NULL, NULL, NULL, NULL, NULL
-          FROM allocation_events WHERE workspace_id = ${workspaceId} AND currency = ${currency ?? null}
+      const [{ token } = { token: '[]' }] = await db.all<{ token: string }>(sql`
+        SELECT (${fundingSnapshotToken(workspaceId, currency)}) AS token
       `);
+      const rows = JSON.parse(token) as [
+        'goal' | 'liquid' | 'reserved',
+        string,
+        string,
+        GoalState,
+        string,
+        string | null,
+        CurrencyCode,
+        string | null,
+      ][];
       const goals: FundingPlanWorkspaceSnapshot['goals'][number][] = [];
       const availableByAccount = new Map<string, bigint>();
       const reservedByGoal = new Map<string, bigint>();
-      for (const { kind, id, amount, state, version, deadline, currency, createdAt } of rows) {
+      for (const [kind, id, amount, state, version, deadline, currency, createdAt] of rows) {
         if (kind === 'goal') {
           goals.push({
             id,
@@ -98,7 +72,7 @@ export function createReservationRepository(db: PersistenceDatabase): Reservatio
         const balances = kind === 'liquid' ? availableByAccount : reservedByGoal;
         balances.set(id, (balances.get(id) ?? 0n) + BigInt(amount));
       }
-      return { goals, availableByAccount, reservedByGoal };
+      return { goals, availableByAccount, reservedByGoal, token };
     },
     async available(workspaceId, accountId) {
       const rows = await db.all<{ value: string }>(sql`
@@ -174,4 +148,47 @@ function assertSameEvents(saved: ReservationEvent[], expected: ReservationEvent[
     });
   if (!matches) throw new RangeError('Reservation operation ID was already used');
   return saved;
+}
+
+export function fundingSnapshotRows(workspaceId: string, currency?: CurrencyCode) {
+  return sql`
+        WITH eligible AS (
+          SELECT id FROM accounts WHERE workspace_id = ${workspaceId}
+            AND account_kind = 'asset' AND currency = ${currency ?? null}
+            AND liquidity_class = 'liquid' AND archived_at IS NULL
+        )
+        SELECT 'goal' AS kind, g.id, CAST(g.target_minor AS TEXT) AS amount,
+               g.state, CAST(g.version AS TEXT) AS version, g.deadline, g.currency, e.at AS createdAt
+          FROM goals g LEFT JOIN goal_events e
+            ON e.workspace_id = g.workspace_id AND e.goal_id = g.id AND e.version = 1
+          WHERE g.workspace_id = ${workspaceId}
+        UNION ALL
+        SELECT 'liquid', id, '0', NULL, NULL, NULL, NULL, NULL FROM eligible
+        UNION ALL
+        SELECT 'liquid', account_id,
+               CAST(CASE side WHEN 'debit' THEN amount_minor ELSE -amount_minor END AS TEXT),
+               NULL, NULL, NULL, NULL, NULL
+          FROM postings WHERE workspace_id = ${workspaceId} AND account_id IN (SELECT id FROM eligible)
+        UNION ALL
+        SELECT 'liquid', source_account_id,
+               CAST(CASE action WHEN 'release' THEN amount_minor ELSE -amount_minor END AS TEXT),
+               NULL, NULL, NULL, NULL, NULL
+          FROM allocation_events WHERE workspace_id = ${workspaceId}
+            AND source_account_id IN (SELECT id FROM eligible)
+        UNION ALL
+        SELECT 'reserved', goal_id,
+               CAST(CASE action WHEN 'reserve' THEN amount_minor ELSE -amount_minor END AS TEXT),
+               NULL, NULL, NULL, NULL, NULL
+          FROM allocation_events WHERE workspace_id = ${workspaceId} AND currency = ${currency ?? null}
+      `;
+}
+
+export function fundingSnapshotToken(workspaceId: string, currency?: CurrencyCode) {
+  return sql`
+    SELECT json_group_array(json_array(kind, id, amount, state, version, deadline, currency, createdAt))
+    FROM (
+      SELECT * FROM (${fundingSnapshotRows(workspaceId, currency)})
+      ORDER BY kind, id, amount, state, version, deadline, currency, createdAt
+    )
+  `;
 }

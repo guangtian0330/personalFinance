@@ -71,6 +71,13 @@
       "when": 1795976988620,
       "tag": "0009_m05_01_decision_trace",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795981495511,
+      "tag": "0010_m05_05_accepted_funding_plans",
+      "breakpoints": true
     }
   ]
 }

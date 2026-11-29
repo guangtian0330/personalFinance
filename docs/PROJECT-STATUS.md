@@ -92,7 +92,7 @@ SHAs are not written into their own commit.
 | M05-02 | Priority score and urgency evidence | M05-01 | Integrated | [PR #48](https://github.com/guangtian0330/personalFinance/pull/48), merge `057c1df301700dfa4269147ad0da06140f6d9e1e`; exact-SHA CI and independent re-review passed. User-confirmed V1 policy in ADR-0015. |
 | M05-03 | Safe allocatable monthly cash and risk labels | M05-02, M02-05 | Integrated | [PR #50](https://github.com/guangtian0330/personalFinance/pull/50), merge `e847de31e63021d4110d2250fadf45c8d81afa90`; exact-SHA CI and independent re-review passed. |
 | M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Integrated | [PR #52](https://github.com/guangtian0330/personalFinance/pull/52), merge `d261845c38ef855cef7fe896215cc0bdf63c3dda`; exact-SHA CI and independent re-review passed. User-confirmed scenario rules in ADR-0016. |
-| M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Pending | Not started |
+| M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Verified | ADR-0017, Linux gates and independent re-review passed. |
 | M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Pending | Not started |
 | M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Pending | Not started |
 | M06-02 | Detached scenario simulation | M06-01 | Pending | Not started |
@@ -1277,3 +1277,21 @@ preview, and the shortfall amount in the rejection message. The M03-05
   and the 24 Playwright cases using workspace system Chromium. The first browser
   run timed out on one existing dashboard case. The full rerun passed.
 - [PR #52](https://github.com/guangtian0330/personalFinance/pull/52) merged as `d261845c38ef855cef7fe896215cc0bdf63c3dda`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46301837273) passed for `64b707c63eb14497982a69ef3a8a7e56b6235105`.
+
+## M05-05 funding comparison and confirmation evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」.
+  [ADR-0017](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0017-funding-plan-confirmation.md)
+  follows the designed confirmation endpoint and ADR-0016's read-only preview
+  boundary. An opt-in preview returns an expected revision and plan ID.
+  Confirmation recomputes the inputs hash and atomically checks the workspace
+  snapshot and revision before accepting. Committed plans and their decision
+  traces are immutable. Migration 0010 adds the linked acceptance snapshot.
+- Integration verifies stale and overlapping confirmations, consistent replay,
+  current actor authorization, compatible historical decoding and unchanged
+  journal/reservations. Browser cases compare alternatives, cancel, confirm,
+  preserve new history when an older read arrives, and reload the saved plan.
+  Independent final re-review passed.
+- Cloud Linux format, lint, typecheck, build and full tests passed (48 Node
+  regression, 89 Vitest and two harness), plus six retained ledger cases and
+  26 Playwright cases using workspace system Chromium.
