@@ -3,8 +3,10 @@ import type {
   AccountResponse,
   CategoryResponse,
   CreateTransactionRequest,
+  OnboardingPreferences,
   TransactionResponse,
 } from '@finpath/contracts';
+import { OnboardingPanel } from './OnboardingPanel.js';
 import { BudgetPanel } from './BudgetPanel.js';
 import { ApiError, createApiClient } from './api-client.js';
 import { checkApiHealth } from './api-health.js';
@@ -52,6 +54,8 @@ export function App() {
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [entryCategory, setEntryCategory] = useState('');
   const [budgetOpen, setBudgetOpen] = useState(false);
+  const [initialOnboarding, setInitialOnboarding] = useState<OnboardingPreferences | null>();
+  const onboardingLoaded = useRef(false);
   const [balances, setBalances] = useState<Map<string, bigint>>(new Map());
   const [loadError, setLoadError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -86,6 +90,14 @@ export function App() {
           client.getTransactions(cursor, controller.signal),
         );
         if (controller.signal.aborted) return;
+        if (!onboardingLoaded.current) {
+          const initial = await client
+            .getOnboardingPreferences(controller.signal)
+            .catch(() => null);
+          if (controller.signal.aborted) return;
+          onboardingLoaded.current = true;
+          setInitialOnboarding(initial);
+        }
         setAccounts(nextAccounts);
         setTransactions(history);
         setBalances(balancesFromTransactions(nextAccounts, history));
@@ -248,6 +260,9 @@ export function App() {
         </button>
       </section>
 
+      {initialOnboarding !== undefined && (
+        <OnboardingPanel client={client} initialProfile={initialOnboarding} />
+      )}
       <main className="ledger-main">
         <section className="ledger-intro" aria-labelledby="ledger-title">
           <p className="eyebrow">日常账本</p>

@@ -5,8 +5,14 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { drizzle } from 'drizzle-orm/d1';
 import { createBudgetRepository } from './budgets.js';
 import { createCategoryRepository } from './categories.js';
+import { createOnboardingRepository } from './onboarding.js';
 import { createLedgerRepository } from './ledger.js';
-import type { BudgetRepository, CategoryRepository, LedgerRepository } from './repository.js';
+import type {
+  BudgetRepository,
+  CategoryRepository,
+  LedgerRepository,
+  OnboardingProfileRepository,
+} from './repository.js';
 import { persistenceSchema } from './schema.js';
 import type { PersistenceDatabase } from './accounts.js';
 
@@ -93,6 +99,7 @@ const migrationPaths = [
   new URL('../migrations/0001_m01_04_idempotency.sql', import.meta.url),
   new URL('../migrations/0002_m02_01_categories.sql', import.meta.url),
   new URL('../migrations/0003_m02_02_budgets.sql', import.meta.url),
+  new URL('../migrations/0004_m03_02_onboarding.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -106,6 +113,7 @@ export function openLocalLedger(options: {
   readonly ledger: LedgerRepository;
   readonly categories: CategoryRepository;
   readonly budgets: BudgetRepository;
+  readonly onboarding: OnboardingProfileRepository;
   close(): void;
 } {
   const databasePath = resolve(options.databasePath ?? defaultLocalDatabasePath());
@@ -125,6 +133,7 @@ export function openLocalLedger(options: {
       ledger: createLedgerRepository(database),
       categories: createCategoryRepository(database),
       budgets: createBudgetRepository(database),
+      onboarding: createOnboardingRepository(database),
       close() {
         native.close();
       },
@@ -156,6 +165,8 @@ function applyMigrations(database: DatabaseSync): void {
     }
     const budgetColumns = database.prepare('PRAGMA table_info(budget_versions)').all();
     if (budgetColumns.length === 0) executeMigration(database, migrationPaths[3]);
+    const onboardingColumns = database.prepare('PRAGMA table_info(onboarding_profiles)').all();
+    if (onboardingColumns.length === 0) executeMigration(database, migrationPaths[4]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');

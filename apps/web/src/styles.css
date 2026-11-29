@@ -544,3 +544,27 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.onboarding-panel {
+  margin-top: 24px;
+}
+.onboarding-panel > button,
+.onboarding-header > button,
+.onboarding-actions > button {
+  width: auto;
+}
+.onboarding-header,
+.onboarding-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.onboarding-panel fieldset {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #dfe5dc;
+  border-radius: 8px;
+  margin: 0 0 16px;
+  padding: 12px;
+}

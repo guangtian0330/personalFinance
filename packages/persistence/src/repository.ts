@@ -88,3 +88,21 @@ export interface BudgetRepository {
     includeTransactions?: boolean,
   ): Promise<BudgetVariance | null>;
 }
+
+export interface OnboardingProfileRepository {
+  read(
+    workspaceId: string,
+    actorId: string,
+  ): Promise<{
+    readonly currency: 'CAD' | 'CNY' | 'JPY';
+    readonly timezone: string;
+    readonly progressJson: string | null;
+    readonly revision: number;
+  } | null>;
+  save(
+    workspaceId: string,
+    actorId: string,
+    progressJson: string,
+    expectedRevision?: number,
+  ): Promise<boolean>;
+}
