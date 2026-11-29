@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is next.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is locally Verified.
 
 ## Permanent progress checklist and full Step status
 
@@ -67,7 +67,7 @@ SHAs are not written into their own commit.
 | M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Integrated | [PR #21](https://github.com/guangtian0330/personalFinance/pull/21), merge `e20895574f361954ca9da0b5c74cfaab9423669a`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M03-02 | Three-screen skippable onboarding | M03-01 | Integrated | [PR #23](https://github.com/guangtian0330/personalFinance/pull/23), merge `1c9cf63cc3497ea4e610e5b996e6ec5bb911975d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M03-03 | Explainable module recommendations | M03-02 | Integrated | [PR #25](https://github.com/guangtian0330/personalFinance/pull/25), merge `fdfcb09d403be679df0e020e72f9ec92683f53a3`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M03-04 | Personalized dashboard/navigation | M03-03 | Pending | Not started |
+| M03-04 | Personalized dashboard/navigation | M03-03 | Verified | Dashboard, persisted visibility, and independent re-review passed. |
 | M03-05 | Onboarding E2E, privacy and a11y | M03-04 | Pending | Not started |
 | M04-01 | Goal aggregate and lifecycle state machine | M02-05 | Pending | Not started |
 | M04-02 | Deadline horizon and monthly gap | M04-01 | Pending | Not started |
@@ -1043,3 +1043,19 @@ Follow-up backlog recorded by Muse (nonblocking for this gate)
 - Budget version history is available via API. A history view is pending.
 - The under-plan label repeats the negative sign, and the folded page-bottom
   budget entry was difficult to discover.
+
+## M03-04 dashboard and navigation evidence
+
+- Muse's recorded M02-05 UX PASS satisfied the entry condition. The dashboard
+  shows a per-currency account summary, a visible budget shortcut and a goal
+  preview for a goal-focused profile. More explains disabled dependencies and
+  upcoming modules. The budget shortcut addresses the discovery follow-up.
+- The additive profile preference contract follows standing preauthorization
+  clauses 1–6 (按长期预授权执行). The default GET projection is compatible.
+  See [ADR-0009](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0009-dashboard-feature-preferences.md).
+- Browser fixtures cover a transient preference request failure and recovery,
+  keyboard navigation, no-goals and goal-focused profiles, disabled module
+  state across reload, preserved budget data, and the narrow viewport.
+- Cloud Linux passed `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (48 regression, 57 Vitest and 2 harness), six retained ledger
+  Node cases, and 20 E2E cases with system Chromium 156. Independent re-review passed.

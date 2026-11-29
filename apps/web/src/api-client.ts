@@ -14,6 +14,8 @@ import {
   ApiErrorResponseSchema,
   HealthCheckRequestSchema,
   HealthResponseSchema,
+  DashboardPreferencesSchema,
+  type DashboardPreferences,
   OnboardingPreferencesSchema,
   OnboardingResponseSchema,
   type OnboardingPreferences,
@@ -100,6 +102,28 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
           ...(signal ? { signal } : {}),
         },
         HealthResponseSchema,
+        200,
+      );
+    },
+    getDashboardPreferences(signal?: AbortSignal): Promise<DashboardPreferences> {
+      return request(
+        '/private/preferences?includeFeatures=true',
+        { cache: 'no-store', signal: signal ?? null },
+        DashboardPreferencesSchema,
+        200,
+      );
+    },
+    saveFeaturePreferences(
+      featureIds: readonly string[],
+      revision: number,
+    ): Promise<DashboardPreferences> {
+      return request(
+        '/private/preferences',
+        {
+          ...jsonPost({ featureIds }, { 'If-Match': `"${revision}"` }),
+          method: 'PUT',
+        },
+        DashboardPreferencesSchema,
         200,
       );
     },

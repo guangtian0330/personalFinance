@@ -9,6 +9,7 @@ import {
   BudgetVarianceQuerySchema,
   BudgetVarianceResponseSchema,
   BudgetVersionSchema,
+  DashboardQuerySchema,
   CategoryResponseSchema,
   CreateCategoryRequestSchema,
   EditCategoryRequestSchema,
@@ -117,7 +118,9 @@ export function createApp(
       ? TransactionQuerySchema
       : varianceQuery
         ? BudgetVarianceQuerySchema
-        : EmptyQuerySchema;
+        : context.req.method === 'GET' && url.pathname === `${API_PREFIX}/private/preferences`
+          ? DashboardQuerySchema
+          : EmptyQuerySchema;
     const valid = query !== null && querySchema.safeParse(query).success;
     if (!valid) {
       throw new ApiFailure('INVALID_REQUEST');

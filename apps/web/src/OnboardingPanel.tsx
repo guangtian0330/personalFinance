@@ -25,9 +25,11 @@ const titles = [
 export function OnboardingPanel({
   client,
   initialProfile,
+  onProfileSaved,
 }: {
   client: ReturnType<typeof createApiClient>;
   initialProfile: OnboardingPreferences | null;
+  onProfileSaved: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(initialProfile?.onboarding.completed === false);
   const [profile, setProfile] = useState(initialProfile);
@@ -75,6 +77,7 @@ export function OnboardingPanel({
     setError('');
     try {
       const updated = await client.saveOnboarding(value, profile.revision);
+      await onProfileSaved();
       setProfile(updated);
       setProgress(updated.onboarding);
       if (updated.onboarding.completed) {
