@@ -328,3 +328,18 @@ export const GoalResponseSchema = z.strictObject({
 });
 export const GoalListSchema = z.array(GoalResponseSchema);
 export type GoalResponse = z.infer<typeof GoalResponseSchema>;
+
+export const GoalFundingPreviewRequestSchema = z.strictObject({
+  sourceAccountId: z.string().min(1),
+  goalId: z.string().min(1),
+  amountMinor: PositiveMinorSchema,
+  action: z.literal('reserve'),
+});
+export const GoalFundingPreviewResponseSchema = z.strictObject({
+  feasible: z.boolean(),
+  reasons: z.array(
+    z.enum(['ACCOUNT_INELIGIBLE', 'CURRENCY_MISMATCH', 'GOAL_NOT_ACTIVE', 'INSUFFICIENT_FUNDS']),
+  ),
+});
+export type CreateGoalRequest = z.infer<typeof CreateGoalRequestSchema>;
+export type GoalFundingPreview = z.infer<typeof GoalFundingPreviewResponseSchema>;

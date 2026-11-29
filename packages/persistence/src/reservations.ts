@@ -33,6 +33,16 @@ export function createReservationRepository(db: PersistenceDatabase): Reservatio
   }
 
   return {
+    async available(workspaceId, accountId) {
+      const rows = await db.all<{ value: string }>(sql`
+        SELECT CAST(CASE side WHEN 'debit' THEN amount_minor ELSE -amount_minor END AS TEXT) AS value
+        FROM postings WHERE workspace_id = ${workspaceId} AND account_id = ${accountId}
+        UNION ALL
+        SELECT CAST(CASE action WHEN 'release' THEN amount_minor ELSE -amount_minor END AS TEXT) AS value
+        FROM allocation_events WHERE workspace_id = ${workspaceId} AND source_account_id = ${accountId}
+      `);
+      return rows.reduce((total, row) => total + BigInt(row.value), 0n);
+    },
     history(workspaceId, accountId) {
       return read(
         and(

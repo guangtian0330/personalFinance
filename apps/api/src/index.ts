@@ -40,6 +40,7 @@ import type {
   LedgerRepository,
   GoalRepository,
   OnboardingProfileRepository,
+  ReservationRepository,
 } from '@finpath/persistence/repository';
 import { Hono } from 'hono';
 import { ApiFailure, errorResponse, type ApiEnvironment } from './errors.ts';
@@ -59,6 +60,7 @@ export function createApp(
     readonly categories?: CategoryRepository;
     readonly budgets?: BudgetRepository;
     readonly goals?: GoalRepository;
+    readonly reservations?: ReservationRepository;
     readonly onboarding?: OnboardingProfileRepository;
   } = {},
 ) {
@@ -132,7 +134,7 @@ export function createApp(
   });
 
   registerOnboardingRoutes(app, dependencies.onboarding);
-  registerGoalRoutes(app, dependencies.goals);
+  registerGoalRoutes(app, dependencies.goals, dependencies.ledger, dependencies.reservations);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 
