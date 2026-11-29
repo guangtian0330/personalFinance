@@ -118,6 +118,7 @@ export interface OnboardingProfileRepository {
 export interface GoalRepository {
   create(workspaceId: string, actorId: string, draft: GoalDraft, at: string): Promise<void>;
   get(workspaceId: string, id: string): Promise<Goal | null>;
+  list(workspaceId: string): Promise<Goal[]>;
   transition(
     workspaceId: string,
     actorId: string,

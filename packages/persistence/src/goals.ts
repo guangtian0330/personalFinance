@@ -1,4 +1,4 @@
-import { canTransitionGoal, validateGoalDraft, type GoalState } from '@finpath/core';
+import { canTransitionGoal, validateGoalDraft, type Goal, type GoalState } from '@finpath/core';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { PersistenceDatabase } from './accounts.js';
 import type { GoalRepository } from './repository.js';
@@ -49,57 +49,11 @@ export function createGoalRepository(db: PersistenceDatabase): GoalRepository {
       await db.batch([goal, ...inserts, event]);
     },
     async get(workspaceId, id) {
-      const rows = await db
-        .select({
-          id: goals.id,
-          workspaceId: goals.workspaceId,
-          title: goals.title,
-          goalType: goals.goalType,
-          currency: goals.currency,
-          deadline: goals.deadline,
-          state: goals.state,
-          version: goals.version,
-          targetMinor: sql<string>`CAST(${goals.targetMinor} AS TEXT)`.as('target_minor_text'),
-          componentId: sql<string | null>`${goalComponents.id}`.as('component_id'),
-          componentTitle: sql<string | null>`${goalComponents.title}`.as('component_title'),
-          componentMinor: sql<string | null>`CAST(${goalComponents.amountMinor} AS TEXT)`.as(
-            'component_minor',
-          ),
-        })
-        .from(goals)
-        .leftJoin(
-          goalComponents,
-          and(
-            eq(goalComponents.workspaceId, goals.workspaceId),
-            eq(goalComponents.goalId, goals.id),
-          ),
-        )
-        .where(scope(workspaceId, id))
-        .orderBy(asc(goalComponents.id));
-      const [first] = rows;
-      if (!first) return null;
-      const { title, goalType, currency, deadline, state, version, targetMinor } = first;
-      return {
-        id,
-        workspaceId,
-        title,
-        goalType,
-        deadline,
-        state: state as GoalState,
-        version: Number(version),
-        target: { currency, amountMinor: BigInt(targetMinor) },
-        components: rows.flatMap((row) =>
-          row.componentId === null || row.componentTitle === null || row.componentMinor === null
-            ? []
-            : [
-                {
-                  id: row.componentId,
-                  title: row.componentTitle,
-                  target: { currency, amountMinor: BigInt(row.componentMinor) },
-                },
-              ],
-        ),
-      };
+      const [goal] = await readGoals(workspaceId, id);
+      return goal ?? null;
+    },
+    list(workspaceId) {
+      return readGoals(workspaceId);
     },
     async transition(workspaceId, actorId, id, expectedVersion, to, reason, at) {
       validateEvent(reason, at);
@@ -151,6 +105,61 @@ export function createGoalRepository(db: PersistenceDatabase): GoalRepository {
       }));
     },
   };
+
+  async function readGoals(workspaceId: string, id?: string): Promise<Goal[]> {
+    const rows = await db
+      .select({
+        id: goals.id,
+        workspaceId: goals.workspaceId,
+        title: goals.title,
+        goalType: goals.goalType,
+        currency: goals.currency,
+        deadline: goals.deadline,
+        state: goals.state,
+        version: goals.version,
+        targetMinor: sql<string>`CAST(${goals.targetMinor} AS TEXT)`.as('target_minor_text'),
+        componentId: sql<string | null>`${goalComponents.id}`.as('component_id'),
+        componentTitle: sql<string | null>`${goalComponents.title}`.as('component_title'),
+        componentMinor: sql<string | null>`CAST(${goalComponents.amountMinor} AS TEXT)`.as(
+          'component_minor',
+        ),
+      })
+      .from(goals)
+      .leftJoin(
+        goalComponents,
+        and(eq(goalComponents.workspaceId, goals.workspaceId), eq(goalComponents.goalId, goals.id)),
+      )
+      .where(id === undefined ? eq(goals.workspaceId, workspaceId) : scope(workspaceId, id))
+      .orderBy(asc(goals.id), asc(goalComponents.id));
+
+    const aggregates = new Map<string, Goal & { components: Goal['components'][number][] }>();
+    for (const row of rows) {
+      const { id, title, goalType, currency, deadline, state, version, targetMinor } = row;
+      let aggregate = aggregates.get(id);
+      if (!aggregate) {
+        aggregate = {
+          id,
+          workspaceId,
+          title,
+          goalType,
+          deadline,
+          state: state as GoalState,
+          version: Number(version),
+          target: { currency, amountMinor: BigInt(targetMinor) },
+          components: [],
+        };
+        aggregates.set(id, aggregate);
+      }
+      if (row.componentId !== null && row.componentTitle !== null && row.componentMinor !== null) {
+        aggregate.components.push({
+          id: row.componentId,
+          title: row.componentTitle,
+          target: { currency, amountMinor: BigInt(row.componentMinor) },
+        });
+      }
+    }
+    return [...aggregates.values()];
+  }
 }
 
 function validateEvent(reason: string, at: string) {

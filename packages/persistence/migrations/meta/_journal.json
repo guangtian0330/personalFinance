@@ -50,6 +50,13 @@
       "when": 1795963667501,
       "tag": "0006_m04_03_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795964670174,
+      "tag": "0007_m04_04_goal_quota",
+      "breakpoints": true
     }
   ]
 }
