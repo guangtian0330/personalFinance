@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Its human UX record is pending. M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is next and requires the M02-05 human budget UX record.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is next.
 
 ## Permanent progress checklist and full Step status
 
@@ -63,7 +63,7 @@ SHAs are not written into their own commit.
 | M02-02 | Budget period/version domain | M02-01 | Integrated | [PR #13](https://github.com/guangtian0330/personalFinance/pull/13), merge `4ed94dfb9463d37e44988743b163e82f166c2bd9`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-03 | Budget actual and variance query | M02-02 | Integrated | [PR #15](https://github.com/guangtian0330/personalFinance/pull/15), merge `db200704d724282960458bae966082ba2c18374d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-04 | Budget UI and monthly overview | M02-03 | Integrated | [PR #17](https://github.com/guangtian0330/personalFinance/pull/17), squash `9fed3f1673af8729e67aaf4dfe52fb1931ba77d1`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M02-05 | Budget/ledger cross-module regression | M02-04 | Integrated | [PR #19](https://github.com/guangtian0330/personalFinance/pull/19), merge `69f973486dc45abb256b61e0916be9ec55d7d223`; exact-SHA Ubuntu/Windows CI and independent review passed. Human budget UX pending. |
+| M02-05 | Budget/ledger cross-module regression | M02-04 | Integrated | [PR #19](https://github.com/guangtian0330/personalFinance/pull/19), merge `69f973486dc45abb256b61e0916be9ec55d7d223`; exact-SHA Ubuntu/Windows CI and independent review passed. Human budget UX PASS (Muse, 2026-11-28, 8/8). |
 | M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Integrated | [PR #21](https://github.com/guangtian0330/personalFinance/pull/21), merge `e20895574f361954ca9da0b5c74cfaab9423669a`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M03-02 | Three-screen skippable onboarding | M03-01 | Integrated | [PR #23](https://github.com/guangtian0330/personalFinance/pull/23), merge `1c9cf63cc3497ea4e610e5b996e6ec5bb911975d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M03-03 | Explainable module recommendations | M03-02 | Integrated | [PR #25](https://github.com/guangtian0330/personalFinance/pull/25), merge `fdfcb09d403be679df0e020e72f9ec92683f53a3`; exact-SHA Ubuntu/Windows CI and independent review passed. |
@@ -950,9 +950,6 @@ outcome and the next authorization gate are recorded at the top of this file.
   (48 regression, 51 Vitest and 2 harness), six retained M01-05 Web Node tests,
   and `pnpm test:e2e --config /workspace/.finpath-toolchain/playwright.system.config.mjs`
   (16 cases). Independent code review passed.
-- Human budget reconciliation UX remains `PENDING`. The steps and expected
-  values are in [TEST-MILESTONES](testing/TEST-MILESTONES.md).
-  The pending UX gate applies to consuming dashboard work starting at M03-04.
 - [PR #19](https://github.com/guangtian0330/personalFinance/pull/19) merged into `main` as `69f973486dc45abb256b61e0916be9ec55d7d223`.
   Both Ubuntu and Windows passed [GitHub Actions run 46212240392](https://github.com/guangtian0330/personalFinance/actions/runs/46212240392)
   for exact PR head `c46d8e75a3b63a58805ab104900a63287d53e4cd`.
@@ -1015,3 +1012,34 @@ outcome and the next authorization gate are recorded at the top of this file.
 - [PR #25](https://github.com/guangtian0330/personalFinance/pull/25) merged into `main` as `fdfcb09d403be679df0e020e72f9ec92683f53a3`.
   Both Ubuntu and Windows passed [GitHub Actions run 46215837507](https://github.com/guangtian0330/personalFinance/actions/runs/46215837507)
   for exact PR head `ee4595234d2e8fd08365bf8e18f3eb5d8dd283a8`.
+
+## M02-05 human budget UX acceptance
+
+Muse (电子谦哥), delegated by the user on 2026-11-28 for all U gates,
+reported PASS (8/8) on 2026-11-28 EST for
+[PR #19 merge `69f97348`](https://github.com/guangtian0330/personalFinance/commit/69f973486dc45abb256b61e0916be9ec55d7d223).
+Muse ran the commit in a sandbox with synthetic IT-001 data, checked the
+M02-04/M02-05 matrix and retained screenshots.
+
+1. Created the Groceries monthly budget in the UI and verified persistence after reload.
+2. Verified CAD 270 actual from CAD 300 expenses less CAD 30 refund. CAD 2,000
+   transfer and CAD 100 card settlement contributed nothing to budget lines.
+3. Verified traceability to the exact two contributing transactions. The reviewer
+   reported a CAD −200 display for a CAD 500 plan and CAD +70 for a CAD 200 plan.
+   The CAD −200 observation and CAD 270 actual do not reconcile if measured at
+   the same point. The submitted record does not specify the timing.
+4. Verified the red, bold overspend label and plus sign.
+5. Verified v2 activation and the unchanged superseded v1 via API.
+6. Verified the empty month and the refund-only month with CAD −5 actual and CAD −105 variance.
+7. Verified 390×844 layout without horizontal scrolling or clipping.
+8. Verified Tab reachability and visible focus.
+
+Follow-up backlog recorded by Muse (nonblocking for this gate)
+
+- Expense classification only appears after the budget panel opens. An earlier
+  unclassified expense can be omitted from budget actual without a notice.
+- Refund and card settlement were recorded through persistence for this review.
+  Their creation UI and HTTP routes are pending.
+- Budget version history is available via API. A history view is pending.
+- The under-plan label repeats the negative sign, and the folded page-bottom
+  budget entry was difficult to discover.
