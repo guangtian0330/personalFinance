@@ -20,19 +20,23 @@ test('M02-04: saves an active monthly category budget and traces its overspend',
       PORT: '8788',
       FINPATH_SQLITE_PATH: join(directory, 'ledger.sqlite3'),
     },
-    stdio: 'ignore',
+    stdio: ['ignore', 'pipe', 'pipe'],
   });
+  let output = '';
+  for (const stream of [api.stdout, api.stderr]) {
+    stream.setEncoding('utf8');
+    stream.on('data', (chunk) => {
+      output += chunk;
+    });
+  }
   try {
     const base = 'http://127.0.0.1:8788';
     await expect
-      .poll(async () => {
-        try {
-          return (await fetch(`${base}/health`)).status;
-        } catch {
-          return 0;
-        }
+      .poll(() => api.exitCode === null && output.includes(`${base}/health`), {
+        timeout: 10000,
+        message: 'Start the separate synthetic budget API process',
       })
-      .toBe(200);
+      .toBe(true);
     await page.route('**/api/v1/private/**', async (route) => {
       const url = new URL(route.request().url());
       url.port = '8788';
@@ -186,6 +190,8 @@ test('M02-04: saves an active monthly category budget and traces its overspend',
     await expect(budgetSection.getByText('实际 CAD -50.00')).toBeVisible();
     await budgetSection.getByText('计入的交易（1）').click();
     await expect(budgetSection.getByText('合成二月退款', { exact: false })).toBeVisible();
+  } catch (error) {
+    throw new Error(`Budget browser scenario failed. API output: ${output}`, { cause: error });
   } finally {
     if (api.exitCode === null) {
       const exited = new Promise((resolve) => api.once('exit', resolve));

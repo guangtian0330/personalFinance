@@ -88,14 +88,6 @@ export function App() {
         if (controller.signal.aborted) return;
         setAccounts(nextAccounts);
         setTransactions(history);
-        void client
-          .getCategories(controller.signal)
-          .then((items) => {
-            if (!controller.signal.aborted) setCategories(items);
-          })
-          .catch(() => {
-            if (!controller.signal.aborted) setCategories([]);
-          });
         setBalances(balancesFromTransactions(nextAccounts, history));
         setLedgerState('ready');
       } catch (error) {
@@ -488,7 +480,9 @@ export function App() {
         }}
       >
         <summary>月度预算</summary>
-        {budgetOpen && <BudgetPanel client={client} transactions={transactions} />}
+        {budgetOpen && (
+          <BudgetPanel client={client} transactions={transactions} onCategories={setCategories} />
+        )}
       </details>
       <footer>
         <span>FinPath</span>

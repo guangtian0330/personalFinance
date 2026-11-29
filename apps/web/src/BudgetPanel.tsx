@@ -15,9 +15,11 @@ type Client = ReturnType<typeof createApiClient>;
 export function BudgetPanel({
   client,
   transactions,
+  onCategories,
 }: {
   client: Client;
   transactions: readonly TransactionResponse[];
+  onCategories: (categories: CategoryResponse[]) => void;
 }) {
   const [month, setMonth] = useState(() => localDateTimeValue().slice(0, 7));
   const [currency, setCurrency] = useState<Currency>('CAD');
@@ -40,6 +42,7 @@ export function BudgetPanel({
       .then(([items, budgets]) => {
         if (controller.signal.aborted) return;
         setCategories(items.filter((item) => item.flowType === 'expense'));
+        onCategories(items);
         setVersions(budgets);
       })
       .catch(() => {
@@ -49,7 +52,7 @@ export function BudgetPanel({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [client, refresh]);
+  }, [client, onCategories, refresh]);
 
   const active = activeMonth(versions, month, currency);
 

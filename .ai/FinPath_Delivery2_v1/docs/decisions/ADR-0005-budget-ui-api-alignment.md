@@ -23,5 +23,5 @@ line in the UI shows the matching ledger records. The dates and sums follow
 [ADR-0004](ADR-0004-refund-reporting-period.md).
 
 The existing expense-entry contract already accepts optional classification.
-The UI lets users choose it and continues to omit it for unclassified
-expenses. The implementation uses the existing tables and migrations.
+Opening the budget workspace loads the classifications for the expense form.
+The existing form omits the field for unclassified expenses. The implementation uses the existing tables and migrations.
