@@ -252,6 +252,8 @@ footer {
 }
 
 .ledger-main {
+  display: grid;
+  flex: 1;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
   align-items: start;
   gap: 28px;
@@ -567,4 +569,68 @@ footer {
   border-radius: 8px;
   margin: 0 0 16px;
   padding: 12px;
+}
+
+.dashboard-panel {
+  display: block;
+  flex: 0 1 auto;
+  padding: 0;
+  margin: 24px 0;
+}
+.dashboard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 0 0 16px;
+}
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 192px), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.dashboard-cards article,
+.feature-catalog li {
+  padding: 14px 16px;
+  border: 1px solid #dfe5dc;
+  border-radius: 12px;
+  background: #fff;
+}
+.dashboard-cards h3,
+.feature-catalog h3 {
+  margin: 0 0 8px;
+}
+.dashboard-cards dd {
+  margin-left: 0;
+}
+.dashboard-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.dashboard-panel summary:focus-visible {
+  outline: 3px solid #bd8b41;
+  outline-offset: 3px;
+}
+.feature-catalog {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.feature-catalog li {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.feature-catalog button {
+  width: auto;
+}
+.dashboard-nav {
+  align-items: center;
+}
+.dashboard-nav button,
+.dashboard-cards button {
+  width: auto;
 }

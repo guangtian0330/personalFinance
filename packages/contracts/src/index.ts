@@ -241,6 +241,7 @@ export const OnboardingProgressSchema = z.strictObject({
   completed: z.boolean(),
 });
 export const StoredOnboardingProgressSchema = OnboardingProgressSchema.extend({
+  enabledFeatureIds: z.array(z.string().min(1)).max(32).optional(),
   declinedFeatureIds: DeclinedFeaturesSchema,
 });
 export const OnboardingPreferencesSchema = z.strictObject({
@@ -263,3 +264,15 @@ export const OnboardingResponseSchema = z.strictObject({
 });
 export type OnboardingProgress = z.infer<typeof OnboardingProgressSchema>;
 export type OnboardingPreferences = z.infer<typeof OnboardingPreferencesSchema>;
+
+export const DashboardQuerySchema = z.strictObject({
+  includeFeatures: z.literal('true').optional(),
+});
+export const FeaturePreferencesUpdateSchema = z.strictObject({
+  featureIds: z.array(z.string().min(1)).max(32),
+});
+export const DashboardPreferencesSchema = OnboardingPreferencesSchema.extend({
+  features: z.array(WorkspaceFeatureSchema),
+  recommendations: OnboardingResponseSchema.shape.recommendations,
+});
+export type DashboardPreferences = z.infer<typeof DashboardPreferencesSchema>;
