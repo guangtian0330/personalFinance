@@ -94,7 +94,7 @@ SHAs are not written into their own commit.
 | M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Integrated | [PR #52](https://github.com/guangtian0330/personalFinance/pull/52), merge `d261845c38ef855cef7fe896215cc0bdf63c3dda`; exact-SHA CI and independent re-review passed. User-confirmed scenario rules in ADR-0016. |
 | M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Integrated | [PR #54](https://github.com/guangtian0330/personalFinance/pull/54), merge `8ed6268a7345af7fb5011834ac97eeaca115cedd`; exact-SHA CI and independent re-review passed. ADR-0017 records the delegated decision. |
 | M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Integrated | [PR #56](https://github.com/guangtian0330/personalFinance/pull/56), merge `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46319932702) and independent review passed. Muse U pending. |
-| M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Pending | Not started |
+| M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Verified | Calendar forecast, input hash and journal separation verified. ADR-0018 (Muse delegated). |
 | M06-02 | Detached scenario simulation | M06-01 | Pending | Not started |
 | M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Pending | Not started |
 | M06-04 | Retirement transition budget preview | M06-03 | Pending | Not started |
@@ -1327,3 +1327,15 @@ preview, and the shortfall amount in the rejection message. The M03-05
 5. 记录验收人、日期和时区、合并 SHA、沙箱与合成数据、逐项结果、
    总体 PASS/FAIL、截图或复现证据，以及非阻塞问题。M06-03/M06-04
    的生活事件确认界面以该 U 关通过为前置。
+
+## M06-01 recurrence and forecast evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0018 records workspace-local
+  month boundaries, anchored date clamping, inclusive stops, explicit
+  posted/projection provenance and uncertain inputs. Net payroll is counted once.
+- The read-only server forecast combines these flows with M05-03 and returns
+  versioned SHA-256 input evidence. The SQLite integration checks that replay
+  is deterministic and the posted journal is preserved.
+- Linux format, lint, typecheck, build, 48 Node regression, 97 Vitest, two
+  harness and six retained ledger cases passed. All 26 browser cases passed
+  using workspace system Chromium. Independent re-review passed.

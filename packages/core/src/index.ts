@@ -83,3 +83,11 @@ export type {
 } from './forecast/safe-cash.js';
 export { proposeFundingPlan } from './allocations/funding-plan.js';
 export type { FundingCandidate } from './allocations/funding-plan.js';
+export { projectMonthlyCash } from './forecast/recurrence.js';
+export type {
+  ForecastConfidence,
+  ForecastEntryKind,
+  MonthlyCashForecastInput,
+  PostedForecastEntry,
+  RecurringForecastRule,
+} from './forecast/recurrence.js';
