@@ -274,6 +274,24 @@ export const budgetLines = sqliteTable(
   ],
 );
 
+export const onboardingProfiles = sqliteTable(
+  'onboarding_profiles',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    progressJson: text('progress_json').notNull(),
+    revision: integer('revision').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.actorId] }),
+    foreignKey({
+      columns: [table.workspaceId, table.actorId],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+    check('onboarding_profiles_revision_ck', sql`${table.revision} >= 1`),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -284,4 +302,5 @@ export const persistenceSchema = {
   postings,
   budgetVersions,
   budgetLines,
+  onboardingProfiles,
 };

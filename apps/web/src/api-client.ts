@@ -14,6 +14,10 @@ import {
   ApiErrorResponseSchema,
   HealthCheckRequestSchema,
   HealthResponseSchema,
+  OnboardingPreferencesSchema,
+  OnboardingResponseSchema,
+  type OnboardingPreferences,
+  type OnboardingProgress,
   TransactionPageResponseSchema,
   TransactionResponseSchema,
   type AccountResponse,
@@ -98,6 +102,26 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         HealthResponseSchema,
         200,
       );
+    },
+    getOnboardingPreferences(signal: AbortSignal): Promise<OnboardingPreferences> {
+      return request(
+        '/private/preferences',
+        { cache: 'no-store', signal },
+        OnboardingPreferencesSchema,
+        200,
+      );
+    },
+    async saveOnboarding(
+      input: OnboardingProgress,
+      revision: number,
+    ): Promise<OnboardingPreferences> {
+      const result = await request(
+        '/private/onboarding',
+        jsonPost(input, { 'If-Match': `"${revision}"` }),
+        OnboardingResponseSchema,
+        200,
+      );
+      return result.preferences;
     },
     getCategories(signal?: AbortSignal): Promise<CategoryResponse[]> {
       return request(

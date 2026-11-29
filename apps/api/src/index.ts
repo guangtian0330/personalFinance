@@ -1,3 +1,5 @@
+import { readJson } from './request.ts';
+import { registerOnboardingRoutes } from './onboarding.ts';
 import {
   API_PREFIX,
   AccountResponseSchema,
@@ -34,6 +36,7 @@ import type {
   BudgetRepository,
   CategoryRepository,
   LedgerRepository,
+  OnboardingProfileRepository,
 } from '@finpath/persistence/repository';
 import { Hono } from 'hono';
 import { ApiFailure, errorResponse, type ApiEnvironment } from './errors.ts';
@@ -52,6 +55,7 @@ export function createApp(
     readonly ledger?: LedgerRepository;
     readonly categories?: CategoryRepository;
     readonly budgets?: BudgetRepository;
+    readonly onboarding?: OnboardingProfileRepository;
   } = {},
 ) {
   // Construct before listening: unsafe mock configurations fail at startup.
@@ -120,6 +124,8 @@ export function createApp(
     }
     await next();
   });
+
+  registerOnboardingRoutes(app, dependencies.onboarding);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 
@@ -606,19 +612,6 @@ function toBudgetVersionResponse(budget: BudgetVersion) {
     effectiveAt,
     lines: lines.map(({ categoryId, planned }) => ({ categoryId, planned: toJsonMoney(planned) })),
   });
-}
-
-async function readJson(request: Request): Promise<unknown> {
-  if (
-    request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json'
-  ) {
-    throw new ApiFailure('INVALID_REQUEST');
-  }
-  try {
-    return await request.json();
-  } catch {
-    throw new ApiFailure('INVALID_REQUEST');
-  }
 }
 
 function hasDatabaseMessage(error: unknown, message: string): boolean {

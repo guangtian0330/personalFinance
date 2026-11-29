@@ -220,3 +220,35 @@ export const WorkspaceFeatureSchema = z.strictObject({
   status: z.enum(['enabled', 'available', 'comingSoon']),
   missingDependencies: z.array(z.string().min(1)),
 });
+
+const OnboardingAnswersShape = {
+  householdScope: z.enum(['individual', 'shared']).optional(),
+  needs: z.array(z.enum(['track-spending', 'plan-budget', 'save-for-goal'])).max(3),
+  nearGoal: z.enum(['build-savings', 'planned-purchase', 'reduce-debt']).optional(),
+};
+export const OnboardingRequestSchema = z.strictObject({
+  ...OnboardingAnswersShape,
+  step: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  completed: z.boolean().optional(),
+});
+export const OnboardingProgressSchema = z.strictObject({
+  ...OnboardingAnswersShape,
+  step: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  completed: z.boolean(),
+});
+export const OnboardingPreferencesSchema = z.strictObject({
+  view: z.literal('home'),
+  featureIds: z.array(z.string()),
+  reportingCurrency: CurrencySchema,
+  timezone: z.string().min(1),
+  onboarding: OnboardingProgressSchema,
+  revision: z.number().int().nonnegative(),
+});
+export const OnboardingResponseSchema = z.strictObject({
+  recommendations: z.array(
+    z.strictObject({ featureId: z.string().min(1), reason: z.string().min(1) }),
+  ),
+  preferences: OnboardingPreferencesSchema,
+});
+export type OnboardingProgress = z.infer<typeof OnboardingProgressSchema>;
+export type OnboardingPreferences = z.infer<typeof OnboardingPreferencesSchema>;
