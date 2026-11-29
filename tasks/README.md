@@ -37,6 +37,7 @@
 | `M05-03` | Integrated | [PR #50](https://github.com/guangtian0330/personalFinance/pull/50), merge `e847de31e63021d4110d2250fadf45c8d81afa90`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46299498726) on `945058bfd91cc86f65753eee4c722d0e89c101cf`. IT-004 capacity baseline/shock and independent re-review passed. |
 | `M05-04` | Integrated | [PR #52](https://github.com/guangtian0330/personalFinance/pull/52), merge `d261845c38ef855cef7fe896215cc0bdf63c3dda`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46301837273) on `64b707c63eb14497982a69ef3a8a7e56b6235105`. Scenario rules in ADR-0016. IT-004 and independent re-review passed. |
 | `M05-05` | Integrated | [PR #54](https://github.com/guangtian0330/personalFinance/pull/54), merge `8ed6268a7345af7fb5011834ac97eeaca115cedd`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46303444043) on `036f286e0de58783c4546caa5b1ed0172716f27a`. ADR-0017 (Muse delegated) and independent re-review passed. |
+| `M05-06` | Verified locally | IT-004 and seeded allocation constraints passed. Muse U pending. [Checklist](../docs/PROJECT-STATUS.md#m05-06-muse-u-验收清单). |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly

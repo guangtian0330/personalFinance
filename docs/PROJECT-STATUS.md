@@ -93,7 +93,7 @@ SHAs are not written into their own commit.
 | M05-03 | Safe allocatable monthly cash and risk labels | M05-02, M02-05 | Integrated | [PR #50](https://github.com/guangtian0330/personalFinance/pull/50), merge `e847de31e63021d4110d2250fadf45c8d81afa90`; exact-SHA CI and independent re-review passed. |
 | M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Integrated | [PR #52](https://github.com/guangtian0330/personalFinance/pull/52), merge `d261845c38ef855cef7fe896215cc0bdf63c3dda`; exact-SHA CI and independent re-review passed. User-confirmed scenario rules in ADR-0016. |
 | M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Integrated | [PR #54](https://github.com/guangtian0330/personalFinance/pull/54), merge `8ed6268a7345af7fb5011834ac97eeaca115cedd`; exact-SHA CI and independent re-review passed. ADR-0017 records the delegated decision. |
-| M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Pending | Not started |
+| M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Verified | IT-004, seeded constraints, restart replay and independent review passed. Muse U pending. |
 | M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Pending | Not started |
 | M06-02 | Detached scenario simulation | M06-01 | Pending | Not started |
 | M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Pending | Not started |
@@ -1296,3 +1296,30 @@ preview, and the shortfall amount in the rejection message. The M03-05
   regression, 89 Vitest and two harness), plus six retained ledger cases and
   26 Playwright cases using workspace system Chromium.
 - [PR #54](https://github.com/guangtian0330/personalFinance/pull/54) merged as `8ed6268a7345af7fb5011834ac97eeaca115cedd`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46303444043) passed for `036f286e0de58783c4546caa5b1ed0172716f27a`.
+
+## M05-06 allocation integration evidence
+
+- IT-004 verifies the CAD 2,000 and CAD 1,000 scenarios, unchanged ledger,
+  reservations and lifecycle, and exact accepted-history replay after reopening.
+- The fixed-seed 120-scenario test covers active counts zero through three,
+  monthly limits, protected contributions and nonnegative amounts. The
+  one-minor-unit rounding vector preserves integers above JavaScript's safe
+  number range. The sensitivity example reverses a 3.30 tie after shifting
+  one percentage point from urgency to importance.
+- Cloud Linux format, lint, typecheck, build and full tests passed (48 Node
+  regression, 93 Vitest and two harness), plus six retained ledger cases
+  and 26 browser cases using the workspace system Chromium. Independent
+  code review passed. Human U acceptance remains pending.
+
+### M05-06 Muse U 验收清单
+
+1. 在沙箱使用 IT-004 合成数据运行 M05-06 合并版本。安全额度为
+   CAD 2,000 时，核对购车 1,000、旅行 200、退休 800。
+2. 将安全额度降到 CAD 1,000，沿用购车优先假设。核对 1,000／0／0，
+   并检查缺口、预计筹资时间与可考虑暂停的说明。
+3. 取消确认，核对已接受计划、目标状态、预留和账本保持不变。
+4. 明确确认经审阅的版本，核对算法、版本、确认人和历史记录。
+   重启后核对历史可回读，期间没有实际转账。
+5. 记录验收人、日期和时区、合并 SHA、沙箱与合成数据、逐项结果、
+   总体 PASS/FAIL、截图或复现证据，以及非阻塞问题。M06-03/M06-04
+   的生活事件确认界面以该 U 关通过为前置。
