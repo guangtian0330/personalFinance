@@ -20,6 +20,7 @@ export const ErrorCodeSchema = z.enum([
   'CONFLICT',
   'UNPROCESSABLE_ENTITY',
   'GOAL_ACTIVE_LIMIT',
+  'RESERVATION_SHORTFALL',
   'SERVICE_UNAVAILABLE',
   'INTERNAL_ERROR',
 ]);
@@ -156,6 +157,10 @@ export const API_ERRORS = {
   UNAUTHENTICATED: { status: 401, message: 'Authentication required.' },
   NOT_FOUND: { status: 404, message: 'Resource not found.' },
   CONFLICT: { status: 409, message: 'The request conflicts with existing data.' },
+  RESERVATION_SHORTFALL: {
+    status: 409,
+    message: 'Release enough reserved funds before trying again.',
+  },
   GOAL_ACTIVE_LIMIT: { status: 409, message: 'This workspace already has three active goals.' },
   UNPROCESSABLE_ENTITY: { status: 422, message: 'The requested transaction is invalid.' },
   SERVICE_UNAVAILABLE: { status: 503, message: 'The financial service is unavailable.' },

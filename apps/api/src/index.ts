@@ -458,6 +458,9 @@ export function createApp(
       // A concurrent request may have committed the same workspace/key first.
       const raced = await ledger.findByIdempotencyKey(auth.workspaceId, idempotencyKey);
       if (!raced) {
+        if (hasDatabaseMessage(error, 'RESERVATION_SHORTFALL')) {
+          throw new ApiFailure('RESERVATION_SHORTFALL');
+        }
         if (hasDatabaseMessage(error, 'invalid posting category')) {
           throw new ApiFailure('UNPROCESSABLE_ENTITY');
         }

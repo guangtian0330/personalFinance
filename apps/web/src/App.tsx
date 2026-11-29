@@ -33,6 +33,8 @@ function friendlyError(error: unknown): string {
       return '登录状态已失效，请重新登录后继续。';
     case 'NOT_FOUND':
       return '所选账户已不可用。请刷新账户列表后重试。';
+    case 'RESERVATION_SHORTFALL':
+      return '这笔出账会占用已预留资金。请先释放足够的预留再试。';
     case 'CONFLICT':
       return '这笔记录与已有提交冲突。请确认记录后再试。';
     case 'UNPROCESSABLE_ENTITY':
