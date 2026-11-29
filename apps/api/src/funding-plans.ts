@@ -1,3 +1,4 @@
+import { canonicalJson, hashInputs, hashSnapshot } from './audit-hash.ts';
 import {
   AcceptedFundingPlanSchema,
   API_PREFIX,
@@ -24,27 +25,6 @@ import type { Hono } from 'hono';
 import { getAuthContext } from './auth.ts';
 import { ApiFailure, type ApiEnvironment } from './errors.ts';
 import { hasDatabaseMessage, readJson } from './request.ts';
-
-function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.entries(value)
-      .filter(([, entry]) => entry !== undefined)
-      .sort(([left], [right]) => (left === right ? 0 : left < right ? -1 : 1))
-      .map(([key, entry]) => `${JSON.stringify(key)}:${canonicalJson(entry)}`)
-      .join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
-
-async function hashSnapshot(snapshot: string) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(snapshot));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-function hashInputs(input: unknown) {
-  return hashSnapshot(canonicalJson(input));
-}
 
 function acceptedResponse(plan: AcceptedFundingPlan) {
   return AcceptedFundingPlanSchema.parse({
