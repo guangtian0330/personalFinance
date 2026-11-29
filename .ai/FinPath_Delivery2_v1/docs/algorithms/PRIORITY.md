@@ -1,6 +1,6 @@
 # GOAL_PRIORITY_MCDA / GOAL_HORIZON v1
 
-**Status: Proposed product policy, not an empirically validated optimal weighting.** Method family MCDA from government guidance. AHP only P2 option, not needed for onboarding.
+**Status: V1 weights and urgency bands confirmed on 2026-11-29 as product policy.** Method family MCDA from government guidance. AHP only P2 option, not needed for onboarding.
 
 ## Candidate scoring
 
@@ -8,7 +8,7 @@ Inputs for eligible discretionary top-level goals: user Importance `I ∈ {1,2,3
 
 Importance anchors: 1 nice-to-have, 2 low impact, 3 meaningful comfort/ability, 4 major household effect, 5 essential long-term outcome. DelayCost: 1 trivial deferral, 2 small inconvenience, 3 material trade-off, 4 significant financial/life loss, 5 severe or irrecoverable. Mandatory legal/contractual bills and emergency reserve floor are excluded from subjective scoring and treated as constraints.
 
-Urgency is **funding pressure**, not just a count of days: explicitly take account of deadline, remaining target minus reserved funds and estimated safe capacity. MVP v1 may implement a transparent rule table with unit tests. Proposed anchors: 1 funded or comfortably on-track, 2 on track with slack, 3 mild projected gap, 4 target at risk, 5 deadline imminent and plan materially underfunded. No user-specific economic consequences inferred without supporting data. If no deadline or insufficient projected cash data, mark estimate uncertain and ask for assumption; do not silently assign 5. Past due => dedicated `overdue` status, not divide by zero.
+Urgency is **funding pressure**, not just a count of days: explicitly take account of deadline, remaining target minus reserved funds and estimated safe capacity. MVP v1 may implement a transparent rule table with unit tests. Qualitative anchors: 1 funded or comfortably on-track, 2 on track with slack, 3 mild projected gap, 4 target at risk, 5 deadline imminent and plan materially underfunded. No user-specific economic consequences inferred without supporting data. If no deadline or insufficient projected cash data, mark estimate uncertain and ask for assumption; do not silently assign 5. Past due => dedicated `overdue` status, not divide by zero.
 
 Dynamic horizon bucket: short if `date <= today + 3 calendar years`, medium if `>3 and <=5 calendar years`, long otherwise; convert by calendar operations, not fixed 365 days/year. Missing deadline => unspecified horizon. Recompute labels on date change; historical classification stored in snapshots where appropriate.
 
@@ -23,3 +23,8 @@ Properties: monotonic in each factor; bound [1,5]; normalized weights; stable ti
 UK government MCDA manual: https://www.gov.uk/government/publications/multi-criteria-analysis-manual-for-making-government-policy
 Saaty AHP (future): https://doi.org/10.1287/mnsc.32.7.841
 This proves neither the chosen weights nor the subjective anchors' predictive accuracy; validate with usability feedback and transparent overrides.
+
+## M05-02 policy confirmation
+
+[ADR-0015](../decisions/ADR-0015-priority-urgency-policy.md) records the V1
+weights, numeric urgency bands and excluded statuses confirmed on 2026-11-29.

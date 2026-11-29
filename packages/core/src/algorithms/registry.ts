@@ -17,19 +17,29 @@ export type AlgorithmDefinition = Readonly<{
   validatePolicy?: (policy: AlgorithmParameters) => void;
 }>;
 
-function validatePriorityWeights(policy: AlgorithmParameters): void {
-  const weights = [policy.importance, policy.urgency, policy.delayCost];
-  if (Object.keys(policy).length !== 3 || !weights.every(isUnitDecimal)) {
+export function parsePriorityWeights(policy: AlgorithmParameters) {
+  const { importance, urgency, delayCost } = policy;
+  if (
+    Object.keys(policy).length !== 3 ||
+    !isUnitDecimal(importance) ||
+    !isUnitDecimal(urgency) ||
+    !isUnitDecimal(delayCost)
+  ) {
     throw new RangeError('Priority weights must be nonnegative decimal strings');
   }
-  const scale = Math.max(...weights.map((weight) => weight.split('.')[1]?.length ?? 0));
-  const sum = weights.reduce((total, weight) => {
+  const scale = Math.max(
+    ...[importance, urgency, delayCost].map((weight) => weight.split('.')[1]?.length ?? 0),
+  );
+  const scaled = (weight: string) => {
     const [whole, fraction = ''] = weight.split('.');
-    return total + BigInt(whole + fraction.padEnd(scale, '0'));
-  }, 0n);
-  if (sum !== 10n ** BigInt(scale)) {
+    return BigInt(whole + fraction.padEnd(scale, '0'));
+  };
+  const units = [scaled(importance), scaled(urgency), scaled(delayCost)] as const;
+  const denominator = 10n ** BigInt(scale);
+  if (units.reduce((sum, weight) => sum + weight, 0n) !== denominator) {
     throw new RangeError('Priority weights must sum to one');
   }
+  return { units, denominator };
 }
 
 function isUnitDecimal(value: AlgorithmJson | undefined): value is string {
@@ -84,7 +94,7 @@ export const ALGORITHM_REGISTRY: readonly AlgorithmDefinition[] = [
     specification: 'PRIORITY',
     evidence: ['REFERENCE_METHOD', 'PRODUCT_POLICY'],
     defaultPolicy: PRIORITY_WEIGHT_POLICY,
-    validatePolicy: validatePriorityWeights,
+    validatePolicy: parsePriorityWeights,
   },
   {
     id: 'SAFE_CASH_FLOW',

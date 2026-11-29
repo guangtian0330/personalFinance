@@ -68,3 +68,9 @@ export type {
   AlgorithmJson,
   AlgorithmParameters,
 } from './algorithms/registry.js';
+export {
+  assessGoalUrgency,
+  calculatePriorityScore,
+  rankPriorityCandidates,
+} from './algorithms/priority.js';
+export type { PriorityCandidate, PriorityRating } from './algorithms/priority.js';
