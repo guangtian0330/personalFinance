@@ -1,3 +1,4 @@
+import { registerCarPurchaseRoutes } from './car-purchase.ts';
 import { registerScenarioRoutes } from './scenarios.ts';
 import { registerFundingPlanRoutes } from './funding-plans.ts';
 import { hasDatabaseMessage, readJson } from './request.ts';
@@ -143,6 +144,7 @@ export function createApp(
   registerGoalRoutes(app, dependencies.goals, dependencies.ledger, dependencies.reservations);
   registerFundingPlanRoutes(app, dependencies.reservations, dependencies.fundingPlans);
   registerScenarioRoutes(app, dependencies.scenarios, dependencies.reservations);
+  registerCarPurchaseRoutes(app, dependencies);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 

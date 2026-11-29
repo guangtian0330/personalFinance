@@ -98,7 +98,7 @@ SHAs are not written into their own commit.
 | M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Integrated | [PR #56](https://github.com/guangtian0330/personalFinance/pull/56), merge `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46319932702) and independent review passed. Muse U PASS 5/5. |
 | M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Integrated | [PR #58](https://github.com/guangtian0330/personalFinance/pull/58), merge `fd549a8f49518e3c16be46c552607fd40e433678`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46321034361) and independent re-review passed. ADR-0018. |
 | M06-02 | Detached scenario simulation | M06-01 | Integrated | [PR #60](https://github.com/guangtian0330/personalFinance/pull/60), merge `683288923ff87238fdd27f36c3e63489c4b0c356`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46322291842) and independent re-review passed. ADR-0019. |
-| M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Pending | M05-06 Muse U PASS 5/5. |
+| M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Verified | Car lifecycle and optional budget draft verified. ADR-0020. |
 | M06-04 | Retirement transition budget preview | M06-03 | Pending | Not started |
 | M06-05 | Scenario vs official plan integration gate | M06-04 | Pending | Not started |
 | M07-01 | Assets/liabilities/net worth historical views | M06-05 | Pending | Not started |
@@ -1385,3 +1385,17 @@ Nonblocking follow-ups: zero allocation lines lack both ETA and an explicit
 “not allocated this period” label. Algorithm, version and actor require opening
 the history disclosure. Reserve/release UI and HTTP entry points, displaying
 total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
+
+## M06-03 car purchase and operating-cost evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0020 records the
+  separation of purchase lifecycle confirmation and optional budget consent.
+  The lifecycle batch rechecks coverage for active and paused goals. Costs
+  become a future budget draft with an explicit month and categories.
+- SQLite integration verifies underfunded denial, lifecycle history, preview
+  and cancel isolation, idempotent acceptance, stale categories and unchanged
+  reservations, journal and active budget. Desktop and narrow browser cases
+  exercise both confirmations, cancellation, accessible focus and draft creation.
+- Linux format, lint, typecheck, build, 48 Node regression, 99 Vitest, two
+  harness, six retained ledger and 28 browser cases passed using workspace
+  system Chromium. Independent re-review passed.

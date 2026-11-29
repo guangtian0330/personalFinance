@@ -1,3 +1,4 @@
+import { CarPurchasePanel } from './CarPurchasePanel.js';
 import { FundingPlanDisclosure } from './FundingPlanPanel.js';
 import type { AccountResponse, GoalFundingPreview, GoalResponse } from '@finpath/contracts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -352,6 +353,11 @@ export function GoalPanel({
                 </section>
               )}
               <FundingPreview goal={goal} accounts={accounts} client={client} />
+              <CarPurchasePanel
+                client={client}
+                goal={goal}
+                onComplete={() => setRefresh((value) => value + 1)}
+              />
             </article>
           </li>
         ))}

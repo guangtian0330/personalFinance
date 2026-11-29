@@ -93,3 +93,4 @@ export type {
 } from './forecast/recurrence.js';
 export { applyScenarioOverlay } from './scenarios/overlay.js';
 export type { ScenarioGoal } from './scenarios/overlay.js';
+export { carCostBudgetLines } from './life-events/car.js';

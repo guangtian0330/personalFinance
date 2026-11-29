@@ -1,6 +1,11 @@
 import {
   API_ERRORS,
   API_PREFIX,
+  CarCostConfirmationSchema,
+  CarCostPreviewResponseSchema,
+  CarPurchaseResponseSchema,
+  type CarCostPreview,
+  type CarCostPreviewRequest,
   AcceptedFundingPlanSchema,
   FundingPlanHistorySchema,
   FundingPlanPreviewResponseSchema,
@@ -240,6 +245,42 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         '/private/funding-plans',
         { cache: 'no-store', signal: signal ?? null },
         FundingPlanHistorySchema,
+        200,
+      );
+    },
+    async completeCarPurchase(goal: GoalResponse): Promise<void> {
+      await request(
+        `/private/goals/${encodeURIComponent(goal.id)}/car-purchase`,
+        jsonPost({ expectedVersion: goal.version }),
+        CarPurchaseResponseSchema,
+        200,
+      );
+    },
+    getCarCostCategories(goalId: string, signal: AbortSignal): Promise<CategoryResponse[]> {
+      return request(
+        `/private/goals/${encodeURIComponent(goalId)}/car-costs/categories`,
+        { signal },
+        CategoryListSchema,
+        200,
+      );
+    },
+    previewCarCosts(goalId: string, input: CarCostPreviewRequest): Promise<CarCostPreview> {
+      return request(
+        `/private/goals/${encodeURIComponent(goalId)}/car-costs/preview`,
+        jsonPost(input),
+        CarCostPreviewResponseSchema,
+        200,
+      );
+    },
+    confirmCarCosts(
+      goalId: string,
+      previewHash: string,
+      input: CarCostPreviewRequest,
+    ): Promise<{ budgetId: string }> {
+      return request(
+        `/private/goals/${encodeURIComponent(goalId)}/car-costs/confirm`,
+        jsonPost({ previewHash, request: input }),
+        CarCostConfirmationSchema,
         200,
       );
     },
