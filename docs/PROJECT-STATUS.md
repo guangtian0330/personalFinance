@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Its human UX record is pending. M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). The next Step is M03-03.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Its human UX record is pending. M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is locally Verified.
 
 ## Permanent progress checklist and full Step status
 
@@ -66,7 +66,7 @@ SHAs are not written into their own commit.
 | M02-05 | Budget/ledger cross-module regression | M02-04 | Integrated | [PR #19](https://github.com/guangtian0330/personalFinance/pull/19), merge `69f973486dc45abb256b61e0916be9ec55d7d223`; exact-SHA Ubuntu/Windows CI and independent review passed. Human budget UX pending. |
 | M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Integrated | [PR #21](https://github.com/guangtian0330/personalFinance/pull/21), merge `e20895574f361954ca9da0b5c74cfaab9423669a`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M03-02 | Three-screen skippable onboarding | M03-01 | Integrated | [PR #23](https://github.com/guangtian0330/personalFinance/pull/23), merge `1c9cf63cc3497ea4e610e5b996e6ec5bb911975d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M03-03 | Explainable module recommendations | M03-02 | Pending | Not started |
+| M03-03 | Explainable module recommendations | M03-02 | Verified | Local recommendation, decline, privacy and compatibility checks and independent review passed. |
 | M03-04 | Personalized dashboard/navigation | M03-03 | Pending | Not started |
 | M03-05 | Onboarding E2E, privacy and a11y | M03-04 | Pending | Not started |
 | M04-01 | Goal aggregate and lifecycle state machine | M02-05 | Pending | Not started |
@@ -997,3 +997,18 @@ outcome and the next authorization gate are recorded at the top of this file.
 - [PR #23](https://github.com/guangtian0330/personalFinance/pull/23) merged into `main` as `1c9cf63cc3497ea4e610e5b996e6ec5bb911975d`.
   Both Ubuntu and Windows passed [GitHub Actions run 46214597216](https://github.com/guangtian0330/personalFinance/actions/runs/46214597216)
   for exact PR head `9713ad1d5c81e917b34bb2851f288632b0701ecd`.
+
+## M03-03 explainable recommendation evidence
+
+- Rules map only explicit needs to modules and human-readable reasons.
+  Rule IDs are opt-in. Declines are retained in the member profile and
+  survive subsequent legacy requests and reopen. Preferences and
+  authorization are independent of recommendations.
+- Additive contract alignment follows the standing preauthorization
+  clauses 1–6 (按长期预授权执行). Default response key sets remain the same.
+  See [ADR-0008](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0008-explicit-need-recommendations.md).
+- Cloud Linux, Node 24.22.1, pnpm 11.25.0 and system Chromium 156 passed
+  `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (48 regression, 57 Vitest and 2 harness), six retained M01-05 Web Node
+  tests and `pnpm test:e2e --config /workspace/.finpath-toolchain/playwright.system.config.mjs`
+  (18 cases). Independent re-review passed after legacy projection tests.
