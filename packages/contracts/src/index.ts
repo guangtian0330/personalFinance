@@ -392,6 +392,7 @@ export const FundingPlanPreviewRequestSchema = z.strictObject({
     .min(1)
     .max(100)
     .refine((ids) => new Set(ids).size === ids.length),
+  includeConfirmation: z.literal(true).optional(),
   forecastHorizon: z.number().int().min(1).max(120),
   overrides: z
     .strictObject({
@@ -411,10 +412,10 @@ export const FundingPlanPreviewRequestSchema = z.strictObject({
     .optional(),
 });
 
-export const FundingPlanPreviewResponseSchema = z.strictObject({
-  status: z.enum(['ready', 'insufficientData', 'infeasible']),
+const FundingPlanSnapshotV1Schema = z.strictObject({
+  status: z.literal('ready'),
   algorithmId: z.literal('GOAL_ALLOC_RULES'),
-  version: z.literal('1.0.0'),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/),
   inputsHash: z.string().regex(/^[0-9a-f]{64}$/),
   lines: z.array(
     z.strictObject({
@@ -429,4 +430,31 @@ export const FundingPlanPreviewResponseSchema = z.strictObject({
   warnings: z.array(z.string()),
   assumptions: FundingPlanPreviewRequestSchema.shape.overrides,
 });
+
+export const FundingPlanPreviewResponseSchema = FundingPlanSnapshotV1Schema.extend({
+  status: z.enum(['ready', 'insufficientData', 'infeasible']),
+  version: z.literal('1.0.0'),
+  confirmation: z
+    .strictObject({
+      planId: z.string().regex(/^[0-9a-f]{64}$/),
+      expectedVersion: z.number().int().nonnegative(),
+    })
+    .optional(),
+});
 export type FundingPlanPreviewRequest = z.infer<typeof FundingPlanPreviewRequestSchema>;
+
+export type FundingPlanPreview = z.infer<typeof FundingPlanPreviewResponseSchema>;
+export const FundingPlanConfirmRequestSchema = z.strictObject({
+  expectedVersion: z.number().int().nonnegative(),
+  inputsHash: z.string().regex(/^[0-9a-f]{64}$/),
+  previewRequest: FundingPlanPreviewRequestSchema,
+});
+export const AcceptedFundingPlanSchema = z.strictObject({
+  id: z.string().regex(/^[0-9a-f]{64}$/),
+  revision: z.number().int().positive(),
+  acceptedAt: TimestampSchema,
+  acceptedBy: z.string().min(1),
+  proposal: FundingPlanSnapshotV1Schema,
+});
+export const FundingPlanHistorySchema = z.array(AcceptedFundingPlanSchema);
+export type AcceptedFundingPlanResponse = z.infer<typeof AcceptedFundingPlanSchema>;

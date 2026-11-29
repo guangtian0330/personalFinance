@@ -38,6 +38,7 @@ import type { BudgetVersion, JournalTransaction } from '@finpath/core';
 import type {
   BudgetRepository,
   CategoryRepository,
+  FundingPlanRepository,
   LedgerRepository,
   GoalRepository,
   OnboardingProfileRepository,
@@ -62,6 +63,7 @@ export function createApp(
     readonly budgets?: BudgetRepository;
     readonly goals?: GoalRepository;
     readonly reservations?: ReservationRepository;
+    readonly fundingPlans?: FundingPlanRepository;
     readonly onboarding?: OnboardingProfileRepository;
   } = {},
 ) {
@@ -136,7 +138,7 @@ export function createApp(
 
   registerOnboardingRoutes(app, dependencies.onboarding);
   registerGoalRoutes(app, dependencies.goals, dependencies.ledger, dependencies.reservations);
-  registerFundingPlanRoutes(app, dependencies.reservations);
+  registerFundingPlanRoutes(app, dependencies.reservations, dependencies.fundingPlans);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 

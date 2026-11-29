@@ -440,6 +440,25 @@ export const fundingPlanVersions = sqliteTable(
   ],
 );
 
+export const fundingPlanAcceptances = sqliteTable(
+  'funding_plan_acceptances',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    planId: text('plan_id').notNull(),
+    revision: integer('revision').notNull(),
+    proposalJson: text('proposal_json').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.planId] }),
+    uniqueIndex('funding_plan_acceptance_revision_uq').on(table.workspaceId, table.revision),
+    foreignKey({
+      columns: [table.workspaceId, table.planId],
+      foreignColumns: [fundingPlanVersions.workspaceId, fundingPlanVersions.id],
+    }),
+    check('funding_plan_positive_revision_ck', sql`${table.revision} > 0`),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -456,4 +475,5 @@ export const persistenceSchema = {
   goalEvents,
   allocationEvents,
   fundingPlanVersions,
+  fundingPlanAcceptances,
 };

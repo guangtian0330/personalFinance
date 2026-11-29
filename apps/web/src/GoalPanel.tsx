@@ -1,3 +1,4 @@
+import { FundingPlanDisclosure } from './FundingPlanPanel.js';
 import type { AccountResponse, GoalFundingPreview, GoalResponse } from '@finpath/contracts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError, type createApiClient } from './api-client.js';
@@ -356,6 +357,7 @@ export function GoalPanel({
         ))}
       </ul>
       {!loading && goals.length === 0 && <p>暂无目标。</p>}
+      <FundingPlanDisclosure client={client} goals={goals} />
     </section>
   );
 }
