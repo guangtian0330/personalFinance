@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). The next Step is M02-04.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is locally Verified.
 
 ## Permanent progress checklist and full Step status
 
@@ -62,7 +62,7 @@ SHAs are not written into their own commit.
 | M02-01 | Default financial category trees | M01-06 | Integrated | [PR #11](https://github.com/guangtian0330/personalFinance/pull/11), merge `0bf0712e87ff85b2b88691a4a82f215f1d2fd86a`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-02 | Budget period/version domain | M02-01 | Integrated | [PR #13](https://github.com/guangtian0330/personalFinance/pull/13), merge `4ed94dfb9463d37e44988743b163e82f166c2bd9`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-03 | Budget actual and variance query | M02-02 | Integrated | [PR #15](https://github.com/guangtian0330/personalFinance/pull/15), merge `db200704d724282960458bae966082ba2c18374d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M02-04 | Budget UI and monthly overview | M02-03 | Pending | Not started |
+| M02-04 | Budget UI and monthly overview | M02-03 | Verified | Approved additive API alignment. Local checks and independent review passed. |
 | M02-05 | Budget/ledger cross-module regression | M02-04 | Pending | Not started |
 | M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Pending | Not started |
 | M03-02 | Three-screen skippable onboarding | M03-01 | Pending | Not started |
@@ -899,3 +899,24 @@ outcome and the next authorization gate are recorded at the top of this file.
   `main` as `db200704d724282960458bae966082ba2c18374d`.
   Both Ubuntu and Windows passed [GitHub Actions run 46192503630](https://github.com/guangtian0330/personalFinance/actions/runs/46192503630)
   for exact PR head `ee1cf9ed18884e4abca88d424b2600a417a169d1`.
+
+## M02-04 monthly budget UI evidence
+
+- The Step listed Web/UI files and required persisted budget creation and
+  transaction traceability. The user approved the documented budget endpoints
+  and explicit opt-in transaction IDs under standing preauthorization
+  clauses 1–6 (按长期预授权执行). See
+  [ADR-0005](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0005-budget-ui-api-alignment.md).
+- The synthetic browser flow uses the real SQLite API and verifies month
+  selection, keyboard and narrow viewport operation, CAD 700 planned versus
+  CAD 720 actual, transaction traceability, legacy response shape, retention
+  of another client's category edit, stale activation rejection, previous
+  version retention, and a refund-only February at the Toronto month boundary.
+- Cloud Linux, Node 24.22.1, pnpm 11.25.0 and system Chromium 156 passed
+  `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (48 regression, 50 Vitest and 2 harness), six retained M01-05 Web Node tests,
+  and `pnpm test:e2e --config /workspace/.finpath-toolchain/playwright.system.config.mjs`
+  (14 cases). Existing M01/M02 tests ran unchanged.
+- Independent review passed after the latest active version was reconciled at
+  save time and an atomic activation precondition was added. The user-designated
+  manual code review gate is satisfied.

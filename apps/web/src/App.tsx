@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import type { AccountResponse, CreateTransactionRequest } from '@finpath/contracts';
+import type {
+  AccountResponse,
+  CategoryResponse,
+  CreateTransactionRequest,
+  TransactionResponse,
+} from '@finpath/contracts';
+import { BudgetPanel } from './BudgetPanel.js';
 import { ApiError, createApiClient } from './api-client.js';
 import { checkApiHealth } from './api-health.js';
 import {
@@ -42,6 +48,10 @@ export function App() {
   const [serviceState, setServiceState] = useState<ServiceState>('checking');
   const [ledgerState, setLedgerState] = useState<LedgerState>('loading');
   const [accounts, setAccounts] = useState<AccountResponse[]>([]);
+  const [transactions, setTransactions] = useState<TransactionResponse[]>([]);
+  const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [entryCategory, setEntryCategory] = useState('');
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const [balances, setBalances] = useState<Map<string, bigint>>(new Map());
   const [loadError, setLoadError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -77,6 +87,7 @@ export function App() {
         );
         if (controller.signal.aborted) return;
         setAccounts(nextAccounts);
+        setTransactions(history);
         setBalances(balancesFromTransactions(nextAccounts, history));
         setLedgerState('ready');
       } catch (error) {
@@ -158,6 +169,7 @@ export function App() {
           ...common,
           paymentAccountId: primaryAccount.id,
           expenseAccountId: secondaryAccountId,
+          ...(entryCategory ? { categoryId: entryCategory } : {}),
         };
       } else {
         request = {
@@ -175,6 +187,7 @@ export function App() {
       idempotency.current = null;
       setAmount('');
       setDescription('');
+      setEntryCategory('');
       setOccurredAt(localDateTimeValue());
       setNotice('记录已保存，账户余额已更新。');
       setRefreshKey((value) => value + 1);
@@ -387,6 +400,27 @@ export function App() {
                 </option>
               ))}
             </select>
+            {kind === 'expense' &&
+              categories.some((item) => item.flowType === 'expense' && !item.archivedAt) && (
+                <>
+                  <label htmlFor="entry-budget-category">预算归类（选填）</label>
+                  <select
+                    id="entry-budget-category"
+                    value={entryCategory}
+                    onChange={(event) => setEntryCategory(event.target.value)}
+                    disabled={saving}
+                  >
+                    <option value="">未归类</option>
+                    {categories
+                      .filter((item) => item.flowType === 'expense' && !item.archivedAt)
+                      .map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                  </select>
+                </>
+              )}
             {kind === 'transfer' && (
               <p className="field-hint">转账只在相同币种账户间进行，不会计作收入或支出。</p>
             )}
@@ -439,6 +473,17 @@ export function App() {
           )}
         </section>
       </main>
+      <details
+        className="budget-disclosure"
+        onToggle={(event) => {
+          if (event.currentTarget.open) setBudgetOpen(true);
+        }}
+      >
+        <summary>月度预算</summary>
+        {budgetOpen && (
+          <BudgetPanel client={client} transactions={transactions} onCategories={setCategories} />
+        )}
+      </details>
       <footer>
         <span>FinPath</span>
         <span>余额仅按各账户自身币种计算。</span>

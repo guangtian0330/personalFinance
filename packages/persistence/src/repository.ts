@@ -78,7 +78,13 @@ export interface BudgetRepository {
     id: string,
     expectedRevision: number,
     effectiveAt: string,
+    expectedActiveVersion?: number,
   ): Promise<void>;
   get(workspaceId: string, id: string): Promise<BudgetVersion | null>;
-  getVariance(workspaceId: string, id: string): Promise<BudgetVariance | null>;
+  list(workspaceId: string): Promise<BudgetVersion[]>;
+  getVariance(
+    workspaceId: string,
+    id: string,
+    includeTransactions?: boolean,
+  ): Promise<BudgetVariance | null>;
 }

@@ -1,6 +1,7 @@
 import type { BudgetPeriod, BudgetVersion } from './index.js';
 
 export interface ExpenseMovement {
+  readonly transactionId: string;
   readonly occurredAt: string;
   readonly categoryId: string;
   readonly side: 'debit' | 'credit';
@@ -12,6 +13,7 @@ export interface BudgetVarianceLine {
   readonly plannedMinor: bigint;
   readonly actualMinor: bigint;
   readonly varianceMinor: bigint;
+  readonly transactionIds?: readonly string[];
 }
 
 export type BudgetVariance = BudgetPeriod & {
@@ -24,6 +26,7 @@ export function calculateBudgetVariance(
   movements: readonly ExpenseMovement[],
   parents: ReadonlyMap<string, string | null>,
   timezone: string,
+  includeTransactions = false,
 ): BudgetVariance {
   const { periodType, periodStart, periodEnd, currency } = budget;
   const formatter = new Intl.DateTimeFormat('en-US', {
@@ -37,6 +40,7 @@ export function calculateBudgetVariance(
   });
 
   const actuals = new Map(budget.lines.map(({ categoryId }) => [categoryId, 0n]));
+  const transactionIds = new Map<string, Set<string>>();
   for (const movement of movements) {
     const date = localDate(formatter, movement.occurredAt);
     if (date < periodStart || date >= periodEnd) continue;
@@ -44,6 +48,11 @@ export function calculateBudgetVariance(
     if (categoryId === undefined) continue;
     const signedAmount = movement.side === 'debit' ? movement.amountMinor : -movement.amountMinor;
     actuals.set(categoryId, (actuals.get(categoryId) ?? 0n) + signedAmount);
+    if (includeTransactions) {
+      const ids = transactionIds.get(categoryId) ?? new Set();
+      ids.add(movement.transactionId);
+      transactionIds.set(categoryId, ids);
+    }
   }
   return {
     periodType,
@@ -57,6 +66,9 @@ export function calculateBudgetVariance(
         plannedMinor: planned.amountMinor,
         actualMinor,
         varianceMinor: actualMinor - planned.amountMinor,
+        ...(includeTransactions
+          ? { transactionIds: [...(transactionIds.get(categoryId) ?? [])].sort() }
+          : {}),
       };
     }),
   };

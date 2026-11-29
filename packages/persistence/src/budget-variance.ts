@@ -3,7 +3,11 @@ import { and, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import type { PersistenceDatabase } from './accounts.js';
 import { accounts, categories, journalTransactions, postings, workspaces } from './schema.js';
 
-export async function getBudgetVariance(db: PersistenceDatabase, budget: BudgetVersion) {
+export async function getBudgetVariance(
+  db: PersistenceDatabase,
+  budget: BudgetVersion,
+  includeTransactions: boolean,
+) {
   const { workspaceId, currency, periodStart, periodEnd } = budget;
   const [[workspace], categoryRows, movementRows] = await Promise.all([
     db
@@ -16,6 +20,7 @@ export async function getBudgetVariance(db: PersistenceDatabase, budget: BudgetV
       .where(eq(categories.workspaceId, workspaceId)),
     db
       .select({
+        transactionId: journalTransactions.id,
         occurredAt: journalTransactions.occurredAt,
         side: postings.side,
         amountMinor: sql<string>`CAST(${postings.amountMinor} AS TEXT)`,
@@ -71,6 +76,7 @@ export async function getBudgetVariance(db: PersistenceDatabase, budget: BudgetV
       ? []
       : [
           {
+            transactionId: row.transactionId,
             occurredAt: row.occurredAt,
             side: row.side as ExpenseMovement['side'],
             categoryId: row.categoryId,
@@ -79,7 +85,13 @@ export async function getBudgetVariance(db: PersistenceDatabase, budget: BudgetV
         ],
   );
   const parents = new Map(categoryRows.map((node) => [node.id, node.parentId]));
-  return calculateBudgetVariance(budget, movements, parents, workspace.timezone);
+  return calculateBudgetVariance(
+    budget,
+    movements,
+    parents,
+    workspace.timezone,
+    includeTransactions,
+  );
 }
 
 function paddedDate(date: string, days: number): string {
