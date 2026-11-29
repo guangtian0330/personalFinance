@@ -20,17 +20,11 @@ Updated: 2026-11-29 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is Integrated through [PR #28](https://github.com/guangtian0330/personalFinance/pull/28). M03-05 is Integrated through [PR #30](https://github.com/guangtian0330/personalFinance/pull/30). Muse accepted the onboarding/features UX gate on 2026-11-29 (8/8). M04-01 is Integrated through [PR #33](https://github.com/guangtian0330/personalFinance/pull/33). M04-02 is Integrated through [PR #35](https://github.com/guangtian0330/personalFinance/pull/35). M04-03 is Integrated through [PR #37](https://github.com/guangtian0330/personalFinance/pull/37). M04-04 is Integrated through [PR #39](https://github.com/guangtian0330/personalFinance/pull/39). M04-05 is Integrated through [PR #41](https://github.com/guangtian0330/personalFinance/pull/41). M04-06 is Integrated through [PR #43](https://github.com/guangtian0330/personalFinance/pull/43). Muse accepted the goals/funding U gate on 2026-11-29 (8/8). M05-01 is Integrated through [PR #46](https://github.com/guangtian0330/personalFinance/pull/46). M05-02 is Integrated through [PR #48](https://github.com/guangtian0330/personalFinance/pull/48). M05-03 is Integrated through [PR #50](https://github.com/guangtian0330/personalFinance/pull/50). M05-04 is Integrated through [PR #52](https://github.com/guangtian0330/personalFinance/pull/52). M05-05 is Integrated through [PR #54](https://github.com/guangtian0330/personalFinance/pull/54). M05-06 is Integrated through [PR #56](https://github.com/guangtian0330/personalFinance/pull/56). Muse U remains pending. M06-01 is Integrated through [PR #58](https://github.com/guangtian0330/personalFinance/pull/58). M06-02 is Integrated through [PR #60](https://github.com/guangtian0330/personalFinance/pull/60). The next Step, M06-03, is waiting for Muse’s M05-06 U acceptance.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is Integrated through [PR #28](https://github.com/guangtian0330/personalFinance/pull/28). M03-05 is Integrated through [PR #30](https://github.com/guangtian0330/personalFinance/pull/30). Muse accepted the onboarding/features UX gate on 2026-11-29 (8/8). M04-01 is Integrated through [PR #33](https://github.com/guangtian0330/personalFinance/pull/33). M04-02 is Integrated through [PR #35](https://github.com/guangtian0330/personalFinance/pull/35). M04-03 is Integrated through [PR #37](https://github.com/guangtian0330/personalFinance/pull/37). M04-04 is Integrated through [PR #39](https://github.com/guangtian0330/personalFinance/pull/39). M04-05 is Integrated through [PR #41](https://github.com/guangtian0330/personalFinance/pull/41). M04-06 is Integrated through [PR #43](https://github.com/guangtian0330/personalFinance/pull/43). Muse accepted the goals/funding U gate on 2026-11-29 (8/8). M05-01 is Integrated through [PR #46](https://github.com/guangtian0330/personalFinance/pull/46). M05-02 is Integrated through [PR #48](https://github.com/guangtian0330/personalFinance/pull/48). M05-03 is Integrated through [PR #50](https://github.com/guangtian0330/personalFinance/pull/50). M05-04 is Integrated through [PR #52](https://github.com/guangtian0330/personalFinance/pull/52). M05-05 is Integrated through [PR #54](https://github.com/guangtian0330/personalFinance/pull/54). M05-06 is Integrated through [PR #56](https://github.com/guangtian0330/personalFinance/pull/56). Muse accepted the U gate on 2026-11-29 (5/5). M06-01 is Integrated through [PR #58](https://github.com/guangtian0330/personalFinance/pull/58). M06-02 is Integrated through [PR #60](https://github.com/guangtian0330/personalFinance/pull/60). The next Step is M06-03.
 
 ## 待确认问题
 
-**M06-03 · 等待 M05-06 U 验收 · 2026-11-29 18:21 EST**
-
-> 请 Muse（电子谦哥）在沙箱运行 M05-06 合并提交 `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`，按下方验收清单使用 IT-004 合成数据逐项实测，并提交 U 关结果。
-
-建议按 [M05-06 Muse U 验收清单](#m05-06-muse-u-验收清单) 记录验收人、
-时间、环境与合成数据、逐项结果、证据及总体 PASS/FAIL。测试矩阵要求
-M06-03/M06-04 在本关通过后开始生活事件确认界面工作。
+已解决：Muse（电子谦哥）于 2026-11-29 完成 M05-06 U 关验收，PASS 5/5。
 
 已解决：Muse（电子谦哥）于 2026-11-29 代验 M04-06，U 关 PASS 8/8。见下方验收记录。
 
@@ -101,10 +95,10 @@ SHAs are not written into their own commit.
 | M05-03 | Safe allocatable monthly cash and risk labels | M05-02, M02-05 | Integrated | [PR #50](https://github.com/guangtian0330/personalFinance/pull/50), merge `e847de31e63021d4110d2250fadf45c8d81afa90`; exact-SHA CI and independent re-review passed. |
 | M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Integrated | [PR #52](https://github.com/guangtian0330/personalFinance/pull/52), merge `d261845c38ef855cef7fe896215cc0bdf63c3dda`; exact-SHA CI and independent re-review passed. User-confirmed scenario rules in ADR-0016. |
 | M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Integrated | [PR #54](https://github.com/guangtian0330/personalFinance/pull/54), merge `8ed6268a7345af7fb5011834ac97eeaca115cedd`; exact-SHA CI and independent re-review passed. ADR-0017 records the delegated decision. |
-| M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Integrated | [PR #56](https://github.com/guangtian0330/personalFinance/pull/56), merge `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46319932702) and independent review passed. Muse U pending. |
+| M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Integrated | [PR #56](https://github.com/guangtian0330/personalFinance/pull/56), merge `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46319932702) and independent review passed. Muse U PASS 5/5. |
 | M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Integrated | [PR #58](https://github.com/guangtian0330/personalFinance/pull/58), merge `fd549a8f49518e3c16be46c552607fd40e433678`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46321034361) and independent re-review passed. ADR-0018. |
 | M06-02 | Detached scenario simulation | M06-01 | Integrated | [PR #60](https://github.com/guangtian0330/personalFinance/pull/60), merge `683288923ff87238fdd27f36c3e63489c4b0c356`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46322291842) and independent re-review passed. ADR-0019. |
-| M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Blocked | Waiting for M05-06 Muse U acceptance. See 待确认问题. |
+| M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Pending | M05-06 Muse U PASS 5/5. |
 | M06-04 | Retirement transition budget preview | M06-03 | Pending | Not started |
 | M06-05 | Scenario vs official plan integration gate | M06-04 | Pending | Not started |
 | M07-01 | Assets/liabilities/net worth historical views | M06-05 | Pending | Not started |
@@ -1317,7 +1311,7 @@ preview, and the shortfall amount in the rejection message. The M03-05
 - Cloud Linux format, lint, typecheck, build and full tests passed (48 Node
   regression, 93 Vitest and two harness), plus six retained ledger cases
   and 26 browser cases using the workspace system Chromium. Independent
-  code review passed. Human U acceptance remains pending.
+  code review passed. Muse accepted the human U gate (PASS 5/5).
 
 - [PR #56](https://github.com/guangtian0330/personalFinance/pull/56) merged as `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46319932702) passed for exact head `19835f5c0d2437b30d20b7c737abd6894f015925`.
 
@@ -1363,3 +1357,31 @@ preview, and the shortfall amount in the rejection message. The M03-05
   two harness, six retained ledger and 26 browser cases passed using
   workspace system Chromium. Independent re-review passed.
 - [PR #60](https://github.com/guangtian0330/personalFinance/pull/60) merged as `683288923ff87238fdd27f36c3e63489c4b0c356`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46322291842) passed for `4ef7a63362b150972a100df206c88ad6a448856a`.
+
+
+### M05-06 human U acceptance — PASS 5/5
+
+Muse (电子谦哥), delegated by the user, ran merge
+`4a4a2b68bb08f5e32ae551d0ca9e3650e3824118` with synthetic IT-004 data in
+the sandbox on 2026-11-29, 18:00–18:25 EST.
+
+1. CAD 2,000 baseline allocated 1,000 to car, 200 to travel and 800 to
+   retirement. ETAs were 12, 18 and 63 months. API amounts were
+   100000, 20000 and 80000 minor units.
+2. CAD 1,000 shock allocated 1,000/0/0 in the same order. Travel showed a
+   CAD 200 gap with FUNDING_SHORTFALL and PAUSE_CANDIDATE. No amount was negative.
+3. Cancel left history empty and all seven ledger tables byte-for-byte
+   unchanged. The opening transaction remained, allocation events stayed at
+   zero, and goals remained active.
+4. Confirmation saved version 1 (GOAL_ALLOC_RULES 1.0.0, actor
+   synthetic-local-developer). History survived API restart. Proposal replay
+   was byte-identical, including inputsHash regardless of goal order.
+   Repeated confirmation of the same planId was idempotent. The confirmed
+   shock became version 2. No real transfer occurred.
+5. Five M05-04/05/06 repository tests and both M05-05 browser cases passed.
+   Keyboard focus remained visible and 390 px horizontal overflow was zero.
+
+Nonblocking follow-ups: zero allocation lines lack both ETA and an explicit
+“not allocated this period” label. Algorithm, version and actor require opening
+the history disclosure. Reserve/release UI and HTTP entry points, displaying
+total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
