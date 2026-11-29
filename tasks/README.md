@@ -23,6 +23,7 @@
 | `M02-05` | Integrated | [PR #19](https://github.com/guangtian0330/personalFinance/pull/19), PR head `c46d8e75a3b63a58805ab104900a63287d53e4cd`, merge `69f973486dc45abb256b61e0916be9ec55d7d223`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46212240392) and independent review passed. Human budget UX remains pending. |
 | `M03-01` | Integrated | [PR #21](https://github.com/guangtian0330/personalFinance/pull/21), PR head `7aeb787b74577c5c72347c965a9e22f1e0eed335`, merge `e20895574f361954ca9da0b5c74cfaab9423669a`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46213285967) and independent review passed. ADR-0006 records standing preauthorization. |
 | `M03-02` | Integrated | [PR #23](https://github.com/guangtian0330/personalFinance/pull/23), PR head `9713ad1d5c81e917b34bb2851f288632b0701ecd`, merge `1c9cf63cc3497ea4e610e5b996e6ec5bb911975d`; [exact-SHA Ubuntu/Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46214597216) and independent re-review passed. ADR-0007 records standing preauthorization. |
+| `M03-03` | Verified locally | ADR-0008 records additive rules and durable decline. Linux gates and independent re-review passed. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly

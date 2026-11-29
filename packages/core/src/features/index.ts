@@ -18,7 +18,7 @@ export const FEATURE_MANIFEST = [
     access: 'workspace-member',
     description: 'Record income, expenses and transfers.',
     entrypoint: 'transactions',
-    recommendationRuleIds: [],
+    recommendationRuleIds: ['need.track-spending'],
   },
   {
     featureId: 'budgets',
@@ -28,7 +28,7 @@ export const FEATURE_MANIFEST = [
     access: 'workspace-member',
     description: 'Plan spending and reconcile actual expense.',
     entrypoint: 'budgets',
-    recommendationRuleIds: [],
+    recommendationRuleIds: ['need.plan-budget'],
   },
   {
     featureId: 'goals',
@@ -38,7 +38,7 @@ export const FEATURE_MANIFEST = [
     access: 'workspace-member',
     description: 'Plan and track savings goals.',
     entrypoint: 'goals',
-    recommendationRuleIds: [],
+    recommendationRuleIds: ['need.save-for-goal'],
   },
   {
     featureId: 'reports',

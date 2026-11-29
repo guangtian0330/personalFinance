@@ -221,6 +221,8 @@ export const WorkspaceFeatureSchema = z.strictObject({
   missingDependencies: z.array(z.string().min(1)),
 });
 
+const RecommendableFeatureSchema = z.enum(['transactions', 'budgets', 'goals']);
+const DeclinedFeaturesSchema = z.array(RecommendableFeatureSchema).max(3).optional();
 const OnboardingAnswersShape = {
   householdScope: z.enum(['individual', 'shared']).optional(),
   needs: z.array(z.enum(['track-spending', 'plan-budget', 'save-for-goal'])).max(3),
@@ -228,6 +230,8 @@ const OnboardingAnswersShape = {
 };
 export const OnboardingRequestSchema = z.strictObject({
   ...OnboardingAnswersShape,
+  declinedFeatureIds: DeclinedFeaturesSchema,
+  includeRuleIds: z.literal(true).optional(),
   step: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   completed: z.boolean().optional(),
 });
@@ -235,6 +239,9 @@ export const OnboardingProgressSchema = z.strictObject({
   ...OnboardingAnswersShape,
   step: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   completed: z.boolean(),
+});
+export const StoredOnboardingProgressSchema = OnboardingProgressSchema.extend({
+  declinedFeatureIds: DeclinedFeaturesSchema,
 });
 export const OnboardingPreferencesSchema = z.strictObject({
   view: z.literal('home'),
@@ -246,7 +253,11 @@ export const OnboardingPreferencesSchema = z.strictObject({
 });
 export const OnboardingResponseSchema = z.strictObject({
   recommendations: z.array(
-    z.strictObject({ featureId: z.string().min(1), reason: z.string().min(1) }),
+    z.strictObject({
+      featureId: z.string().min(1),
+      reason: z.string().min(1),
+      ruleId: z.string().min(1).optional(),
+    }),
   ),
   preferences: OnboardingPreferencesSchema,
 });

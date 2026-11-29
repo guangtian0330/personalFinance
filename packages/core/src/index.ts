@@ -50,3 +50,4 @@ export type {
   WorkspaceFeature,
   WorkspaceFeaturePreferences,
 } from './features/index.js';
+export { recommendFeatures } from './features/recommendations.js';
