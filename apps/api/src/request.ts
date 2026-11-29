@@ -12,3 +12,10 @@ export async function readJson(request: Request): Promise<unknown> {
     throw new ApiFailure('INVALID_REQUEST');
   }
 }
+
+export function hasDatabaseMessage(error: unknown, message: string): boolean {
+  for (let current = error; current instanceof Error; current = current.cause) {
+    if (current.message.includes(message)) return true;
+  }
+  return false;
+}

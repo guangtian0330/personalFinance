@@ -19,6 +19,7 @@ export const ErrorCodeSchema = z.enum([
   'NOT_FOUND',
   'CONFLICT',
   'UNPROCESSABLE_ENTITY',
+  'GOAL_ACTIVE_LIMIT',
   'SERVICE_UNAVAILABLE',
   'INTERNAL_ERROR',
 ]);
@@ -155,6 +156,7 @@ export const API_ERRORS = {
   UNAUTHENTICATED: { status: 401, message: 'Authentication required.' },
   NOT_FOUND: { status: 404, message: 'Resource not found.' },
   CONFLICT: { status: 409, message: 'The request conflicts with existing data.' },
+  GOAL_ACTIVE_LIMIT: { status: 409, message: 'This workspace already has three active goals.' },
   UNPROCESSABLE_ENTITY: { status: 422, message: 'The requested transaction is invalid.' },
   SERVICE_UNAVAILABLE: { status: 503, message: 'The financial service is unavailable.' },
   INTERNAL_ERROR: { status: 500, message: 'An unexpected error occurred.' },
@@ -306,3 +308,23 @@ export const TransitionGoalRequestSchema = z.strictObject({
   reason: DescriptionSchema,
   expectedVersion: z.number().int().positive(),
 });
+
+export const GoalResponseSchema = z.strictObject({
+  id: z.string().min(1),
+  title: DescriptionSchema,
+  type: z.enum(['simple', 'composite']),
+  currency: CurrencySchema,
+  targetMinor: PositiveMinorSchema,
+  deadline: z.iso.date().nullable(),
+  state: GoalStateSchema,
+  version: z.number().int().positive(),
+  components: z.array(
+    z.strictObject({
+      id: z.string().min(1),
+      title: DescriptionSchema,
+      targetMinor: PositiveMinorSchema,
+    }),
+  ),
+});
+export const GoalListSchema = z.array(GoalResponseSchema);
+export type GoalResponse = z.infer<typeof GoalResponseSchema>;

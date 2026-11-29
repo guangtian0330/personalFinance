@@ -1,4 +1,5 @@
-import { readJson } from './request.ts';
+import { hasDatabaseMessage, readJson } from './request.ts';
+import { registerGoalRoutes } from './goals.ts';
 import { registerOnboardingRoutes } from './onboarding.ts';
 import {
   API_PREFIX,
@@ -37,6 +38,7 @@ import type {
   BudgetRepository,
   CategoryRepository,
   LedgerRepository,
+  GoalRepository,
   OnboardingProfileRepository,
 } from '@finpath/persistence/repository';
 import { Hono } from 'hono';
@@ -56,6 +58,7 @@ export function createApp(
     readonly ledger?: LedgerRepository;
     readonly categories?: CategoryRepository;
     readonly budgets?: BudgetRepository;
+    readonly goals?: GoalRepository;
     readonly onboarding?: OnboardingProfileRepository;
   } = {},
 ) {
@@ -129,6 +132,7 @@ export function createApp(
   });
 
   registerOnboardingRoutes(app, dependencies.onboarding);
+  registerGoalRoutes(app, dependencies.goals);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 
@@ -615,13 +619,6 @@ function toBudgetVersionResponse(budget: BudgetVersion) {
     effectiveAt,
     lines: lines.map(({ categoryId, planned }) => ({ categoryId, planned: toJsonMoney(planned) })),
   });
-}
-
-function hasDatabaseMessage(error: unknown, message: string): boolean {
-  for (let current = error; current instanceof Error; current = current.cause) {
-    if (current.message.includes(message)) return true;
-  }
-  return false;
 }
 
 async function categoryWrite<T>(write: () => Promise<T | undefined>): Promise<T> {

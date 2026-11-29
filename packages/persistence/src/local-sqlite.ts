@@ -106,6 +106,7 @@ const migrationPaths = [
   new URL('../migrations/0004_m03_02_onboarding.sql', import.meta.url),
   new URL('../migrations/0005_m04_01_goals.sql', import.meta.url),
   new URL('../migrations/0006_m04_03_reservations.sql', import.meta.url),
+  new URL('../migrations/0007_m04_04_goal_quota.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -181,6 +182,12 @@ function applyMigrations(database: DatabaseSync): void {
       executeMigration(database, migrationPaths[5]);
     if (database.prepare('PRAGMA table_info(allocation_events)').all().length === 0)
       executeMigration(database, migrationPaths[6]);
+    const hasGoalQuota = database
+      .prepare(
+        "SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = 'goal_events_active_limit'",
+      )
+      .get();
+    if (!hasGoalQuota) executeMigration(database, migrationPaths[7]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');
