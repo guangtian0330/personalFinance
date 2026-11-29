@@ -64,6 +64,13 @@
       "when": 1795971546670,
       "tag": "0008_m04_06_reservation_withdrawal_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795976988620,
+      "tag": "0009_m05_01_decision_trace",
+      "breakpoints": true
     }
   ]
 }

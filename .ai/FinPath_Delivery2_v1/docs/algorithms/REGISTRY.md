@@ -32,3 +32,19 @@ All financial calculations require an algorithm ID, semantic version and spec. T
 - performance budget and storage of chosen version / parameters / input hash.
 
 Historical accepted plan retains algorithm id/version, parameters and input snapshot/hash; upgrading formula does not rewrite old decisions. A research paper supports the **method class**, not the 45/35/20 weights or choice of 3 simultaneous goals.
+
+## M05-01 decision trace storage
+
+Registry version `1.0.0` represents the V1 entries. A new definition gets a new
+version. The accepted decision stores its version, workspace and accepting actor,
+canonical input snapshot, SHA-256 input hash, policy and evidence classification.
+Reading historical decisions uses the stored policy and provenance, including
+when the current registry offers only a newer version.
+
+The snapshot encoding sorts JSON object keys, preserves array order, and encodes
+money minor units and exact decimals as strings. The hash is lowercase hex over
+the canonical UTF-8 snapshot. V1 priority weights are dimensionless decimal
+strings `0.45`, `0.35` and `0.20`. They are a product policy accompanying the
+reference method. Validation checks the sum exactly with integer arithmetic.
+M05-01 records metadata and accepted inputs. Scoring and plan confirmation belong
+to later Steps.
