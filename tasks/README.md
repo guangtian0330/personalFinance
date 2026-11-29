@@ -39,7 +39,7 @@
 | `M05-05` | Integrated | [PR #54](https://github.com/guangtian0330/personalFinance/pull/54), merge `8ed6268a7345af7fb5011834ac97eeaca115cedd`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46303444043) on `036f286e0de58783c4546caa5b1ed0172716f27a`. ADR-0017 (Muse delegated) and independent re-review passed. |
 | `M05-06` | Integrated | [PR #56](https://github.com/guangtian0330/personalFinance/pull/56), merge `4a4a2b68bb08f5e32ae551d0ca9e3650e3824118`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46319932702) for `19835f5c0d2437b30d20b7c737abd6894f015925`, independent review passed. Muse U pending. [Checklist](../docs/PROJECT-STATUS.md#m05-06-muse-u-验收清单). |
 | `M06-01` | Integrated | [PR #58](https://github.com/guangtian0330/personalFinance/pull/58), merge `fd549a8f49518e3c16be46c552607fd40e433678`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46321034361) for `b5dad8a7224798424b234b6bb23a9200395ac222`, and independent re-review passed. ADR-0018. |
-| `M06-02` | Verified locally | Detached overlays, IT-004 and replay. ADR-0019; local tests and independent re-review passed. |
+| `M06-02` | Integrated | [PR #60](https://github.com/guangtian0330/personalFinance/pull/60), merge `683288923ff87238fdd27f36c3e63489c4b0c356`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46322291842) for `4ef7a63362b150972a100df206c88ad6a448856a`, and independent re-review passed. ADR-0019. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly
