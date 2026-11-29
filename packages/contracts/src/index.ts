@@ -458,3 +458,82 @@ export const AcceptedFundingPlanSchema = z.strictObject({
 });
 export const FundingPlanHistorySchema = z.array(AcceptedFundingPlanSchema);
 export type AcceptedFundingPlanResponse = z.infer<typeof AcceptedFundingPlanSchema>;
+
+export const ScenarioRequestSchema = z.strictObject({
+  baseline: z.strictObject({
+    asOf: TimestampSchema,
+    currency: CurrencySchema,
+    horizonMonths: z.number().int().min(1).max(120),
+    reserveMonths: z.number().int().min(0).max(120),
+    warningBufferMinor: ForecastMinorSchema,
+    essentialMonthlyOutflowMinor: ForecastMinorSchema.nullable(),
+    floorViolationCritical: z.boolean(),
+    rules: z
+      .array(
+        z.strictObject({
+          id: z.string().min(1).max(120),
+          kind: z.enum([
+            'netReceipt',
+            'essential',
+            'mandatoryDebt',
+            'irregular',
+            'withheldPayroll',
+          ]),
+          frequency: z.enum(['once', 'monthly', 'quarterly', 'annual']),
+          startDate: z.iso.date(),
+          endDate: z.iso.date().optional(),
+          amountMinor: ForecastMinorSchema.nullable(),
+          confidence: z.enum(['verified', 'estimated', 'uncertain']),
+        }),
+      )
+      .max(240),
+  }),
+  changes: z
+    .strictObject({
+      incomeShock: z
+        .strictObject({
+          ruleId: z.string().min(1).max(120),
+          decreaseMinor: PositiveMinorSchema,
+        })
+        .optional(),
+      deadlineDelay: z
+        .strictObject({
+          goalId: z.string().min(1).max(120),
+          deadline: z.iso.date(),
+        })
+        .optional(),
+    })
+    .refine((changes) => changes.incomeShock !== undefined || changes.deadlineDelay !== undefined),
+});
+const ScenarioCashMonthSchema = z.strictObject({
+  month: ForecastMonthSchema,
+  netReceiptsMinor: z.string().nullable(),
+  essentialsMinor: z.string().nullable(),
+  mandatoryDebtMinor: z.string().nullable(),
+  committedMinor: z.string().nullable(),
+  freeMinor: z.string().nullable(),
+  safeCapacityMinor: z.string().nullable(),
+  closingLiquidMinor: z.string().nullable(),
+  risk: z.enum(['HEALTHY', 'TIGHT', 'CRITICAL', 'UNCERTAIN']),
+  warnings: z.array(z.string()),
+});
+export const ScenarioSnapshotSchema = z.strictObject({
+  id: z.string().regex(/^[0-9a-f]{64}$/),
+  algorithmId: z.literal('SCENARIO_CASHFLOW'),
+  version: z.literal('1.0.0'),
+  baselineHash: z.string().regex(/^[0-9a-f]{64}$/),
+  scenarioHash: z.string().regex(/^[0-9a-f]{64}$/),
+  baseline: z.array(ScenarioCashMonthSchema),
+  scenario: z.array(ScenarioCashMonthSchema),
+  assumptions: ScenarioRequestSchema,
+  provenance: z.literal('detachedScenario'),
+  deadlineImpact: z
+    .strictObject({
+      goalId: z.string(),
+      baseline: z.iso.date(),
+      scenario: z.iso.date(),
+    })
+    .nullable(),
+});
+export const ScenarioListSchema = z.array(ScenarioSnapshotSchema);
+export type ScenarioRequest = z.infer<typeof ScenarioRequestSchema>;

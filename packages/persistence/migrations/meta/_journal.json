@@ -78,6 +78,13 @@
       "when": 1795981495511,
       "tag": "0010_m05_05_accepted_funding_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795993760513,
+      "tag": "0011_m06_02_scenarios",
+      "breakpoints": true
     }
   ]
 }

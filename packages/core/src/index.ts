@@ -91,3 +91,5 @@ export type {
   PostedForecastEntry,
   RecurringForecastRule,
 } from './forecast/recurrence.js';
+export { applyScenarioOverlay } from './scenarios/overlay.js';
+export type { ScenarioGoal } from './scenarios/overlay.js';
