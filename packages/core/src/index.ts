@@ -58,3 +58,5 @@ export {
   validateGoalDraft,
 } from './goals/index.js';
 export type { Goal, GoalComponent, GoalDraft, GoalEvent, GoalState } from './goals/index.js';
+export { calculateGoalMonthlyNeed, classifyGoalHorizon } from './goals/planning.js';
+export type { GoalHorizon, GoalMonthlyNeed } from './goals/planning.js';

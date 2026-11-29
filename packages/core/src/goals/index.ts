@@ -1,3 +1,4 @@
+import { parseGoalDate } from './planning.js';
 import { toJsonMoney, type Money } from '../money/index.js';
 
 export const GOAL_TRANSITIONS = {
@@ -52,14 +53,7 @@ export function validateGoalDraft(goal: GoalDraft): void {
   requireText(goal.id, 'Goal ID');
   requireText(goal.title, 'Title');
   requirePositiveMoney(goal.target);
-  if (goal.deadline !== null) {
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(goal.deadline) ||
-      new Date(`${goal.deadline}T00:00:00.000Z`).toISOString().slice(0, 10) !== goal.deadline
-    ) {
-      throw new RangeError('Invalid goal deadline');
-    }
-  }
+  if (goal.deadline !== null) parseGoalDate(goal.deadline);
   if (
     (goal.goalType === 'simple' && goal.components.length !== 0) ||
     (goal.goalType === 'composite' && goal.components.length === 0)
