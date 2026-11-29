@@ -70,19 +70,25 @@ export function Dashboard({
     catalog.current.scrollIntoView({ block: 'nearest' });
   }
 
-  async function toggle(id: string, enabled: boolean) {
+  async function changePreference(id: string, change: boolean | 'decline') {
     if (!profile || lock.current) return;
     lock.current = true;
     setSaving(true);
     setError('');
     setMessage('');
     try {
-      const selected = new Set(profile.featureIds);
-      if (enabled) selected.add(id);
-      else selected.delete(id);
-      const updated = await client.saveFeaturePreferences([...selected], profile.revision);
-      onPreferences(updated);
-      setMessage('功能偏好已保存。');
+      if (change === 'decline') {
+        const updated = await client.declineRecommendation(profile, id);
+        onPreferences(updated);
+        setMessage('已拒绝这项建议。');
+      } else {
+        const selected = new Set(profile.featureIds);
+        if (change) selected.add(id);
+        else selected.delete(id);
+        const updated = await client.saveFeaturePreferences([...selected], profile.revision);
+        onPreferences(updated);
+        setMessage('功能偏好已保存。');
+      }
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 409) {
         const latest = await client.getDashboardPreferences().catch(() => null);
@@ -111,7 +117,9 @@ export function Dashboard({
           更多
         </button>
       </nav>
-      <h2 id="dashboard-title">财务概览</h2>
+      <h2 id="dashboard-title" tabIndex={-1}>
+        财务概览
+      </h2>
       <div className="dashboard-cards">
         {showTransactions && (
           <article>
@@ -181,11 +189,20 @@ export function Dashboard({
                       )}
                       {reason && feature.status !== 'enabled' && <p>推荐 · {reason}</p>}
                     </div>
+                    {reason && feature.status !== 'enabled' && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => void changePreference(id, 'decline')}
+                      >
+                        拒绝{label}建议
+                      </button>
+                    )}
                     {feature.status !== 'comingSoon' && (
                       <button
                         type="button"
                         disabled={saving || (!selected && Boolean(disabledReason))}
-                        onClick={() => void toggle(id, !selected)}
+                        onClick={() => void changePreference(id, !selected)}
                       >
                         {selected ? '停用' : '启用'}
                         {label}

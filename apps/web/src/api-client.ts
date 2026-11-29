@@ -113,6 +113,26 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         200,
       );
     },
+    async declineRecommendation(
+      profile: DashboardPreferences,
+      featureId: string,
+    ): Promise<DashboardPreferences> {
+      await request(
+        '/private/onboarding',
+        jsonPost(
+          { ...profile.onboarding, declinedFeatureIds: [featureId] },
+          { 'If-Match': `"${profile.revision}"` },
+        ),
+        OnboardingResponseSchema,
+        200,
+      );
+      return request(
+        '/private/preferences?includeFeatures=true',
+        { cache: 'no-store' },
+        DashboardPreferencesSchema,
+        200,
+      );
+    },
     saveFeaturePreferences(
       featureIds: readonly string[],
       revision: number,
