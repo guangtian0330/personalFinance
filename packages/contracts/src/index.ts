@@ -348,3 +348,85 @@ export const GoalFundingPreviewResponseSchema = z.strictObject({
 });
 export type CreateGoalRequest = z.infer<typeof CreateGoalRequestSchema>;
 export type GoalFundingPreview = z.infer<typeof GoalFundingPreviewResponseSchema>;
+
+const ForecastMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+const ForecastMinorSchema = z
+  .string()
+  .regex(/^(0|[1-9]\d*)$/)
+  .max(19);
+const PriorityRatingSchema = z.number().int().min(1).max(5);
+const FundingScenarioSchema = z.strictObject({
+  asOf: z.iso.date(),
+  currency: CurrencySchema,
+  essentialMonthlyOutflow: ForecastMinorSchema.nullable(),
+  reserveMonths: z.number().int().nonnegative().max(120),
+  warningBuffer: ForecastMinorSchema,
+  floorViolationCritical: z.boolean(),
+  months: z
+    .array(
+      z.strictObject({
+        month: ForecastMonthSchema,
+        netReceipts: ForecastMinorSchema.nullable(),
+        essentials: ForecastMinorSchema.nullable(),
+        mandatoryDebt: ForecastMinorSchema.nullable(),
+      }),
+    )
+    .min(1)
+    .max(120),
+  committedOutlays: z
+    .array(
+      z.strictObject({
+        id: z.string().min(1).max(120),
+        startDate: z.iso.date(),
+        endDate: z.iso.date().optional(),
+        frequency: z.enum(['once', 'annual']),
+        amount: ForecastMinorSchema.nullable(),
+      }),
+    )
+    .max(240),
+});
+
+export const FundingPlanPreviewRequestSchema = z.strictObject({
+  goalIds: z
+    .array(z.string().min(1).max(120))
+    .min(1)
+    .max(100)
+    .refine((ids) => new Set(ids).size === ids.length),
+  forecastHorizon: z.number().int().min(1).max(120),
+  overrides: z
+    .strictObject({
+      cashFlow: FundingScenarioSchema.optional(),
+      goalPolicies: z
+        .record(
+          z.string().min(1).max(120),
+          z.strictObject({
+            importance: PriorityRatingSchema.optional(),
+            delayCost: PriorityRatingSchema.optional(),
+            protectedMinor: ForecastMinorSchema.optional(),
+          }),
+        )
+        .optional(),
+      remainderGoalId: z.string().min(1).max(120).optional(),
+    })
+    .optional(),
+});
+
+export const FundingPlanPreviewResponseSchema = z.strictObject({
+  status: z.enum(['ready', 'insufficientData', 'infeasible']),
+  algorithmId: z.literal('GOAL_ALLOC_RULES'),
+  version: z.literal('1.0.0'),
+  inputsHash: z.string().regex(/^[0-9a-f]{64}$/),
+  lines: z.array(
+    z.strictObject({
+      goalId: z.string().min(1),
+      month: ForecastMonthSchema,
+      proposedMinor: z.string().regex(/^\d+$/),
+      shortfallMinor: z.string().regex(/^\d+$/),
+      etaMonths: z.string().regex(/^\d+$/).nullable(),
+      reasonCodes: z.array(z.string()),
+    }),
+  ),
+  warnings: z.array(z.string()),
+  assumptions: FundingPlanPreviewRequestSchema.shape.overrides,
+});
+export type FundingPlanPreviewRequest = z.infer<typeof FundingPlanPreviewRequestSchema>;

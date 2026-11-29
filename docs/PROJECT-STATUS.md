@@ -24,24 +24,16 @@ Updated: 2026-11-29 (America/Toronto).
 
 ## 待确认问题
 
-**M05-04 · 等待资金计划预览的预测输入规则确认 · 2026-11-29 14:18 EST**
-
-> M05-04 是否确认：资金计划预览从登录工作区读取目标、现有预留与可用流动余额，并允许通过已设计的 overrides 提交按月净收入、必要支出、强制债务、已承诺账单及储备规则等显式情景假设，由服务器运行 M05-03 计算安全额度；可信预测或必要假设不齐时返回数据不足提示，不生成分配金额？
-
-建议沿用 `POST /funding-plans/preview` 的 `overrides`，将上述覆盖值定义
-为版本化情景输入。金额用既有 minor-unit 格式，目标及现有预留和余额
-按授权工作区查询。客户端提供情景假设，安全额度由服务端计算。返回
-假设、输入哈希及数据不足原因，预览无持久化或账本副作用。
-
-`API.md` 已定义预览端点和可选 `overrides`。它未定义覆盖字段或可信
-预测缺失时的输入来源。M05-03 已有纯计算器，而当前工作区尚无完整
-周期账单预测存储。这是需要确认的 API 和产品口径。
-
 已解决：Muse（电子谦哥）于 2026-11-29 代验 M04-06，U 关 PASS 8/8。见下方验收记录。
 
 已解决事项：M04-06 的出账与预留冲突规则已于 2026-11-29 获用户确认，见 ADR-0014。
 
 用户于 2026-11-29 确认长期流程：每次暂停等待答复时，在提出问题的同时更新本节并推送至 GitHub。记录 Step、问题原文、建议方案和暂停时间（含时区）。收到答复后，在下一次状态更新中清空该条或标记已解决。
+
+用户于 2026-11-29 授权 Muse 代决后续产品和 API 规则。能从现有设计、
+确认规则和 ADR 唯一推导，或有明显最一致的选项时，直接采用并在 ADR、
+对应 PR 和状态记录中注明「Muse 代决，用户 2026-11-29 授权」及依据。
+涉及新外部服务、账号或凭证，删除或不可逆修改，或实际打 tag、发 release 时暂停。
 
 ## Permanent progress checklist and full Step status
 
@@ -99,7 +91,7 @@ SHAs are not written into their own commit.
 | M05-01 | Algorithm registry and decision trace schema | M04-06 | Integrated | [PR #46](https://github.com/guangtian0330/personalFinance/pull/46), merge `3e4ffeb32659566fcc496347c55d0b990c4179f2`; exact-SHA CI and independent re-review passed. |
 | M05-02 | Priority score and urgency evidence | M05-01 | Integrated | [PR #48](https://github.com/guangtian0330/personalFinance/pull/48), merge `057c1df301700dfa4269147ad0da06140f6d9e1e`; exact-SHA CI and independent re-review passed. User-confirmed V1 policy in ADR-0015. |
 | M05-03 | Safe allocatable monthly cash and risk labels | M05-02, M02-05 | Integrated | [PR #50](https://github.com/guangtian0330/personalFinance/pull/50), merge `e847de31e63021d4110d2250fadf45c8d81afa90`; exact-SHA CI and independent re-review passed. |
-| M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Blocked | Awaiting confirmation of funding-plan preview forecast inputs. See 待确认问题. |
+| M05-04 | Deterministic constrained goal allocation rules | M05-03, M04-06 | Verified | User-confirmed scenario overrides in ADR-0016. Read-only preview, IT-004, Linux gates and independent re-review passed. |
 | M05-05 | Plan comparison, confirm and decision history UI | M05-04 | Pending | Not started |
 | M05-06 | Algorithm properties and end-to-end allocation gate | M05-05 | Pending | Not started |
 | M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Pending | Not started |
@@ -1268,3 +1260,19 @@ preview, and the shortfall amount in the rejection message. The M03-05
   regression, 85 Vitest and two harness), plus six retained ledger cases and
   all 24 Playwright cases with the workspace system Chromium configuration.
 - [PR #50](https://github.com/guangtian0330/personalFinance/pull/50) merged as `e847de31e63021d4110d2250fadf45c8d81afa90`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46299498726) passed for `945058bfd91cc86f65753eee4c722d0e89c101cf`.
+
+## M05-04 funding plan preview evidence
+
+- The user confirmed the one-preview overrides and data-insufficient behavior
+  on 2026-11-29. [ADR-0016](../.ai/FinPath_Delivery2_v1/docs/decisions/ADR-0016-funding-preview-scenario-inputs.md)
+  records that decision and resolves the question from PR #51. The preview
+  endpoint follows the existing API design. Its single-statement workspace
+  snapshot binds goal, liquidity and reservation facts to the input hash.
+- Three focused cases cover IT-004 proposal amounts (CAD 1,000/200/800 at
+  capacity CAD 2,000 and 1,000/0/0 under shock), invalid and missing input,
+  protected constraints, goal limit, deadline shortfall and zero mutation.
+  Independent re-review passed after the consistent-snapshot fix.
+- Cloud Linux format, lint, typecheck, build and full tests passed (48 Node
+  regression, 88 Vitest and two harness), plus six retained ledger Node cases
+  and the 24 Playwright cases using workspace system Chromium. The first browser
+  run timed out on one existing dashboard case. The full rerun passed.

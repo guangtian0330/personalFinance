@@ -35,6 +35,7 @@
 | `M05-01` | Integrated | [PR #46](https://github.com/guangtian0330/personalFinance/pull/46), merge `3e4ffeb32659566fcc496347c55d0b990c4179f2`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46296120916) for `c6f51237d557a9083b623bdc2a97e6ff0a4343cc`. Versioned registry and accepted-decision replay. Linux gates and independent re-review passed. |
 | `M05-02` | Integrated | [PR #48](https://github.com/guangtian0330/personalFinance/pull/48), merge `057c1df301700dfa4269147ad0da06140f6d9e1e`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46298384878) on `8289eb8391b1f30335886119d931e63df403bec0`. User-confirmed priority/urgency rules in ADR-0015. Linux gates and independent re-review passed. |
 | `M05-03` | Integrated | [PR #50](https://github.com/guangtian0330/personalFinance/pull/50), merge `e847de31e63021d4110d2250fadf45c8d81afa90`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46299498726) on `945058bfd91cc86f65753eee4c722d0e89c101cf`. IT-004 capacity baseline/shock and independent re-review passed. |
+| `M05-04` | Verified locally | Scenario preview policy confirmed in ADR-0016. IT-004, Linux gates and independent re-review passed. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly

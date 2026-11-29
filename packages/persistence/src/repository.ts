@@ -1,4 +1,4 @@
-import type { AlgorithmParameters } from '@finpath/core';
+import type { AlgorithmParameters, CurrencyCode } from '@finpath/core';
 import type {
   Goal,
   GoalDraft,
@@ -132,7 +132,25 @@ export interface GoalRepository {
   history(workspaceId: string, id: string): Promise<GoalEvent[]>;
 }
 
+export interface FundingPlanWorkspaceSnapshot {
+  readonly goals: readonly {
+    id: string;
+    state: GoalState;
+    version: number;
+    deadline: string | null;
+    currency: CurrencyCode;
+    targetMinor: bigint;
+    createdAt: string | null;
+  }[];
+  readonly availableByAccount: ReadonlyMap<string, bigint>;
+  readonly reservedByGoal: ReadonlyMap<string, bigint>;
+}
+
 export interface ReservationRepository {
+  fundingPlanSnapshot(
+    workspaceId: string,
+    currency?: CurrencyCode,
+  ): Promise<FundingPlanWorkspaceSnapshot>;
   commit(
     workspaceId: string,
     actorId: string,
