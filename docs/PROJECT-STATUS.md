@@ -20,7 +20,7 @@ Updated: 2026-11-28 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). The next Step is M02-05.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is locally Verified and its human UX record is pending.
 
 ## Permanent progress checklist and full Step status
 
@@ -63,7 +63,7 @@ SHAs are not written into their own commit.
 | M02-02 | Budget period/version domain | M02-01 | Integrated | [PR #13](https://github.com/guangtian0330/personalFinance/pull/13), merge `4ed94dfb9463d37e44988743b163e82f166c2bd9`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-03 | Budget actual and variance query | M02-02 | Integrated | [PR #15](https://github.com/guangtian0330/personalFinance/pull/15), merge `db200704d724282960458bae966082ba2c18374d`; exact-SHA Ubuntu/Windows CI and independent review passed. |
 | M02-04 | Budget UI and monthly overview | M02-03 | Integrated | [PR #17](https://github.com/guangtian0330/personalFinance/pull/17), squash `9fed3f1673af8729e67aaf4dfe52fb1931ba77d1`; exact-SHA Ubuntu/Windows CI and independent review passed. |
-| M02-05 | Budget/ledger cross-module regression | M02-04 | Pending | Not started |
+| M02-05 | Budget/ledger cross-module regression | M02-04 | Verified | IT-001 budget subset and independent code review passed. Human budget reconciliation UX remains pending. |
 | M03-01 | Feature manifest and dependency policy | M00-05, M02-05 | Pending | Not started |
 | M03-02 | Three-screen skippable onboarding | M03-01 | Pending | Not started |
 | M03-03 | Explainable module recommendations | M03-02 | Pending | Not started |
@@ -927,3 +927,29 @@ outcome and the next authorization gate are recorded at the top of this file.
 - [PR #17](https://github.com/guangtian0330/personalFinance/pull/17) was squash-merged into
   `main` as `9fed3f1673af8729e67aaf4dfe52fb1931ba77d1` after both Ubuntu and Windows passed
   [GitHub Actions run 46211121722](https://github.com/guangtian0330/personalFinance/actions/runs/46211121722) for exact PR head `5534524a916d8d00717ddecc46eeb0fe132977f7`.
+
+## M02-05 budget and ledger reconciliation evidence
+
+- The IT-001 synthetic fixture opens with CAD 10,000 in checking, CAD 100
+  in card debt and CAD 9,900 in opening equity. Savings and the expense account
+  open at zero. A purchase of CAD 300 and a late-January refund of CAD 30
+  yield CAD 270 actual. The CAD 2,000 transfer and CAD 100 settlement add
+  no expense. Checking CAD 7,630, savings CAD 2,000 and zero card debt
+  reconcile to CAD 9,630 net worth at that point.
+- A refund at midnight Toronto time reduces February actual by CAD 20 and
+  leaves January alone. A backdated entry and its linked reversal reconcile
+  within January. A replacement monthly budget retains the prior version,
+  counts the child category once, and leaves the annual version active.
+  The prior snapshot and journals survive reopen. Final annual actual is
+  CAD 250 and net worth CAD 9,650.
+- The browser checks that January, February and an empty March show their own
+  monthly values while the annual plan is active. The prior desktop and narrow
+  milestone cases continue to verify the actual, category and transaction UI.
+- Cloud Linux, Node 24.22.1, pnpm 11.25.0 and system Chromium 156 passed
+  `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (48 regression, 51 Vitest and 2 harness), six retained M01-05 Web Node tests,
+  and `pnpm test:e2e --config /workspace/.finpath-toolchain/playwright.system.config.mjs`
+  (16 cases). Independent code review passed.
+- Human budget reconciliation UX remains `PENDING`. The steps and expected
+  values are in [TEST-MILESTONES](testing/TEST-MILESTONES.md).
+  The pending UX gate applies to consuming dashboard work starting at M03-04.
