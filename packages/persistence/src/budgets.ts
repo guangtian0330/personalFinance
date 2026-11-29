@@ -36,7 +36,7 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
   }
 
   const repository: BudgetRepository = {
-    async createDraft(workspaceId, createdBy, id, input: BudgetDraft) {
+    async createDraft(workspaceId, createdBy, id, input: BudgetDraft, guard) {
       validateBudgetPeriod(input);
       validateBudgetLines(input.currency, input.lines);
       const { periodType, periodStart, periodEnd, currency, lines } = input;
@@ -45,8 +45,25 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
         WHERE workspace_id = ${workspaceId} AND currency = ${currency} AND period_type = ${periodType}
           AND period_start = ${periodStart} AND period_end = ${periodEnd}
       )`;
+      const projectedId =
+        guard === undefined
+          ? id
+          : sql<string>`
+        CASE WHEN EXISTS (
+          SELECT 1 FROM goals WHERE workspace_id = ${workspaceId} AND id = ${guard.goalId}
+            AND version = ${guard.goalVersion} AND state IN ('funded', 'completed')
+        ) AND (
+          SELECT current.id FROM budget_versions current
+          WHERE current.workspace_id = ${workspaceId} AND current.currency = ${currency}
+            AND current.period_type = ${periodType} AND current.period_start = ${periodStart}
+            AND current.period_end = ${periodEnd} AND current.state = 'active'
+        ) IS ${guard.baseBudgetId} AND (
+          SELECT current.revision FROM budget_versions current
+          WHERE current.workspace_id = ${workspaceId} AND current.id = ${guard.baseBudgetId}
+        ) IS ${guard.baseBudgetRevision} THEN ${id} ELSE NULL END
+      `;
       const insert = db.insert(budgetVersions).values({
-        id,
+        id: projectedId,
         workspaceId,
         createdBy,
         periodType,

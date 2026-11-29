@@ -63,10 +63,17 @@ export type NewCategory = Pick<Category, 'parentId' | 'flowType' | 'slug' | 'nam
 export type CategoryEdit = { name: string; parentId?: string | null };
 
 export interface CategoryRepository {
-  list(workspaceId: string): Promise<Category[]>;
+  list(workspaceId: string, initializeDefaults?: boolean): Promise<Category[]>;
   create(workspaceId: string, id: string, input: NewCategory): Promise<Category | undefined>;
   edit(workspaceId: string, id: string, input: CategoryEdit): Promise<Category | undefined>;
   archive(workspaceId: string, id: string, archivedAt: string): Promise<Category | undefined>;
+}
+
+export interface CarBudgetGuard {
+  readonly goalId: string;
+  readonly goalVersion: number;
+  readonly baseBudgetId: string | null;
+  readonly baseBudgetRevision: number | null;
 }
 
 export interface BudgetRepository {
@@ -75,6 +82,7 @@ export interface BudgetRepository {
     createdBy: string,
     id: string,
     input: BudgetDraft,
+    guard?: CarBudgetGuard,
   ): Promise<void>;
   replaceDraftLines(
     workspaceId: string,
@@ -130,6 +138,13 @@ export interface GoalRepository {
     at: string,
   ): Promise<void>;
   history(workspaceId: string, id: string): Promise<GoalEvent[]>;
+  completeCarPurchase(
+    workspaceId: string,
+    actorId: string,
+    id: string,
+    expectedVersion: number,
+    at: string,
+  ): Promise<void>;
 }
 
 export interface FundingPlanWorkspaceSnapshot {

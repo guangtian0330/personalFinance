@@ -22,8 +22,8 @@ export function createCategoryRepository(db: PersistenceDatabase): CategoryRepos
     await db.insert(categories).values(defaults).onConflictDoNothing();
   }
   return {
-    async list(workspaceId: string): Promise<Category[]> {
-      await ensureDefaults(workspaceId);
+    async list(workspaceId: string, initializeDefaults = true): Promise<Category[]> {
+      if (initializeDefaults) await ensureDefaults(workspaceId);
       return db
         .select()
         .from(categories)

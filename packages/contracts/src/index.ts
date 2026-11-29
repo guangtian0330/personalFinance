@@ -537,3 +537,36 @@ export const ScenarioSnapshotSchema = z.strictObject({
 });
 export const ScenarioListSchema = z.array(ScenarioSnapshotSchema);
 export type ScenarioRequest = z.infer<typeof ScenarioRequestSchema>;
+
+export const CarPurchaseRequestSchema = z.strictObject({
+  expectedVersion: z.number().int().positive(),
+});
+export const CarCostPreviewRequestSchema = z.strictObject({
+  periodStart: z.iso.date(),
+  costs: z
+    .array(
+      z.strictObject({
+        kind: z.enum(['insurance', 'maintenance', 'parking', 'charging']),
+        categoryId: z.string().min(1).max(120),
+        amountMinor: PositiveMinorSchema,
+      }),
+    )
+    .min(1)
+    .max(4)
+    .refine((costs) => new Set(costs.map(({ kind }) => kind)).size === costs.length),
+});
+export const CarCostPreviewResponseSchema = z.strictObject({
+  previewHash: z.string().regex(/^[0-9a-f]{64}$/),
+  periodStart: z.iso.date(),
+  periodEnd: z.iso.date(),
+  currency: CurrencySchema,
+  lines: z.array(z.strictObject({ categoryId: z.string(), plannedMinor: ForecastMinorSchema })),
+});
+export const CarCostConfirmRequestSchema = z.strictObject({
+  previewHash: z.string().regex(/^[0-9a-f]{64}$/),
+  request: CarCostPreviewRequestSchema,
+});
+export const CarCostConfirmationSchema = z.strictObject({ budgetId: z.string().min(1) });
+export type CarCostPreviewRequest = z.infer<typeof CarCostPreviewRequestSchema>;
+export type CarCostPreview = z.infer<typeof CarCostPreviewResponseSchema>;
+export const CarPurchaseResponseSchema = z.strictObject({ state: z.literal('completed') });

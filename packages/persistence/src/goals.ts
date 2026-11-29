@@ -1,3 +1,4 @@
+import { createReservationRepository, fundingSnapshotToken } from './reservations.js';
 import { canTransitionGoal, validateGoalDraft, type Goal, type GoalState } from '@finpath/core';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { PersistenceDatabase } from './accounts.js';
@@ -8,7 +9,7 @@ export function createGoalRepository(db: PersistenceDatabase): GoalRepository {
   const scope = (workspaceId: string, id: string) =>
     and(eq(goals.workspaceId, workspaceId), eq(goals.id, id));
 
-  return {
+  const repository: GoalRepository = {
     async create(workspaceId, actorId, draft, at) {
       validateGoalDraft(draft);
       validateEvent('Goal created', at);
@@ -89,6 +90,56 @@ export function createGoalRepository(db: PersistenceDatabase): GoalRepository {
         })
         .run();
     },
+    async completeCarPurchase(workspaceId, actorId, id, expectedVersion, at) {
+      const goal = await repository.get(workspaceId, id);
+      if (
+        !goal ||
+        goal.version !== expectedVersion ||
+        expectedVersion > Number.MAX_SAFE_INTEGER - 3
+      )
+        throw new RangeError('Invalid goal state or version');
+      if (goal.state === 'completed') return;
+
+      const requiresFunding = goal.state === 'active' || goal.state === 'paused';
+      const snapshot = requiresFunding
+        ? await createReservationRepository(db).fundingPlanSnapshot(
+            workspaceId,
+            goal.target.currency,
+          )
+        : null;
+      if (snapshot && (snapshot.reservedByGoal.get(id) ?? 0n) < goal.target.amountMinor)
+        throw new RangeError('Purchase goal is underfunded');
+      const transitions = requiresFunding
+        ? (['funded', 'executing', 'completed'] as const)
+        : goal.state === 'funded'
+          ? (['executing', 'completed'] as const)
+          : goal.state === 'executing'
+            ? (['completed'] as const)
+            : [];
+      if (transitions.length === 0) throw new RangeError('Invalid goal state or version');
+
+      const statements = transitions.map((newState, index) =>
+        db.insert(goalEvents).values({
+          workspaceId,
+          goalId:
+            snapshot && index === 0
+              ? sql<string>`
+          CASE WHEN (${fundingSnapshotToken(workspaceId, goal.target.currency)}) = ${snapshot.token}
+            THEN ${id} ELSE NULL END`
+              : id,
+          actorId,
+          version: expectedVersion + index + 1,
+          priorState: index === 0 ? goal.state : (transitions[index - 1] ?? goal.state),
+          newState,
+          reason: 'User recorded completed car purchase',
+          at,
+        }),
+      );
+      const [first, ...remaining] = statements;
+      if (!first) throw new Error('Missing completion events');
+      await db.batch([first, ...remaining]);
+    },
+
     async history(workspaceId, id) {
       const events = await db
         .select()
@@ -105,6 +156,8 @@ export function createGoalRepository(db: PersistenceDatabase): GoalRepository {
       }));
     },
   };
+
+  return repository;
 
   async function readGoals(workspaceId: string, id?: string): Promise<Goal[]> {
     const rows = await db
