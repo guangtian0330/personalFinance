@@ -107,6 +107,7 @@ const migrationPaths = [
   new URL('../migrations/0005_m04_01_goals.sql', import.meta.url),
   new URL('../migrations/0006_m04_03_reservations.sql', import.meta.url),
   new URL('../migrations/0007_m04_04_goal_quota.sql', import.meta.url),
+  new URL('../migrations/0008_m04_06_reservation_withdrawal_guard.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -188,6 +189,12 @@ function applyMigrations(database: DatabaseSync): void {
       )
       .get();
     if (!hasGoalQuota) executeMigration(database, migrationPaths[7]);
+    const hasShortfallGuard = database
+      .prepare(
+        "SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = 'journal_reservation_shortfall'",
+      )
+      .get();
+    if (!hasShortfallGuard) executeMigration(database, migrationPaths[8]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');

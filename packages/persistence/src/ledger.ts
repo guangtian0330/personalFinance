@@ -176,5 +176,16 @@ export async function createJournalAtomically(
       currency: posting.currency,
     })),
   );
-  await db.batch([transactionInsert, postingInsert]);
+  // The final self-update invokes the reservation guard against the complete
+  // journal. An abort rolls back the header, the key and all postings.
+  const verifyReservations = db
+    .update(journalTransactions)
+    .set({ status: sql`${journalTransactions.status}` })
+    .where(
+      and(
+        eq(journalTransactions.workspaceId, transaction.workspaceId),
+        eq(journalTransactions.id, transaction.id),
+      ),
+    );
+  await db.batch([transactionInsert, postingInsert, verifyReservations]);
 }
