@@ -51,3 +51,10 @@ export type {
   WorkspaceFeaturePreferences,
 } from './features/index.js';
 export { recommendFeatures } from './features/recommendations.js';
+export {
+  GOAL_TRANSITIONS,
+  canTransitionGoal,
+  countsAsActiveGoal,
+  validateGoalDraft,
+} from './goals/index.js';
+export type { Goal, GoalComponent, GoalDraft, GoalEvent, GoalState } from './goals/index.js';
