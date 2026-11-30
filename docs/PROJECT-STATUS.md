@@ -103,7 +103,7 @@ SHAs are not written into their own commit.
 | M06-05 | Scenario vs official plan integration gate | M06-04 | Integrated | [PR #67](https://github.com/guangtian0330/personalFinance/pull/67), merge `2896df72dafc728d154580daaeadc615875146b0`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46328202437) for `c2538f6615d5af4a65abe92c0b327d6d88ee1e1f`; independent review passed. |
 | M07-01 | Assets/liabilities/net worth historical views | M06-05 | Integrated | [PR #69](https://github.com/guangtian0330/personalFinance/pull/69), merge `873d33d118437545985374b89f53df2f31203f79`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46329521861), independent review passed. ADR-0022. |
 | M07-02 | FX snapshots and performance disclosures | M07-01 | Integrated | [PR #71](https://github.com/guangtian0330/personalFinance/pull/71), merge `f46c1a88fbfa84bb66d772953aa1a59fa004cad2`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46330946135), independent review passed. ADR-0023. |
-| M07-03 | CSV import dry-run and duplicate detection | M07-02 | Pending | Not started |
+| M07-03 | CSV import dry-run and duplicate detection | M07-02 | Verified | Linux gates and independent review passed; exact-head CI pending. ADR-0024. |
 | M07-04 | JSON/CSV export and safe restore validation | M07-03 | Pending | Not started |
 | M07-05 | Annual summary and import/export regression gate | M07-04 | Pending | Not started |
 | M08-01 | Select and validate real authentication adapter | M07-05 | Pending | Not started |
@@ -1451,3 +1451,17 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
   two harness, six retained ledger and 34 browser cases passed. Independent
   final re-review passed.
 - [PR #71](https://github.com/guangtian0330/personalFinance/pull/71) merged as `f46c1a88fbfa84bb66d772953aa1a59fa004cad2`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46330946135) passed for `73c0deeaa75ec5c41fe9a1b4bb3bce6d082525e5`.
+
+
+## M07-03 bounded CSV import evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0024 records explicit column
+  mapping, workspace-local dates, sign conventions, the transaction cap,
+  and redacted duplicate evidence.
+- IT-006 partial verifies no writes during preview, no partial commit for
+  invalid or foreign rows, concurrent reimport deduplication, viewer denial,
+  rollback on reserve shortfall, and literal spreadsheet-sensitive text.
+  M07-04 carries the safe CSV export requirement.
+- Linux format, lint, typecheck, build, 48 Node regression, 109 Vitest,
+  two harness, six retained ledger and 36 browser cases passed. Independent
+  final re-review passed.

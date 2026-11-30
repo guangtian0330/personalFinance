@@ -1,6 +1,10 @@
 import {
   API_ERRORS,
   API_PREFIX,
+  CsvImportPreviewSchema,
+  CsvImportResultSchema,
+  type CsvImportPreview,
+  type CsvImportRequest,
   NetWorthResponseSchema,
   FxRateSnapshotSchema,
   type FxRateSnapshot,
@@ -347,6 +351,20 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
     },
     saveFxRate(input: FxRateSnapshot): Promise<FxRateSnapshot> {
       return request('/private/fx-rates', jsonPost(input), FxRateSnapshotSchema, 201);
+    },
+    previewCsv(input: CsvImportRequest): Promise<CsvImportPreview> {
+      return request('/private/imports/csv/preview', jsonPost(input), CsvImportPreviewSchema, 200);
+    },
+    commitCsv(
+      input: CsvImportRequest,
+      previewHash: string,
+    ): Promise<{ committed: number; duplicates: number }> {
+      return request(
+        '/private/imports/csv/commit',
+        jsonPost({ request: input, previewHash }),
+        CsvImportResultSchema,
+        200,
+      );
     },
     getCategories(signal?: AbortSignal): Promise<CategoryResponse[]> {
       return request(

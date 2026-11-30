@@ -1,3 +1,4 @@
+import { CsvImportPanel } from './CsvImportPanel.js';
 import { NetWorthPanel } from './NetWorthPanel.js';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type {
@@ -594,6 +595,13 @@ export function App() {
         </details>
       )}
       {initialOnboarding && <NetWorthPanel client={client} />}
+      {initialOnboarding && showTransactions && (
+        <CsvImportPanel
+          accounts={accounts}
+          client={client}
+          onImported={() => setRefreshKey((value) => value + 1)}
+        />
+      )}
       <footer>
         <span>FinPath</span>
         <span>余额仅按各账户自身币种计算。</span>

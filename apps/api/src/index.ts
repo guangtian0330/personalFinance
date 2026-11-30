@@ -1,3 +1,4 @@
+import { registerCsvImportRoutes } from './csv-import.ts';
 import { registerReportRoutes } from './reports.ts';
 import { registerRetirementRoutes } from './retirement.ts';
 import { registerCarPurchaseRoutes } from './car-purchase.ts';
@@ -156,6 +157,7 @@ export function createApp(
   registerCarPurchaseRoutes(app, dependencies);
   registerRetirementRoutes(app, dependencies);
   registerReportRoutes(app, dependencies.reports, dependencies.scenarios);
+  registerCsvImportRoutes(app, dependencies);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 

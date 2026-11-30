@@ -524,6 +524,26 @@ export const fxRateSnapshots = sqliteTable(
   ],
 );
 
+export const importBatches = sqliteTable(
+  'import_batches',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    hash: text('hash').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+    committedRows: integer('committed_rows').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.hash] }),
+    foreignKey({
+      columns: [table.workspaceId, table.createdBy],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -544,4 +564,5 @@ export const persistenceSchema = {
   scenarios,
   retirementTransitions,
   fxRateSnapshots,
+  importBatches,
 };
