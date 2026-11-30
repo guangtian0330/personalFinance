@@ -1,6 +1,14 @@
 import {
   API_ERRORS,
   API_PREFIX,
+  RetirementConfirmationSchema,
+  RetirementHistorySchema,
+  RetirementOptionsSchema,
+  RetirementPreviewResponseSchema,
+  type RetirementHistory,
+  type RetirementOptions,
+  type RetirementPreview,
+  type RetirementPreviewRequest,
   CarCostConfirmationSchema,
   CarCostPreviewResponseSchema,
   CarPurchaseResponseSchema,
@@ -281,6 +289,41 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         `/private/goals/${encodeURIComponent(goalId)}/car-costs/confirm`,
         jsonPost({ previewHash, request: input }),
         CarCostConfirmationSchema,
+        200,
+      );
+    },
+    getRetirementOptions(signal: AbortSignal): Promise<RetirementOptions> {
+      return request(
+        '/private/retirement-transitions/options',
+        { signal },
+        RetirementOptionsSchema,
+        200,
+      );
+    },
+    getRetirementHistory(signal?: AbortSignal): Promise<RetirementHistory> {
+      return request(
+        '/private/retirement-transitions',
+        { signal: signal ?? null },
+        RetirementHistorySchema,
+        200,
+      );
+    },
+    previewRetirement(input: RetirementPreviewRequest): Promise<RetirementPreview> {
+      return request(
+        '/private/retirement-transitions/preview',
+        jsonPost(input),
+        RetirementPreviewResponseSchema,
+        200,
+      );
+    },
+    confirmRetirement(
+      previewHash: string,
+      input: RetirementPreviewRequest,
+    ): Promise<{ budgetId: string }> {
+      return request(
+        '/private/retirement-transitions/confirm',
+        jsonPost({ previewHash, request: input }),
+        RetirementConfirmationSchema,
         200,
       );
     },

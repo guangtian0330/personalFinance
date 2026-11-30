@@ -480,6 +480,22 @@ export const scenarios = sqliteTable(
     }),
   ],
 );
+export const retirementTransitions = sqliteTable(
+  'retirement_transitions',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    budgetId: text('budget_id').notNull(),
+    snapshotJson: text('snapshot_json').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.budgetId] }),
+    foreignKey({
+      columns: [table.workspaceId, table.budgetId],
+      foreignColumns: [budgetVersions.workspaceId, budgetVersions.id],
+    }),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -498,4 +514,5 @@ export const persistenceSchema = {
   fundingPlanVersions,
   fundingPlanAcceptances,
   scenarios,
+  retirementTransitions,
 };

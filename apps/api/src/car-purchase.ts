@@ -135,12 +135,21 @@ export function registerCarPurchaseRoutes(app: Hono<ApiEnvironment>, repositorie
       );
       const draft = { periodType: 'monthly' as const, periodStart, periodEnd, currency, lines };
       const guard = {
-        goalId: id,
-        goalVersion: goal.version,
+        goal: { id, version: goal.version },
         baseBudgetId: active?.id ?? null,
         baseBudgetRevision: active?.revision ?? null,
       };
-      const previewHash = await hashInputs({ workspaceId, guard, draft, costs });
+      const previewHash = await hashInputs({
+        workspaceId,
+        draft,
+        costs,
+        guard: {
+          goalId: id,
+          goalVersion: goal.version,
+          baseBudgetId: guard.baseBudgetId,
+          baseBudgetRevision: guard.baseBudgetRevision,
+        },
+      });
       return { draft, guard, previewHash };
     } catch (error) {
       if (error instanceof RangeError || error instanceof TypeError)

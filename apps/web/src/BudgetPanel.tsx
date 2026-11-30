@@ -1,3 +1,4 @@
+import { budgetVersionsForMonthAt } from './budget-effective.js';
 import type {
   BudgetDraftRequest,
   BudgetVarianceResponse,
@@ -54,7 +55,15 @@ export function BudgetPanel({
     return () => controller.abort();
   }, [client, onCategories, refresh]);
 
-  const active = activeMonth(versions, month, currency);
+  const [now, setNow] = useState(() => Date.now());
+  const { active, scheduled } = budgetVersionsForMonthAt(versions, month, currency, now);
+  const scheduledAt = scheduled?.effectiveAt;
+  useEffect(() => {
+    if (!scheduledAt) return;
+    const wait = Math.max(0, Date.parse(scheduledAt) - Math.max(now, Date.now()));
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(wait, 2147483647));
+    return () => clearTimeout(timer);
+  }, [scheduledAt, now]);
 
   return (
     <section className="budget-panel" aria-label="月度预算">
@@ -93,6 +102,11 @@ export function BudgetPanel({
           </button>
         </div>
       )}
+      {scheduled && (
+        <p role="status">
+          未来预算版本 {scheduled.version} 已安排，将于 {scheduled.periodStart} 生效。
+        </p>
+      )}
       {!loading && !error && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && (
         <MonthlyBudget
           key={`${month}:${currency}`}
@@ -101,6 +115,7 @@ export function BudgetPanel({
           currency={currency}
           categories={categories}
           active={active}
+          hasScheduled={scheduled !== undefined}
           onSaving={setSaving}
           transactions={transactions}
           onSaved={(saved) =>
@@ -130,6 +145,7 @@ function MonthlyBudget({
   currency,
   categories,
   active,
+  hasScheduled,
   transactions,
   onSaved,
   onSaving,
@@ -139,6 +155,7 @@ function MonthlyBudget({
   currency: Currency;
   categories: readonly CategoryResponse[];
   active: BudgetVersionResponse | undefined;
+  hasScheduled: boolean;
   transactions: readonly TransactionResponse[];
   onSaved: (version: BudgetVersionResponse) => void;
   onSaving: (saving: boolean) => void;
@@ -183,7 +200,7 @@ function MonthlyBudget({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (locked.current || !categoryId) return;
+    if (locked.current || !categoryId || hasScheduled) return;
     locked.current = true;
     onSaving(true);
     setSaving(true);
@@ -195,7 +212,13 @@ function MonthlyBudget({
       const periodStart = `${month}-01`;
       const end = new Date(`${periodStart}T00:00:00Z`);
       end.setUTCMonth(end.getUTCMonth() + 1);
-      const latest = activeMonth(await client.getBudgets(), month, currency);
+      const { active: latest, scheduled } = budgetVersionsForMonthAt(
+        await client.getBudgets(),
+        month,
+        currency,
+        Date.now(),
+      );
+      if (scheduled) throw new Error('SCHEDULED_BUDGET');
       const input: BudgetDraftRequest = {
         periodType: 'monthly',
         periodStart,
@@ -229,7 +252,9 @@ function MonthlyBudget({
       setSaveError(
         failure instanceof Error && failure.message === 'INVALID_AMOUNT'
           ? '请输入该币种支持的有效预算金额。'
-          : '预算暂时无法保存。请检查分类和金额后重试。',
+          : failure instanceof Error && failure.message === 'SCHEDULED_BUDGET'
+            ? '该月已有待生效预算。请刷新后查看。'
+            : '预算暂时无法保存。请检查分类和金额后重试。',
       );
     } finally {
       locked.current = false;
@@ -323,7 +348,7 @@ function MonthlyBudget({
         <select
           id="budget-category"
           value={categoryId}
-          disabled={saving || options.length === 0}
+          disabled={saving || hasScheduled || options.length === 0}
           onChange={(event) => {
             setCategoryId(event.target.value);
             setSaveError('');
@@ -342,7 +367,7 @@ function MonthlyBudget({
           inputMode="decimal"
           value={amount}
           required
-          disabled={saving}
+          disabled={saving || hasScheduled}
           onChange={(event) => {
             setAmount(event.target.value);
             setSaveError('');
@@ -350,7 +375,7 @@ function MonthlyBudget({
         />
         {saveError && <p role="alert">{saveError}</p>}
         {notice && <p role="status">{notice}</p>}
-        <button type="submit" disabled={saving || !categoryId}>
+        <button type="submit" disabled={saving || hasScheduled || !categoryId}>
           {saving ? '正在保存预算…' : '保存预算'}
         </button>
       </form>
@@ -364,19 +389,5 @@ function Variance({ amount, currency }: { amount: bigint; currency: Currency }) 
       {amount > 0n ? '超支 +' : amount < 0n ? '低于计划 ' : ''}
       {formatMinorUnits(amount, currency)}
     </strong>
-  );
-}
-
-function activeMonth(
-  versions: readonly BudgetVersionResponse[],
-  month: string,
-  currency: Currency,
-) {
-  return versions.find(
-    (version) =>
-      version.state === 'active' &&
-      version.periodType === 'monthly' &&
-      version.periodStart === `${month}-01` &&
-      version.currency === currency,
   );
 }

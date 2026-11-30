@@ -570,3 +570,72 @@ export const CarCostConfirmationSchema = z.strictObject({ budgetId: z.string().m
 export type CarCostPreviewRequest = z.infer<typeof CarCostPreviewRequestSchema>;
 export type CarCostPreview = z.infer<typeof CarCostPreviewResponseSchema>;
 export const CarPurchaseResponseSchema = z.strictObject({ state: z.literal('completed') });
+
+export const RetirementPreviewRequestSchema = z.strictObject({
+  effectiveDate: z.iso.date(),
+  drawdownDate: z.iso.date(),
+  expenses: z
+    .array(
+      z.strictObject({
+        kind: z.enum([
+          'housing',
+          'food',
+          'utilities',
+          'transport',
+          'medication',
+          'care',
+          'leisure',
+          'travel',
+          'tax',
+          'familySupport',
+        ]),
+        categoryId: z.string().min(1).max(120),
+        amountMinor: ForecastMinorSchema,
+      }),
+    )
+    .max(10)
+    .refine((expenses) => new Set(expenses.map(({ kind }) => kind)).size === expenses.length),
+  incomes: z
+    .array(
+      z.strictObject({
+        kind: z.enum(['pension', 'employment', 'other']),
+        amountMinor: ForecastMinorSchema,
+      }),
+    )
+    .max(3)
+    .refine((incomes) => new Set(incomes.map(({ kind }) => kind)).size === incomes.length),
+});
+const RetirementStageSchema = z.enum(['accumulation', 'transition', 'drawdown']);
+const RetirementSnapshotSchema = z.strictObject({
+  previewHash: z.string().regex(/^[0-9a-f]{64}$/),
+  effectiveDate: z.iso.date(),
+  effectiveAt: TimestampSchema,
+  drawdownDate: z.iso.date(),
+  periodEnd: z.iso.date(),
+  currency: CurrencySchema,
+  projectedIncomeMinor: z.string().regex(/^\d+$/),
+  lines: z.array(z.strictObject({ categoryId: z.string(), plannedMinor: ForecastMinorSchema })),
+  assumptions: RetirementPreviewRequestSchema,
+});
+export const RetirementPreviewResponseSchema = RetirementSnapshotSchema.extend({
+  stage: RetirementStageSchema,
+});
+export const RetirementConfirmRequestSchema = z.strictObject({
+  previewHash: z.string().regex(/^[0-9a-f]{64}$/),
+  request: RetirementPreviewRequestSchema,
+});
+export const RetirementConfirmationSchema = z.strictObject({ budgetId: z.string().min(1) });
+export const RetirementHistorySchema = z.array(
+  z.strictObject({
+    budgetId: z.string().min(1),
+    snapshot: RetirementPreviewResponseSchema,
+  }),
+);
+export type RetirementPreviewRequest = z.infer<typeof RetirementPreviewRequestSchema>;
+export type RetirementPreview = z.infer<typeof RetirementPreviewResponseSchema>;
+export type RetirementHistory = z.infer<typeof RetirementHistorySchema>;
+export const RetirementOptionsSchema = z.strictObject({
+  currency: CurrencySchema,
+  categories: CategoryListSchema,
+});
+export type RetirementOptions = z.infer<typeof RetirementOptionsSchema>;

@@ -85,6 +85,13 @@
       "when": 1795993760513,
       "tag": "0011_m06_02_scenarios",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795996491764,
+      "tag": "0012_m06_04_retirement_transitions",
+      "breakpoints": true
     }
   ]
 }

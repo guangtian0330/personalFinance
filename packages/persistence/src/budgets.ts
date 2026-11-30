@@ -9,7 +9,7 @@ import { getBudgetVariance } from './budget-variance.js';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { PersistenceDatabase } from './accounts.js';
 import type { BudgetRepository } from './repository.js';
-import { budgetLines, budgetVersions } from './schema.js';
+import { budgetLines, budgetVersions, retirementTransitions } from './schema.js';
 
 export function createBudgetRepository(db: PersistenceDatabase): BudgetRepository {
   const scope = (workspaceId: string, id: string) =>
@@ -36,7 +36,7 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
   }
 
   const repository: BudgetRepository = {
-    async createDraft(workspaceId, createdBy, id, input: BudgetDraft, guard) {
+    async createDraft(workspaceId, createdBy, id, input: BudgetDraft, guard, retirement) {
       validateBudgetPeriod(input);
       validateBudgetLines(input.currency, input.lines);
       const { periodType, periodStart, periodEnd, currency, lines } = input;
@@ -45,14 +45,18 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
         WHERE workspace_id = ${workspaceId} AND currency = ${currency} AND period_type = ${periodType}
           AND period_start = ${periodStart} AND period_end = ${periodEnd}
       )`;
+      const goalGuard =
+        guard?.goal === undefined
+          ? sql`1`
+          : sql`EXISTS (
+          SELECT 1 FROM goals WHERE workspace_id = ${workspaceId} AND id = ${guard.goal.id}
+            AND version = ${guard.goal.version} AND state IN ('funded', 'completed')
+        )`;
       const projectedId =
         guard === undefined
           ? id
           : sql<string>`
-        CASE WHEN EXISTS (
-          SELECT 1 FROM goals WHERE workspace_id = ${workspaceId} AND id = ${guard.goalId}
-            AND version = ${guard.goalVersion} AND state IN ('funded', 'completed')
-        ) AND (
+        CASE WHEN ${goalGuard} AND (
           SELECT current.id FROM budget_versions current
           WHERE current.workspace_id = ${workspaceId} AND current.currency = ${currency}
             AND current.period_type = ${periodType} AND current.period_start = ${periodStart}
@@ -72,8 +76,24 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
         currency,
         version,
       });
-      if (lines.length === 0) await insert.run();
-      else await db.batch([insert, ...lineInserts(workspaceId, id, lines)]);
+      const linesToInsert = lineInserts(workspaceId, id, lines);
+      if (retirement) {
+        const activate = db
+          .update(budgetVersions)
+          .set({
+            state: 'active',
+            effectiveAt: retirement.effectiveAt,
+            revision: 2,
+          })
+          .where(scope(workspaceId, id));
+        const record = db.insert(retirementTransitions).values({
+          workspaceId,
+          budgetId: id,
+          snapshotJson: retirement.snapshotJson,
+        });
+        await db.batch([insert, ...linesToInsert, activate, record]);
+      } else if (lines.length === 0) await insert.run();
+      else await db.batch([insert, ...linesToInsert]);
     },
 
     async replaceDraftLines(workspaceId, id, expectedRevision, lines) {
@@ -125,6 +145,17 @@ export function createBudgetRepository(db: PersistenceDatabase): BudgetRepositor
         .returning({ id: budgetVersions.id });
       if (!updated)
         throw new RangeError('Budget version not found or activation precondition failed');
+    },
+
+    listRetirementTransitions(workspaceId) {
+      return db
+        .select({
+          budgetId: retirementTransitions.budgetId,
+          snapshotJson: retirementTransitions.snapshotJson,
+        })
+        .from(retirementTransitions)
+        .where(eq(retirementTransitions.workspaceId, workspaceId))
+        .orderBy(asc(retirementTransitions.budgetId));
     },
 
     list(workspaceId) {
