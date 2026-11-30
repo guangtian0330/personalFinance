@@ -43,7 +43,7 @@
 | `M06-03` | Integrated | [PR #63](https://github.com/guangtian0330/personalFinance/pull/63), merge `99ce1670ad5a201abc77ada93dda6d24979af6a9`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46325144454) for `ef188abd05832cb88dfcf13e2f30bc099c5336de`, and independent re-review passed. ADR-0020. |
 | `M06-04` | Integrated | [PR #65](https://github.com/guangtian0330/personalFinance/pull/65), merge `934bdd6be0ad45d72a2faef0f9895ef288556fc5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46326648933) for `b14d8891e63f3af45f7e0a8fb8f7ff389ac5d25e`, and independent re-review passed. ADR-0021. |
 | `M06-05` | Integrated | [PR #67](https://github.com/guangtian0330/personalFinance/pull/67), merge `2896df72dafc728d154580daaeadc615875146b0`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46328202437) for `c2538f6615d5af4a65abe92c0b327d6d88ee1e1f`; independent review passed. |
-| `M07-01` | Verified locally | Workspace as-of native net worth. ADR-0022, Linux checks and independent review passed. |
+| `M07-01` | Integrated | [PR #69](https://github.com/guangtian0330/personalFinance/pull/69), merge `873d33d118437545985374b89f53df2f31203f79`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46329521861) for `1fcf8ec0da3838923b6cd2deb30b91891ad2de0e`, independent review passed. ADR-0022. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly
