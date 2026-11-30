@@ -95,3 +95,5 @@ export { applyScenarioOverlay } from './scenarios/overlay.js';
 export type { ScenarioGoal } from './scenarios/overlay.js';
 export { carCostBudgetLines } from './life-events/car.js';
 export { retirementBudgetLines, retirementStageAt } from './life-events/retirement.js';
+export { nativeNetWorth } from './reports/net-worth.js';
+export type { ReportMovement } from './reports/net-worth.js';

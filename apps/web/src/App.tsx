@@ -1,3 +1,4 @@
+import { NetWorthPanel } from './NetWorthPanel.js';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type {
   AccountResponse,
@@ -592,6 +593,7 @@ export function App() {
           {goalOpen && <GoalPanel accounts={accounts} client={client} />}
         </details>
       )}
+      {initialOnboarding && <NetWorthPanel client={client} />}
       <footer>
         <span>FinPath</span>
         <span>余额仅按各账户自身币种计算。</span>

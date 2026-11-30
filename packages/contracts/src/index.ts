@@ -639,3 +639,29 @@ export const RetirementOptionsSchema = z.strictObject({
   categories: CategoryListSchema,
 });
 export type RetirementOptions = z.infer<typeof RetirementOptionsSchema>;
+
+export const NetWorthQuerySchema = z.strictObject({ asOf: z.iso.date() });
+const SignedReportMinorSchema = z.string().regex(/^-?(0|[1-9]\d*)$/);
+export const NetWorthResponseSchema = z.strictObject({
+  asOf: z.iso.date(),
+  timezone: z.string().min(1),
+  totals: z.array(
+    z.strictObject({
+      currency: CurrencySchema,
+      assetsMinor: SignedReportMinorSchema,
+      liabilitiesMinor: SignedReportMinorSchema,
+      netWorthMinor: SignedReportMinorSchema,
+      recognizedExpenseMinor: SignedReportMinorSchema,
+    }),
+  ),
+  accounts: z.array(
+    z.strictObject({
+      id: z.string(),
+      name: z.string(),
+      kind: z.enum(['asset', 'liability']),
+      currency: CurrencySchema,
+      balanceMinor: SignedReportMinorSchema,
+    }),
+  ),
+});
+export type NetWorthResponse = z.infer<typeof NetWorthResponseSchema>;

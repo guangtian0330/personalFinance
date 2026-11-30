@@ -101,7 +101,7 @@ SHAs are not written into their own commit.
 | M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Integrated | [PR #63](https://github.com/guangtian0330/personalFinance/pull/63), merge `99ce1670ad5a201abc77ada93dda6d24979af6a9`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46325144454), independent re-review passed. ADR-0020. |
 | M06-04 | Retirement transition budget preview | M06-03 | Integrated | [PR #65](https://github.com/guangtian0330/personalFinance/pull/65), merge `934bdd6be0ad45d72a2faef0f9895ef288556fc5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46326648933), independent re-review passed. ADR-0021. |
 | M06-05 | Scenario vs official plan integration gate | M06-04 | Integrated | [PR #67](https://github.com/guangtian0330/personalFinance/pull/67), merge `2896df72dafc728d154580daaeadc615875146b0`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46328202437) for `c2538f6615d5af4a65abe92c0b327d6d88ee1e1f`; independent review passed. |
-| M07-01 | Assets/liabilities/net worth historical views | M06-05 | Pending | Not started |
+| M07-01 | Assets/liabilities/net worth historical views | M06-05 | Verified | Native as-of ledger reconciliation. ADR-0022 and independent review. |
 | M07-02 | FX snapshots and performance disclosures | M07-01 | Pending | Not started |
 | M07-03 | CSV import dry-run and duplicate detection | M07-02 | Pending | Not started |
 | M07-04 | JSON/CSV export and safe restore validation | M07-03 | Pending | Not started |
@@ -1426,3 +1426,14 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
   effective boundary.
 - Linux format, lint, typecheck, build, full test, six retained ledger cases
   and 30 browser cases passed. Independent review passed.
+
+## M07-01 native net-worth evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0022 specifies workspace-local
+  day boundaries and historical recomputation in native currencies.
+- SQLite reconciliation covers exact timestamps, archived account balances,
+  signed amounts, and loan principal versus interest. The browser cases
+  verify distinct CAD and JPY amounts and the workspace as-of label.
+- Linux format, lint, typecheck, build, 48 Node regression, 105 Vitest,
+  two harness, six retained ledger and 32 browser cases passed. Independent
+  final review passed.
