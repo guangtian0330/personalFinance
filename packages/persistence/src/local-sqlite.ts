@@ -1,3 +1,4 @@
+import { backupAccess, readLocalBackup } from './backup.js';
 import { createReportRepository } from './reports.js';
 import type { ReportRepository } from './repository.js';
 import { createScenarioRepository } from './scenarios.js';
@@ -137,6 +138,10 @@ export function openLocalLedger(options: {
   readonly algorithmRegistry?: readonly AlgorithmDefinition[];
 }): {
   readonly ledger: LedgerRepository;
+  readonly backup: {
+    read: (workspaceId: string, actorId: string) => unknown;
+    access: (workspaceId: string, actorId: string) => { cleanTarget: boolean } | null;
+  };
   readonly decisions: DecisionTraceRepository;
   readonly fundingPlans: FundingPlanRepository;
   readonly scenarios: ScenarioRepository;
@@ -163,6 +168,10 @@ export function openLocalLedger(options: {
     const database = drizzle(client, { schema: persistenceSchema }) as PersistenceDatabase;
     return {
       ledger: createLedgerRepository(database),
+      backup: {
+        read: (workspaceId, actorId) => readLocalBackup(native, workspaceId, actorId),
+        access: (workspaceId, actorId) => backupAccess(native, workspaceId, actorId),
+      },
       decisions: createDecisionTraceRepository(database, options.algorithmRegistry),
       fundingPlans: createFundingPlanRepository(database),
       scenarios: createScenarioRepository(database),

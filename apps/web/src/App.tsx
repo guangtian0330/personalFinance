@@ -1,3 +1,4 @@
+import { BackupPanel } from './BackupPanel.js';
 import { CsvImportPanel } from './CsvImportPanel.js';
 import { NetWorthPanel } from './NetWorthPanel.js';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -602,6 +603,7 @@ export function App() {
           onImported={() => setRefreshKey((value) => value + 1)}
         />
       )}
+      {initialOnboarding && <BackupPanel client={client} />}
       <footer>
         <span>FinPath</span>
         <span>余额仅按各账户自身币种计算。</span>

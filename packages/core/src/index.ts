@@ -100,3 +100,5 @@ export type { ReportMovement } from './reports/net-worth.js';
 export { rateFraction, valueNativeMinor, valueNativeSnapshot } from './fx/valuation.js';
 export type { FxRate } from './fx/valuation.js';
 export { CSV_MAX_ROWS, parseBoundedCsv, spreadsheetSensitiveText } from './import/csv.js';
+
+export { serializeSafeCsv } from './export/csv.js';

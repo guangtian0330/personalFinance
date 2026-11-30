@@ -1,6 +1,8 @@
 import {
   API_ERRORS,
   API_PREFIX,
+  BackupValidationSchema,
+  type BackupValidation,
   CsvImportPreviewSchema,
   CsvImportResultSchema,
   type CsvImportPreview,
@@ -351,6 +353,27 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
     },
     saveFxRate(input: FxRateSnapshot): Promise<FxRateSnapshot> {
       return request('/private/fx-rates', jsonPost(input), FxRateSnapshotSchema, 201);
+    },
+    async downloadBackup(format: 'backup' | 'csv'): Promise<Blob> {
+      const response = await fetcher(`${API_PREFIX}/private/exports/${format}`, {
+        cache: 'no-store',
+      });
+      const contentType = format === 'backup' ? 'application/json' : 'text/csv';
+      if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== contentType)
+        throw new InvalidApiResponseError();
+      return response.blob();
+    },
+    validateBackup(raw: string): Promise<BackupValidation> {
+      return request(
+        '/private/backups/validate',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: raw,
+        },
+        BackupValidationSchema,
+        200,
+      );
     },
     previewCsv(input: CsvImportRequest): Promise<CsvImportPreview> {
       return request('/private/imports/csv/preview', jsonPost(input), CsvImportPreviewSchema, 200);
