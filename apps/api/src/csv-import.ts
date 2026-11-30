@@ -26,7 +26,7 @@ import type { Hono } from 'hono';
 import { hashInputs } from './audit-hash.ts';
 import { getAuthContext } from './auth.ts';
 import { ApiFailure, type ApiEnvironment } from './errors.ts';
-import { hasDatabaseMessage } from './request.ts';
+import { hasDatabaseMessage, readBoundedJson } from './request.ts';
 import { calendar, effectiveInstant } from './workspace-calendar.ts';
 
 type Dependencies = {
@@ -36,42 +36,11 @@ type Dependencies = {
 };
 type PreviewRow = CsvImportPreview['rows'][number];
 
-async function boundedJson(request: Request) {
-  if (
-    request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !==
-      'application/json' ||
-    !request.body
-  ) {
-    throw new ApiFailure('INVALID_REQUEST');
-  }
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  let body = '';
-  let bytes = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > 131072) {
-        await reader.cancel();
-        throw new ApiFailure('INVALID_REQUEST');
-      }
-      body += decoder.decode(value, { stream: true });
-    }
-    return JSON.parse(body + decoder.decode()) as unknown;
-  } catch {
-    throw new ApiFailure('INVALID_REQUEST');
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 export function registerCsvImportRoutes(app: Hono<ApiEnvironment>, dependencies: Dependencies) {
   const path = `${API_PREFIX}/private/imports/csv`;
   app.post(`${path}/preview`, async (context) => {
     const auth = getAuthContext(context);
-    const body = CsvImportRequestSchema.safeParse(await boundedJson(context.req.raw));
+    const body = CsvImportRequestSchema.safeParse(await readBoundedJson(context.req.raw, 131072));
     if (!body.success) throw new ApiFailure('INVALID_REQUEST');
     const { report } = await prepareImport(dependencies, auth, body.data);
     return context.json(report);
@@ -82,7 +51,7 @@ export function registerCsvImportRoutes(app: Hono<ApiEnvironment>, dependencies:
     if (!ledger) throw new ApiFailure('SERVICE_UNAVAILABLE');
     if (!(await ledger.canCommitImport(auth.workspaceId, auth.actorId)))
       throw new ApiFailure('UNPROCESSABLE_ENTITY');
-    const body = CsvImportCommitSchema.safeParse(await boundedJson(context.req.raw));
+    const body = CsvImportCommitSchema.safeParse(await readBoundedJson(context.req.raw, 131072));
     if (!body.success) throw new ApiFailure('INVALID_REQUEST');
     const { report, entries } = await prepareImport(dependencies, auth, body.data.request);
     if (!report.ready) throw new ApiFailure('UNPROCESSABLE_ENTITY');

@@ -772,3 +772,113 @@ export const CsvImportResultSchema = z.strictObject({
 });
 export type CsvImportRequest = z.infer<typeof CsvImportRequestSchema>;
 export type CsvImportPreview = z.infer<typeof CsvImportPreviewSchema>;
+
+const BackupId = z.string().min(1).max(256);
+const BackupAmount = z
+  .string()
+  .regex(/^(0|[1-9]\d{0,18})$/)
+  .refine(
+    (value) => value.length < 19 || (value.length === 19 && value <= '9223372036854775807'),
+    'Amount outside int64 range',
+  );
+const BackupPositiveAmount = BackupAmount.refine((value) => value !== '0');
+const BackupRows = <T extends z.ZodType>(row: T) => z.array(row).max(1000);
+const BackupLabel = z.string().min(1).max(1000);
+const BackupTimestamp = z.union([
+  TimestampSchema,
+  z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
+]);
+
+export const BackupV1Schema = z.strictObject({
+  schemaVersion: z.literal(1),
+  workspaceId: BackupId,
+  accounts: BackupRows(
+    AccountResponseSchema.extend({
+      archivedAt: BackupTimestamp.nullable(),
+      createdAt: BackupTimestamp,
+    }),
+  ),
+  categories: BackupRows(
+    z.strictObject({
+      ...CategoryShape,
+      id: CategoryIdSchema,
+      parentId: CategoryIdSchema.nullable(),
+      archivedAt: BackupTimestamp.nullable(),
+    }),
+  ),
+  journals: BackupRows(
+    TransactionResponseSchema.extend({
+      actorId: BackupId,
+      createdAt: BackupTimestamp,
+      postings: z
+        .array(
+          PostingResponseSchema.extend({
+            amount: AmountSchema.extend({ amountMinor: BackupPositiveAmount }),
+          }),
+        )
+        .min(2)
+        .max(1000),
+    }),
+  ),
+  budgets: BackupRows(
+    BudgetVersionSchema.extend({
+      createdBy: BackupId,
+      lines: BackupRows(
+        BudgetLineSchema.extend({
+          planned: AmountSchema.extend({ amountMinor: BackupAmount }),
+        }),
+      ),
+    }),
+  ),
+  goals: BackupRows(
+    GoalResponseSchema.extend({
+      targetMinor: BackupPositiveAmount,
+      components: BackupRows(
+        GoalResponseSchema.shape.components.element.extend({
+          targetMinor: BackupPositiveAmount,
+        }),
+      ),
+      events: BackupRows(
+        z.strictObject({
+          version: z.number().int().positive(),
+          actorId: BackupId,
+          priorState: GoalStateSchema.nullable(),
+          newState: GoalStateSchema,
+          reason: BackupLabel,
+          at: BackupTimestamp,
+        }),
+      ),
+    }),
+  ),
+  allocations: BackupRows(
+    z.strictObject({
+      groupId: BackupId,
+      ordinal: z.union([z.literal(0), z.literal(1)]),
+      accountId: BackupId,
+      goalId: BackupId,
+      actorId: BackupId,
+      action: z.enum(['reserve', 'release']),
+      amountMinor: BackupPositiveAmount,
+      currency: CurrencySchema,
+      at: BackupTimestamp,
+    }),
+  ),
+});
+
+export const BackupValidationSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  status: z.literal('valid'),
+  cleanTarget: z.boolean(),
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+  counts: z.strictObject({
+    accounts: z.number().int().nonnegative(),
+    journals: z.number().int().nonnegative(),
+    postings: z.number().int().nonnegative(),
+    budgets: z.number().int().nonnegative(),
+    goals: z.number().int().nonnegative(),
+    allocations: z.number().int().nonnegative(),
+  }),
+});
+
+export type BackupV1 = z.infer<typeof BackupV1Schema>;
+export type BackupValidation = z.infer<typeof BackupValidationSchema>;

@@ -46,6 +46,7 @@
 | `M07-01` | Integrated | [PR #69](https://github.com/guangtian0330/personalFinance/pull/69), merge `873d33d118437545985374b89f53df2f31203f79`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46329521861) for `1fcf8ec0da3838923b6cd2deb30b91891ad2de0e`, independent review passed. ADR-0022. |
 | `M07-02` | Integrated | [PR #71](https://github.com/guangtian0330/personalFinance/pull/71), merge `f46c1a88fbfa84bb66d772953aa1a59fa004cad2`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46330946135) for `73c0deeaa75ec5c41fe9a1b4bb3bce6d082525e5`, independent review passed. ADR-0023. |
 | `M07-03` | Integrated | [PR #73](https://github.com/guangtian0330/personalFinance/pull/73), merge `a4540fecfcfc1413461d02bbe0b32965d90204e5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46332895118) for `2a76dba69547bedf4018a6a89bc9d358525efbd4`, independent re-review passed. ADR-0024. |
+| `M07-04` | Verified | Versioned backup, safe CSV and clean-target preflight. IT-006 partial and independent re-review passed. ADR-0025. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly

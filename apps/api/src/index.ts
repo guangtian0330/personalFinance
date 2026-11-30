@@ -1,3 +1,4 @@
+import { type BackupReader, registerBackupRoutes } from './backup.ts';
 import { registerCsvImportRoutes } from './csv-import.ts';
 import { registerReportRoutes } from './reports.ts';
 import { registerRetirementRoutes } from './retirement.ts';
@@ -67,6 +68,7 @@ export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
   dependencies: {
     readonly ledger?: LedgerRepository;
+    readonly backup?: BackupReader;
     readonly categories?: CategoryRepository;
     readonly budgets?: BudgetRepository;
     readonly goals?: GoalRepository;
@@ -158,6 +160,7 @@ export function createApp(
   registerRetirementRoutes(app, dependencies);
   registerReportRoutes(app, dependencies.reports, dependencies.scenarios);
   registerCsvImportRoutes(app, dependencies);
+  registerBackupRoutes(app, dependencies.backup);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 

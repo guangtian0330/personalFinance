@@ -104,7 +104,7 @@ SHAs are not written into their own commit.
 | M07-01 | Assets/liabilities/net worth historical views | M06-05 | Integrated | [PR #69](https://github.com/guangtian0330/personalFinance/pull/69), merge `873d33d118437545985374b89f53df2f31203f79`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46329521861), independent review passed. ADR-0022. |
 | M07-02 | FX snapshots and performance disclosures | M07-01 | Integrated | [PR #71](https://github.com/guangtian0330/personalFinance/pull/71), merge `f46c1a88fbfa84bb66d772953aa1a59fa004cad2`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46330946135), independent review passed. ADR-0023. |
 | M07-03 | CSV import dry-run and duplicate detection | M07-02 | Integrated | [PR #73](https://github.com/guangtian0330/personalFinance/pull/73), merge `a4540fecfcfc1413461d02bbe0b32965d90204e5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46332895118), independent re-review passed. ADR-0024. |
-| M07-04 | JSON/CSV export and safe restore validation | M07-03 | Pending | Not started |
+| M07-04 | JSON/CSV export and safe restore validation | M07-03 | Verified | Linux gates and independent review passed; exact-head CI pending. ADR-0025. |
 | M07-05 | Annual summary and import/export regression gate | M07-04 | Pending | Not started |
 | M08-01 | Select and validate real authentication adapter | M07-05 | Pending | Not started |
 | M08-02 | Registration/login/logout/password recovery | M08-01 | Pending | Not started |
@@ -1466,3 +1466,16 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
   two harness, six retained ledger and 36 browser cases passed. Independent
   final re-review passed.
 - [PR #73](https://github.com/guangtian0330/personalFinance/pull/73) merged as `a4540fecfcfc1413461d02bbe0b32965d90204e5`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46332895118) passed for `2a76dba69547bedf4018a6a89bc9d358525efbd4`.
+
+
+## M07-04 backup and restore preflight evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0025 records the bounded
+  V1 financial backup, owner-only export and preflight, and CSV text protection.
+- IT-006 partial verifies allowlisted data, exact minor-unit totals, a clean
+  isolated target, no writes, stable digest, and rejection of foreign,
+  corrupt or duplicate archives. The first review identified five missing
+  relational checks, now covered by regression cases.
+- Linux format, lint, typecheck, build, 48 Node regression, 111 Vitest,
+  two harness, six retained ledger and 38 browser cases passed. Independent
+  final re-review passed.
