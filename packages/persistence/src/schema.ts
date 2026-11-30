@@ -496,6 +496,34 @@ export const retirementTransitions = sqliteTable(
   ],
 );
 
+export const fxRateSnapshots = sqliteTable(
+  'fx_rate_snapshots',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    baseCurrency: text('base_currency').$type<'CAD' | 'CNY' | 'JPY'>().notNull(),
+    quoteCurrency: text('quote_currency').$type<'CAD' | 'CNY' | 'JPY'>().notNull(),
+    asOf: text('as_of').notNull(),
+    rateDecimal: text('rate_decimal').notNull(),
+    source: text('source').notNull(),
+    actorId: text('actor_id').notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.workspaceId, table.baseCurrency, table.quoteCurrency, table.asOf],
+    }),
+    foreignKey({
+      columns: [table.workspaceId, table.actorId],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+    check(
+      'fx_rate_currency_ck',
+      sql`${table.baseCurrency} ${currencyCheck} AND ${table.quoteCurrency} ${currencyCheck} AND ${table.baseCurrency} != ${table.quoteCurrency}`,
+    ),
+  ],
+);
+
 export const persistenceSchema = {
   users,
   workspaces,
@@ -515,4 +543,5 @@ export const persistenceSchema = {
   fundingPlanAcceptances,
   scenarios,
   retirementTransitions,
+  fxRateSnapshots,
 };

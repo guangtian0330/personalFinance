@@ -2,6 +2,8 @@ import {
   API_ERRORS,
   API_PREFIX,
   NetWorthResponseSchema,
+  FxRateSnapshotSchema,
+  type FxRateSnapshot,
   type NetWorthResponse,
   RetirementConfirmationSchema,
   RetirementHistorySchema,
@@ -329,13 +331,22 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         200,
       );
     },
-    getNetWorth(asOf: string, signal?: AbortSignal): Promise<NetWorthResponse> {
+    getNetWorth(
+      asOf: string,
+      options?: { reportingCurrency?: string; compareAsOf?: string },
+    ): Promise<NetWorthResponse> {
+      const query = new URLSearchParams({ asOf });
+      if (options?.reportingCurrency) query.set('reportingCurrency', options.reportingCurrency);
+      if (options?.compareAsOf) query.set('compareAsOf', options.compareAsOf);
       return request(
-        `/private/reports/net-worth?asOf=${encodeURIComponent(asOf)}`,
-        { cache: 'no-store', signal: signal ?? null },
+        `/private/reports/net-worth?${query}`,
+        { cache: 'no-store' },
         NetWorthResponseSchema,
         200,
       );
+    },
+    saveFxRate(input: FxRateSnapshot): Promise<FxRateSnapshot> {
+      return request('/private/fx-rates', jsonPost(input), FxRateSnapshotSchema, 201);
     },
     getCategories(signal?: AbortSignal): Promise<CategoryResponse[]> {
       return request(

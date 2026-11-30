@@ -1,10 +1,51 @@
 import type { ReportMovement } from '@finpath/core';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { PersistenceDatabase } from './accounts.js';
 import type { ReportRepository } from './repository.js';
 
+import { fxRateSnapshots } from './schema.js';
+
 export function createReportRepository(db: PersistenceDatabase): ReportRepository {
   return {
+    findFxRates(workspaceId, quoteCurrency, asOf) {
+      return db
+        .select({
+          baseCurrency: fxRateSnapshots.baseCurrency,
+          quoteCurrency: fxRateSnapshots.quoteCurrency,
+          asOf: fxRateSnapshots.asOf,
+          rateDecimal: fxRateSnapshots.rateDecimal,
+          source: fxRateSnapshots.source,
+        })
+        .from(fxRateSnapshots)
+        .where(
+          and(
+            eq(fxRateSnapshots.workspaceId, workspaceId),
+            eq(fxRateSnapshots.quoteCurrency, quoteCurrency),
+            eq(fxRateSnapshots.asOf, asOf),
+          ),
+        )
+        .orderBy(fxRateSnapshots.baseCurrency)
+        .all();
+    },
+    async saveFxRate(workspaceId, actorId, rate) {
+      await db
+        .insert(fxRateSnapshots)
+        .values({ workspaceId, actorId, ...rate })
+        .onConflictDoNothing({
+          target: [
+            fxRateSnapshots.workspaceId,
+            fxRateSnapshots.baseCurrency,
+            fxRateSnapshots.quoteCurrency,
+            fxRateSnapshots.asOf,
+          ],
+        });
+      const [saved] = await this.findFxRates(workspaceId, rate.quoteCurrency, rate.asOf).then(
+        (rates) => rates.filter(({ baseCurrency }) => baseCurrency === rate.baseCurrency),
+      );
+      return saved?.rateDecimal === rate.rateDecimal && saved.source === rate.source
+        ? 'saved'
+        : 'conflict';
+    },
     async nativeMovements(workspaceId, exclusiveCutoff) {
       // Workspace end-of-day boundaries fall on whole UTC seconds.
       const rows = await db.all<Omit<ReportMovement, 'amountMinor'> & { amountMinor: string }>(sql`
