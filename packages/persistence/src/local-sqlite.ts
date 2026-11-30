@@ -124,6 +124,7 @@ const migrationPaths = [
   new URL('../migrations/0011_m06_02_scenarios.sql', import.meta.url),
   new URL('../migrations/0012_m06_04_retirement_transitions.sql', import.meta.url),
   new URL('../migrations/0013_m07_02_fx_rate_snapshots.sql', import.meta.url),
+  new URL('../migrations/0014_m07_03_csv_import_batches.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -230,6 +231,8 @@ function applyMigrations(database: DatabaseSync): void {
       executeMigration(database, migrationPaths[12]);
     if (database.prepare('PRAGMA table_info(fx_rate_snapshots)').all().length === 0)
       executeMigration(database, migrationPaths[13]);
+    if (database.prepare('PRAGMA table_info(import_batches)').all().length === 0)
+      executeMigration(database, migrationPaths[14]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');

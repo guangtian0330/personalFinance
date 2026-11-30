@@ -1,12 +1,51 @@
-import { and, asc, desc, eq, isNull, lt, or, sql } from 'drizzle-orm';
-import type { Account } from '@finpath/core';
+import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { CSV_MAX_ROWS, type Account } from '@finpath/core';
 import type { JournalTransaction, Posting } from '@finpath/core';
 import type { PersistenceDatabase } from './accounts.js';
 import type { JournalCursor, JournalPage, LedgerRepository } from './repository.js';
-import { accounts, journalTransactions, postings } from './schema.js';
+import { accounts, importBatches, journalTransactions, memberships, postings } from './schema.js';
 
 export function createLedgerRepository(db: PersistenceDatabase): LedgerRepository {
   return {
+    async canCommitImport(workspaceId, actorId) {
+      const [member] = await db
+        .select({ actor: memberships.userId })
+        .from(memberships)
+        .where(
+          and(
+            eq(memberships.workspaceId, workspaceId),
+            eq(memberships.userId, actorId),
+            eq(memberships.status, 'active'),
+            inArray(memberships.role, ['owner', 'editor']),
+          ),
+        );
+      return member !== undefined;
+    },
+    async importAtomically(workspaceId, actorId, batchHash, entries) {
+      if (
+        entries.length < 1 ||
+        entries.length > CSV_MAX_ROWS ||
+        entries.some(
+          ({ transaction }) =>
+            transaction.workspaceId !== workspaceId || transaction.actorId !== actorId,
+        )
+      ) {
+        throw new RangeError('Invalid import write boundary');
+      }
+      const batch = db.insert(importBatches).values({
+        workspaceId,
+        hash: batchHash,
+        createdBy: actorId,
+        createdAt: new Date().toISOString(),
+        committedRows: entries.length,
+      });
+      await db.batch([
+        batch,
+        ...entries.flatMap(({ transaction, idempotencyKey, requestHash }) =>
+          journalWriteStatements(db, transaction, idempotencyKey, requestHash),
+        ),
+      ]);
+    },
     listAccounts: (workspaceId) => listActiveAccountsForWorkspace(db, workspaceId),
     findByIdempotencyKey: (workspaceId, idempotencyKey) =>
       getTransactionByIdempotencyKey(db, workspaceId, idempotencyKey),
@@ -152,6 +191,15 @@ export async function createJournalAtomically(
   idempotencyKey: string,
   requestHash: string,
 ): Promise<void> {
+  await db.batch(journalWriteStatements(db, transaction, idempotencyKey, requestHash));
+}
+
+function journalWriteStatements(
+  db: PersistenceDatabase,
+  transaction: JournalTransaction,
+  idempotencyKey: string,
+  requestHash: string,
+) {
   const transactionInsert = db.insert(journalTransactions).values({
     id: transaction.id,
     workspaceId: transaction.workspaceId,
@@ -187,5 +235,5 @@ export async function createJournalAtomically(
         eq(journalTransactions.id, transaction.id),
       ),
     );
-  await db.batch([transactionInsert, postingInsert, verifyReservations]);
+  return [transactionInsert, postingInsert, verifyReservations] as const;
 }

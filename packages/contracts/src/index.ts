@@ -712,3 +712,63 @@ export const NetWorthResponseSchema = z.strictObject({
 export type NetWorthResponse = z.infer<typeof NetWorthResponseSchema>;
 
 export type FxRateSnapshot = z.infer<typeof FxRateSnapshotSchema>;
+
+export const CsvRowDateSchema = z.union([
+  z.iso.date(),
+  z.iso.datetime({ offset: false, precision: 3 }),
+]);
+const CsvColumnSchema = z.number().int().min(0).max(23);
+export const CsvImportRequestSchema = z.strictObject({
+  csv: z.string().min(1).max(16384),
+  mapping: z
+    .strictObject({
+      date: CsvColumnSchema,
+      description: CsvColumnSchema,
+      amount: CsvColumnSchema,
+      currency: CsvColumnSchema,
+      category: CsvColumnSchema,
+      reference: CsvColumnSchema.optional(),
+    })
+    .refine((fields) => new Set(Object.values(fields)).size === Object.values(fields).length),
+  cashAccountId: z.string().min(1).max(120),
+  incomeAccountId: z.string().min(1).max(120),
+  expenseAccountId: z.string().min(1).max(120),
+});
+export const CsvImportPreviewSchema = z.strictObject({
+  previewHash: z.string().regex(/^[0-9a-f]{64}$/),
+  ready: z.boolean(),
+  proposedPostings: z.number().int().nonnegative(),
+  rows: z.array(
+    z.strictObject({
+      row: z.number().int().min(2),
+      status: z.enum(['ready', 'duplicate', 'invalid']),
+      candidateId: z
+        .string()
+        .regex(/^[0-9a-f]{64}$/)
+        .optional(),
+      errors: z.array(
+        z.enum([
+          'COLUMN_COUNT',
+          'DATE',
+          'AMOUNT',
+          'CURRENCY',
+          'ACCOUNT',
+          'CATEGORY',
+          'DESCRIPTION',
+          'DUPLICATE_CONFLICT',
+        ]),
+      ),
+      spreadsheetSensitive: z.boolean(),
+    }),
+  ),
+});
+export const CsvImportCommitSchema = z.strictObject({
+  request: CsvImportRequestSchema,
+  previewHash: z.string().regex(/^[0-9a-f]{64}$/),
+});
+export const CsvImportResultSchema = z.strictObject({
+  committed: z.number().int().nonnegative(),
+  duplicates: z.number().int().nonnegative(),
+});
+export type CsvImportRequest = z.infer<typeof CsvImportRequestSchema>;
+export type CsvImportPreview = z.infer<typeof CsvImportPreviewSchema>;

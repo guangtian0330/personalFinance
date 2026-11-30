@@ -27,8 +27,21 @@ export interface JournalPage {
   readonly hasMore: boolean;
 }
 
+export interface ImportJournalEntry {
+  readonly transaction: JournalTransaction;
+  readonly idempotencyKey: string;
+  readonly requestHash: string;
+}
+
 export interface LedgerRepository {
   listAccounts(workspaceId: string): Promise<Account[]>;
+  canCommitImport(workspaceId: string, actorId: string): Promise<boolean>;
+  importAtomically(
+    workspaceId: string,
+    actorId: string,
+    batchHash: string,
+    entries: readonly ImportJournalEntry[],
+  ): Promise<void>;
   findByIdempotencyKey(
     workspaceId: string,
     idempotencyKey: string,
