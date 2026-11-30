@@ -102,7 +102,7 @@ SHAs are not written into their own commit.
 | M06-04 | Retirement transition budget preview | M06-03 | Integrated | [PR #65](https://github.com/guangtian0330/personalFinance/pull/65), merge `934bdd6be0ad45d72a2faef0f9895ef288556fc5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46326648933), independent re-review passed. ADR-0021. |
 | M06-05 | Scenario vs official plan integration gate | M06-04 | Integrated | [PR #67](https://github.com/guangtian0330/personalFinance/pull/67), merge `2896df72dafc728d154580daaeadc615875146b0`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46328202437) for `c2538f6615d5af4a65abe92c0b327d6d88ee1e1f`; independent review passed. |
 | M07-01 | Assets/liabilities/net worth historical views | M06-05 | Integrated | [PR #69](https://github.com/guangtian0330/personalFinance/pull/69), merge `873d33d118437545985374b89f53df2f31203f79`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46329521861), independent review passed. ADR-0022. |
-| M07-02 | FX snapshots and performance disclosures | M07-01 | Pending | Not started |
+| M07-02 | FX snapshots and performance disclosures | M07-01 | Verified | IT-008 dated FX and incomplete valuation. ADR-0023 and independent review. |
 | M07-03 | CSV import dry-run and duplicate detection | M07-02 | Pending | Not started |
 | M07-04 | JSON/CSV export and safe restore validation | M07-03 | Pending | Not started |
 | M07-05 | Annual summary and import/export regression gate | M07-04 | Pending | Not started |
@@ -1438,3 +1438,15 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
   two harness, six retained ledger and 32 browser cases passed. Independent
   final review passed.
 - [PR #69](https://github.com/guangtian0330/personalFinance/pull/69) merged as `873d33d118437545985374b89f53df2f31203f79`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46329521861) passed for `1fcf8ec0da3838923b6cd2deb30b91891ad2de0e`.
+
+## M07-02 dated FX evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0023 records
+  same-day manual FX provenance, the existing half-away rounding policy,
+  and opt-in conversion without changing native report responses.
+- IT-008 verifies distinct CAD and JPY balances, exact minor-unit rounding,
+  missing and zero rates, dated provenance, isolated FX movement and
+  unknown investment basis. The storage gate denies viewer replays.
+- Linux format, lint, typecheck, build, 48 Node regression, 107 Vitest,
+  two harness, six retained ledger and 34 browser cases passed. Independent
+  final re-review passed.

@@ -92,6 +92,13 @@
       "when": 1795996491764,
       "tag": "0012_m06_04_retirement_transitions",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795999175038,
+      "tag": "0013_m07_02_fx_rate_snapshots",
+      "breakpoints": true
     }
   ]
 }

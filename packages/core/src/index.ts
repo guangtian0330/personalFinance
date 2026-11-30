@@ -97,3 +97,5 @@ export { carCostBudgetLines } from './life-events/car.js';
 export { retirementBudgetLines, retirementStageAt } from './life-events/retirement.js';
 export { nativeNetWorth } from './reports/net-worth.js';
 export type { ReportMovement } from './reports/net-worth.js';
+export { rateFraction, valueNativeMinor, valueNativeSnapshot } from './fx/valuation.js';
+export type { FxRate } from './fx/valuation.js';

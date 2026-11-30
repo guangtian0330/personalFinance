@@ -251,6 +251,16 @@ export interface ScenarioRepository {
 }
 
 export interface ReportRepository {
+  findFxRates(
+    workspaceId: string,
+    quoteCurrency: CurrencyCode,
+    asOf: string,
+  ): Promise<import('@finpath/core').FxRate[]>;
+  saveFxRate(
+    workspaceId: string,
+    actorId: string,
+    rate: import('@finpath/core').FxRate,
+  ): Promise<'saved' | 'conflict'>;
   nativeMovements(
     workspaceId: string,
     exclusiveCutoff: string,

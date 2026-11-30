@@ -640,11 +640,56 @@ export const RetirementOptionsSchema = z.strictObject({
 });
 export type RetirementOptions = z.infer<typeof RetirementOptionsSchema>;
 
-export const NetWorthQuerySchema = z.strictObject({ asOf: z.iso.date() });
+export const NetWorthQuerySchema = z
+  .strictObject({
+    asOf: z.iso.date(),
+    reportingCurrency: CurrencySchema.optional(),
+    compareAsOf: z.iso.date().optional(),
+  })
+  .refine(
+    ({ asOf, compareAsOf, reportingCurrency }) =>
+      compareAsOf === undefined || (reportingCurrency !== undefined && compareAsOf < asOf),
+  );
+export const FxRateSnapshotSchema = z
+  .strictObject({
+    baseCurrency: CurrencySchema,
+    quoteCurrency: CurrencySchema,
+    asOf: z.iso.date(),
+    rateDecimal: z.string().regex(/^(0|[1-9]\d{0,17})(\.\d{1,18})?$/),
+    source: z.string().trim().min(1).max(100),
+  })
+  .refine(({ baseCurrency, quoteCurrency }) => baseCurrency !== quoteCurrency);
+
 const SignedReportMinorSchema = z.string().regex(/^-?(0|[1-9]\d*)$/);
+const ReportingValuationSchema = z.strictObject({
+  currency: CurrencySchema,
+  totalMinor: SignedReportMinorSchema.nullable(),
+  missingCurrencies: z.array(CurrencySchema),
+  rows: z.array(
+    z.strictObject({
+      currency: CurrencySchema,
+      convertedMinor: SignedReportMinorSchema.nullable(),
+      rate: FxRateSnapshotSchema.nullable(),
+    }),
+  ),
+  investmentReturnMinor: z.null(),
+  comparison: z
+    .strictObject({
+      asOf: z.iso.date(),
+      priorTotalMinor: SignedReportMinorSchema.nullable(),
+      netWorthMovementMinor: SignedReportMinorSchema.nullable(),
+      fxMovementMinor: SignedReportMinorSchema.nullable(),
+      unexplainedMovementMinor: SignedReportMinorSchema.nullable(),
+      priorRates: z.array(FxRateSnapshotSchema),
+      currentRates: z.array(FxRateSnapshotSchema),
+      missingCurrencies: z.array(CurrencySchema),
+    })
+    .optional(),
+});
 export const NetWorthResponseSchema = z.strictObject({
   asOf: z.iso.date(),
   timezone: z.string().min(1),
+  valuation: ReportingValuationSchema.optional(),
   totals: z.array(
     z.strictObject({
       currency: CurrencySchema,
@@ -665,3 +710,5 @@ export const NetWorthResponseSchema = z.strictObject({
   ),
 });
 export type NetWorthResponse = z.infer<typeof NetWorthResponseSchema>;
+
+export type FxRateSnapshot = z.infer<typeof FxRateSnapshotSchema>;
