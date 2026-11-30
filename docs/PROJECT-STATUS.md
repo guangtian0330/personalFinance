@@ -100,7 +100,7 @@ SHAs are not written into their own commit.
 | M06-02 | Detached scenario simulation | M06-01 | Integrated | [PR #60](https://github.com/guangtian0330/personalFinance/pull/60), merge `683288923ff87238fdd27f36c3e63489c4b0c356`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46322291842) and independent re-review passed. ADR-0019. |
 | M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Integrated | [PR #63](https://github.com/guangtian0330/personalFinance/pull/63), merge `99ce1670ad5a201abc77ada93dda6d24979af6a9`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46325144454), independent re-review passed. ADR-0020. |
 | M06-04 | Retirement transition budget preview | M06-03 | Integrated | [PR #65](https://github.com/guangtian0330/personalFinance/pull/65), merge `934bdd6be0ad45d72a2faef0f9895ef288556fc5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46326648933), independent re-review passed. ADR-0021. |
-| M06-05 | Scenario vs official plan integration gate | M06-04 | Pending | Not started |
+| M06-05 | Scenario vs official plan integration gate | M06-04 | Verified | IT-004/007 integrated regression and independent review passed. |
 | M07-01 | Assets/liabilities/net worth historical views | M06-05 | Pending | Not started |
 | M07-02 | FX snapshots and performance disclosures | M07-01 | Pending | Not started |
 | M07-03 | CSV import dry-run and duplicate detection | M07-02 | Pending | Not started |
@@ -1415,3 +1415,14 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
   harness, six retained ledger and 30 browser cases passed using workspace
   system Chromium. Independent re-review passed.
 - [PR #65](https://github.com/guangtian0330/personalFinance/pull/65) merged as `934bdd6be0ad45d72a2faef0f9895ef288556fc5`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46326648933) passed for `b14d8891e63f3af45f7e0a8fb8f7ff389ac5d25e`.
+
+## M06-05 scenario and life-event evidence
+
+- IT-004/007 exercises detached shock replay, car cost draft and competing
+  retirement confirmations. One confirmation creates version 3 and one
+  conflicts. Replaying accepted IDs leaves versions unchanged.
+- Historical variance, accepted allocation plan, goals and journal evidence
+  remain unchanged. Existing browser cases cover cancellation and the budget
+  effective boundary.
+- Linux format, lint, typecheck, build, full test, six retained ledger cases
+  and 30 browser cases passed. Independent review passed.
