@@ -99,7 +99,7 @@ SHAs are not written into their own commit.
 | M06-01 | Recurring income, expenses and monthly cash forecast | M05-06 | Integrated | [PR #58](https://github.com/guangtian0330/personalFinance/pull/58), merge `fd549a8f49518e3c16be46c552607fd40e433678`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46321034361) and independent re-review passed. ADR-0018. |
 | M06-02 | Detached scenario simulation | M06-01 | Integrated | [PR #60](https://github.com/guangtian0330/personalFinance/pull/60), merge `683288923ff87238fdd27f36c3e63489c4b0c356`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46322291842) and independent re-review passed. ADR-0019. |
 | M06-03 | Car-purchase transition to recurring operating costs | M06-02 | Integrated | [PR #63](https://github.com/guangtian0330/personalFinance/pull/63), merge `99ce1670ad5a201abc77ada93dda6d24979af6a9`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46325144454), independent re-review passed. ADR-0020. |
-| M06-04 | Retirement transition budget preview | M06-03 | Pending | Not started |
+| M06-04 | Retirement transition budget preview | M06-03 | Verified | Future-effective retirement template and independent re-review passed. ADR-0021. |
 | M06-05 | Scenario vs official plan integration gate | M06-04 | Pending | Not started |
 | M07-01 | Assets/liabilities/net worth historical views | M06-05 | Pending | Not started |
 | M07-02 | FX snapshots and performance disclosures | M07-01 | Pending | Not started |
@@ -1400,3 +1400,17 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
   harness, six retained ledger and 28 browser cases passed using workspace
   system Chromium. Independent re-review passed.
 - [PR #63](https://github.com/guangtian0330/personalFinance/pull/63) merged as `99ce1670ad5a201abc77ada93dda6d24979af6a9`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46325144454) passed for `ef188abd05832cb88dfcf13e2f30bc099c5336de`.
+
+## M06-04 retirement transition evidence
+
+- 「Muse 代决，用户 2026-11-29 授权」. ADR-0021 records workspace
+  effective dates, selectable expenses and projected income, plus the
+  accumulation, transition and drawdown boundaries.
+- Consent atomically creates the future-period budget version and immutable
+  transition snapshot. The normal budget view retains the prior effective
+  version until the boundary. Tests cover the day before and exact effective
+  instant, duplicate confirmation, snapshot replacement denial, older budgets,
+  other goals, posted income and no ledger side effects.
+- Linux format, lint, typecheck, build, 48 Node regression, 102 Vitest, two
+  harness, six retained ledger and 30 browser cases passed using workspace
+  system Chromium. Independent re-review passed.

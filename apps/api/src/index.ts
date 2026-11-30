@@ -1,3 +1,4 @@
+import { registerRetirementRoutes } from './retirement.ts';
 import { registerCarPurchaseRoutes } from './car-purchase.ts';
 import { registerScenarioRoutes } from './scenarios.ts';
 import { registerFundingPlanRoutes } from './funding-plans.ts';
@@ -145,6 +146,7 @@ export function createApp(
   registerFundingPlanRoutes(app, dependencies.reservations, dependencies.fundingPlans);
   registerScenarioRoutes(app, dependencies.scenarios, dependencies.reservations);
   registerCarPurchaseRoutes(app, dependencies);
+  registerRetirementRoutes(app, dependencies);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 

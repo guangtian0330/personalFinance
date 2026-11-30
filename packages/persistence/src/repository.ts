@@ -69,9 +69,8 @@ export interface CategoryRepository {
   archive(workspaceId: string, id: string, archivedAt: string): Promise<Category | undefined>;
 }
 
-export interface CarBudgetGuard {
-  readonly goalId: string;
-  readonly goalVersion: number;
+export interface LifeEventBudgetGuard {
+  readonly goal?: { readonly id: string; readonly version: number };
   readonly baseBudgetId: string | null;
   readonly baseBudgetRevision: number | null;
 }
@@ -82,7 +81,8 @@ export interface BudgetRepository {
     createdBy: string,
     id: string,
     input: BudgetDraft,
-    guard?: CarBudgetGuard,
+    guard?: LifeEventBudgetGuard,
+    retirement?: { readonly effectiveAt: string; readonly snapshotJson: string },
   ): Promise<void>;
   replaceDraftLines(
     workspaceId: string,
@@ -98,6 +98,9 @@ export interface BudgetRepository {
     expectedActiveVersion?: number,
   ): Promise<void>;
   get(workspaceId: string, id: string): Promise<BudgetVersion | null>;
+  listRetirementTransitions(
+    workspaceId: string,
+  ): Promise<{ budgetId: string; snapshotJson: string }[]>;
   list(workspaceId: string): Promise<BudgetVersion[]>;
   getVariance(
     workspaceId: string,

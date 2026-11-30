@@ -1,3 +1,4 @@
+import { RetirementTransitionPanel } from './RetirementTransitionPanel.js';
 import { CarPurchasePanel } from './CarPurchasePanel.js';
 import { FundingPlanDisclosure } from './FundingPlanPanel.js';
 import type { AccountResponse, GoalFundingPreview, GoalResponse } from '@finpath/contracts';
@@ -364,6 +365,7 @@ export function GoalPanel({
       </ul>
       {!loading && goals.length === 0 && <p>暂无目标。</p>}
       <FundingPlanDisclosure client={client} goals={goals} />
+      <RetirementTransitionPanel client={client} />
     </section>
   );
 }
