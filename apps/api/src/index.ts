@@ -1,3 +1,4 @@
+import { registerReportRoutes } from './reports.ts';
 import { registerRetirementRoutes } from './retirement.ts';
 import { registerCarPurchaseRoutes } from './car-purchase.ts';
 import { registerScenarioRoutes } from './scenarios.ts';
@@ -7,6 +8,7 @@ import { registerGoalRoutes } from './goals.ts';
 import { registerOnboardingRoutes } from './onboarding.ts';
 import {
   API_PREFIX,
+  NetWorthQuerySchema,
   AccountResponseSchema,
   ActivateBudgetRequestSchema,
   BudgetDraftSchema,
@@ -46,6 +48,7 @@ import type {
   GoalRepository,
   OnboardingProfileRepository,
   ReservationRepository,
+  ReportRepository,
   ScenarioRepository,
 } from '@finpath/persistence/repository';
 import { Hono } from 'hono';
@@ -67,6 +70,7 @@ export function createApp(
     readonly budgets?: BudgetRepository;
     readonly goals?: GoalRepository;
     readonly reservations?: ReservationRepository;
+    readonly reports?: ReportRepository;
     readonly scenarios?: ScenarioRepository;
     readonly fundingPlans?: FundingPlanRepository;
     readonly onboarding?: OnboardingProfileRepository;
@@ -127,13 +131,17 @@ export function createApp(
     const varianceQuery =
       context.req.method === 'GET' &&
       /^\/api\/v1\/private\/budgets\/[^/]+\/variance$/.test(url.pathname);
-    const querySchema = transactionList
-      ? TransactionQuerySchema
-      : varianceQuery
-        ? BudgetVarianceQuerySchema
-        : context.req.method === 'GET' && url.pathname === `${API_PREFIX}/private/preferences`
-          ? DashboardQuerySchema
-          : EmptyQuerySchema;
+    const netWorthQuery =
+      context.req.method === 'GET' && url.pathname === `${API_PREFIX}/private/reports/net-worth`;
+    const querySchema = netWorthQuery
+      ? NetWorthQuerySchema
+      : transactionList
+        ? TransactionQuerySchema
+        : varianceQuery
+          ? BudgetVarianceQuerySchema
+          : context.req.method === 'GET' && url.pathname === `${API_PREFIX}/private/preferences`
+            ? DashboardQuerySchema
+            : EmptyQuerySchema;
     const valid = query !== null && querySchema.safeParse(query).success;
     if (!valid) {
       throw new ApiFailure('INVALID_REQUEST');
@@ -147,6 +155,7 @@ export function createApp(
   registerScenarioRoutes(app, dependencies.scenarios, dependencies.reservations);
   registerCarPurchaseRoutes(app, dependencies);
   registerRetirementRoutes(app, dependencies);
+  registerReportRoutes(app, dependencies.reports, dependencies.scenarios);
 
   app.get(`${API_PREFIX}/health`, (context) => context.json(health));
 

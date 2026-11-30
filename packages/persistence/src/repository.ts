@@ -249,3 +249,10 @@ export interface ScenarioRepository {
     createdAt: string;
   }): Promise<string>;
 }
+
+export interface ReportRepository {
+  nativeMovements(
+    workspaceId: string,
+    exclusiveCutoff: string,
+  ): Promise<import('@finpath/core').ReportMovement[]>;
+}

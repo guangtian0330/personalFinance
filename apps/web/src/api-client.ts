@@ -1,6 +1,8 @@
 import {
   API_ERRORS,
   API_PREFIX,
+  NetWorthResponseSchema,
+  type NetWorthResponse,
   RetirementConfirmationSchema,
   RetirementHistorySchema,
   RetirementOptionsSchema,
@@ -324,6 +326,14 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         '/private/retirement-transitions/confirm',
         jsonPost({ previewHash, request: input }),
         RetirementConfirmationSchema,
+        200,
+      );
+    },
+    getNetWorth(asOf: string, signal?: AbortSignal): Promise<NetWorthResponse> {
+      return request(
+        `/private/reports/net-worth?asOf=${encodeURIComponent(asOf)}`,
+        { cache: 'no-store', signal: signal ?? null },
+        NetWorthResponseSchema,
         200,
       );
     },

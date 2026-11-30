@@ -1,3 +1,5 @@
+import { createReportRepository } from './reports.js';
+import type { ReportRepository } from './repository.js';
 import { createScenarioRepository } from './scenarios.js';
 import type { ScenarioRepository } from './repository.js';
 import { createFundingPlanRepository } from './funding-plans.js';
@@ -136,6 +138,7 @@ export function openLocalLedger(options: {
   readonly decisions: DecisionTraceRepository;
   readonly fundingPlans: FundingPlanRepository;
   readonly scenarios: ScenarioRepository;
+  readonly reports: ReportRepository;
   readonly categories: CategoryRepository;
   readonly budgets: BudgetRepository;
   readonly goals: GoalRepository;
@@ -161,6 +164,7 @@ export function openLocalLedger(options: {
       decisions: createDecisionTraceRepository(database, options.algorithmRegistry),
       fundingPlans: createFundingPlanRepository(database),
       scenarios: createScenarioRepository(database),
+      reports: createReportRepository(database),
       categories: createCategoryRepository(database),
       budgets: createBudgetRepository(database),
       goals: createGoalRepository(database),
