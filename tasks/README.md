@@ -47,7 +47,7 @@
 | `M07-02` | Integrated | [PR #71](https://github.com/guangtian0330/personalFinance/pull/71), merge `f46c1a88fbfa84bb66d772953aa1a59fa004cad2`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46330946135) for `73c0deeaa75ec5c41fe9a1b4bb3bce6d082525e5`, independent review passed. ADR-0023. |
 | `M07-03` | Integrated | [PR #73](https://github.com/guangtian0330/personalFinance/pull/73), merge `a4540fecfcfc1413461d02bbe0b32965d90204e5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46332895118) for `2a76dba69547bedf4018a6a89bc9d358525efbd4`, independent re-review passed. ADR-0024. |
 | `M07-04` | Integrated | [PR #75](https://github.com/guangtian0330/personalFinance/pull/75), merge `512633e6f755d5ed46074699819b6f77074de15e`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46334677343) for `a0d191042fc2cbc497ff3b350d0a69edc3c4bfb3`, independent re-review passed. ADR-0025. |
-| `M07-05` | Verified | IT-001/006/008 and independent review passed. Awaiting exact-head CI and Muse U acceptance. |
+| `M07-05` | Integrated | [PR #77](https://github.com/guangtian0330/personalFinance/pull/77), merge `4b28bbfb105a9e465c9303784daa91fa7e849a4a`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46790822439) for `cc94e0e1ef3e75dfb7a7ad34dfa0987bffc7d0cd`; independent review passed. Muse U acceptance pending, with the checklist in [project status](../docs/PROJECT-STATUS.md). |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly
