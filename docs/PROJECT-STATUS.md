@@ -39,7 +39,7 @@ Updated: 2026-11-29 (America/Toronto).
 
 ## Permanent progress checklist and full Step status
 
-Updated: 2026-11-24 (America/Toronto). `M00-BOOTSTRAP-000` is complete and is
+Updated: 2026-12-01 (America/Toronto). `M00-BOOTSTRAP-000` is complete and is
 outside the 53 Steps. Status meanings: Pending, In Progress, Blocked, Failed,
 Verified (required local gates), Delivered (verified, committed, pushed and PR
 created), Integrated (merged to main). The exact SHA, PR, push and CI evidence
@@ -52,10 +52,10 @@ SHAs are not written into their own commit.
 | M01 | Ledger | 6/6 Integrated |
 | M02 | Budget | 5/5 Integrated |
 | M03 | Onboarding | 5/5 Integrated |
-| M04 | Goals | 5/6 Integrated |
-| M05 | Allocation | 0/6 Integrated |
-| M06 | Forecasting | 0/5 Integrated |
-| M07 | Assets / Data | 0/5 Integrated |
+| M04 | Goals | 6/6 Integrated |
+| M05 | Allocation | 6/6 Integrated |
+| M06 | Forecasting | 5/5 Integrated |
+| M07 | Assets / Data | 4/5 Integrated |
 | M08 | Authentication / Security | 0/5 Integrated |
 | M09 | Integration / Release | 0/5 Integrated |
 
@@ -105,7 +105,7 @@ SHAs are not written into their own commit.
 | M07-02 | FX snapshots and performance disclosures | M07-01 | Integrated | [PR #71](https://github.com/guangtian0330/personalFinance/pull/71), merge `f46c1a88fbfa84bb66d772953aa1a59fa004cad2`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46330946135), independent review passed. ADR-0023. |
 | M07-03 | CSV import dry-run and duplicate detection | M07-02 | Integrated | [PR #73](https://github.com/guangtian0330/personalFinance/pull/73), merge `a4540fecfcfc1413461d02bbe0b32965d90204e5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46332895118), independent re-review passed. ADR-0024. |
 | M07-04 | JSON/CSV export and safe restore validation | M07-03 | Integrated | [PR #75](https://github.com/guangtian0330/personalFinance/pull/75), merge `512633e6f755d5ed46074699819b6f77074de15e`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46334677343), independent re-review passed. ADR-0025. |
-| M07-05 | Annual summary and import/export regression gate | M07-04 | Pending | Not started |
+| M07-05 | Annual summary and import/export regression gate | M07-04 | Verified | Linux gates and independent review passed. Exact-head CI and Muse U acceptance pending. |
 | M08-01 | Select and validate real authentication adapter | M07-05 | Pending | Not started |
 | M08-02 | Registration/login/logout/password recovery | M08-01 | Pending | Not started |
 | M08-03 | Resource-level tenant isolation and roles | M08-02 | Pending | Not started |
@@ -1480,3 +1480,40 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
   two harness, six retained ledger and 38 browser cases passed. Independent
   final re-review passed.
 - [PR #75](https://github.com/guangtian0330/personalFinance/pull/75) merged as `512633e6f755d5ed46074699819b6f77074de15e`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46334677343) passed for `a0d191042fc2cbc497ff3b350d0a69edc3c4bfb3`.
+
+## M07-05 annual reports and data portability evidence
+
+- IT-001 reconciles annual grocery actuals of CAD 270 and net worth of
+  CAD 9,630. The transfer and card settlement do not add consumption.
+- IT-008 separates CAD and JPY, exposes missing dated FX and provenance,
+  and reconciles CAD −270 of operating savings separately from CAD 0.10
+  of exchange-rate movement.
+- IT-006 validates an isolated empty SQLite target, replays a synthetic
+  export with database constraints enabled, and compares the re-export,
+  digest, annual report, native balances and reservation events. Duplicate
+  restore is rejected. The failure paths redact the input and write no logs.
+- Linux format, lint, typecheck, build, 48 Node regression, 112 Vitest, two
+  harness, six retained ledger and 38 browser cases passed. Independent
+  code review passed.
+
+### M07-05 U acceptance checklist (pending)
+
+Muse (电子谦哥), delegated by the user, can use the merged build and synthetic
+IT-001/006/008 data. For the empty-target restore drill, run
+`pnpm exec vitest run apps/api/tests/M07-05.portability.vitest.test.mjs`.
+
+1. Inspect the annual expense/savings reconciliation and separate native
+   CAD and JPY totals.
+2. Inspect dated FX provenance and the incomplete state for a missing rate.
+   Check that an FX-only change is separate from savings.
+3. Preview a malformed CSV and confirm the batch leaves the ledger
+   unchanged. Reimport an identical valid row and inspect duplicate handling.
+4. Download JSON and CSV, run the synthetic clean-target restore, compare
+   counts, balances and reservations, and safely inspect CSV text protection.
+5. Verify readable feedback, keyboard focus and 390px without horizontal
+   overflow on the report and data panels.
+
+Record reviewer and delegated role, date/time and timezone, tested merge SHA
+and PR, fixture/environment, each outcome, overall result, supporting evidence
+and any nonblocking follow-ups. Technical integration and U acceptance are
+tracked separately. M08-01 preliminary analysis may proceed while U is pending.
