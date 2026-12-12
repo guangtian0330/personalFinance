@@ -4,6 +4,13 @@ Updated: 2026-12-12 (America/Toronto).
 
 ## Current stage
 
+**M02–M09 已集成 42/42，含 M00、M01 共 53/53。**
+Muse 按 2026-12-12 下午授权代决，接受 `v0.1.0-rc.1` 本地合成数据候选提案，用户回来复核。继续阻止生产发布。
+
+[候选提案](release/M09-05-proposal.md) · [许可清单](release/M09-05-licenses.md) · [恢复手册](operations/M09-04-recovery.md)
+
+### Integration history
+
 - Earlier task: `M01-06` — Ledger reconciliation and currency regression suite.
   M00-05 and M01-01 through M01-06 are integrated.
 - M01-05 state: Integrated through [PR #6](https://github.com/guangtian0330/personalFinance/pull/6),
@@ -20,18 +27,16 @@ Updated: 2026-12-12 (America/Toronto).
 - Git delivery: M01-06 merged through [PR #9](https://github.com/guangtian0330/personalFinance/pull/9)
   as `0cb5b8eac0a3496ff9eae31a39efb406e086fa3d` after the independent review and
   exact-head Ubuntu and Windows CI passed.
-- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is Integrated through [PR #28](https://github.com/guangtian0330/personalFinance/pull/28). M03-05 is Integrated through [PR #30](https://github.com/guangtian0330/personalFinance/pull/30). Muse accepted the onboarding/features UX gate on 2026-11-29 (8/8). M04-01 is Integrated through [PR #33](https://github.com/guangtian0330/personalFinance/pull/33). M04-02 is Integrated through [PR #35](https://github.com/guangtian0330/personalFinance/pull/35). M04-03 is Integrated through [PR #37](https://github.com/guangtian0330/personalFinance/pull/37). M04-04 is Integrated through [PR #39](https://github.com/guangtian0330/personalFinance/pull/39). M04-05 is Integrated through [PR #41](https://github.com/guangtian0330/personalFinance/pull/41). M04-06 is Integrated through [PR #43](https://github.com/guangtian0330/personalFinance/pull/43). Muse accepted the goals/funding U gate on 2026-11-29 (8/8). M05-01 is Integrated through [PR #46](https://github.com/guangtian0330/personalFinance/pull/46). M05-02 is Integrated through [PR #48](https://github.com/guangtian0330/personalFinance/pull/48). M05-03 is Integrated through [PR #50](https://github.com/guangtian0330/personalFinance/pull/50). M05-04 is Integrated through [PR #52](https://github.com/guangtian0330/personalFinance/pull/52). M05-05 is Integrated through [PR #54](https://github.com/guangtian0330/personalFinance/pull/54). M05-06 is Integrated through [PR #56](https://github.com/guangtian0330/personalFinance/pull/56). Muse accepted the U gate on 2026-11-29 (5/5). M06-01 is Integrated through [PR #58](https://github.com/guangtian0330/personalFinance/pull/58). M06-02 is Integrated through [PR #60](https://github.com/guangtian0330/personalFinance/pull/60). M06-03 is Integrated through [PR #63](https://github.com/guangtian0330/personalFinance/pull/63). M06-04 is Integrated through [PR #65](https://github.com/guangtian0330/personalFinance/pull/65). M06-05 is Integrated through [PR #67](https://github.com/guangtian0330/personalFinance/pull/67). M07-01 is Integrated through [PR #69](https://github.com/guangtian0330/personalFinance/pull/69). M07-02 is Integrated through [PR #71](https://github.com/guangtian0330/personalFinance/pull/71). M07-03 is Integrated through [PR #73](https://github.com/guangtian0330/personalFinance/pull/73). M07-04 is Integrated through [PR #75](https://github.com/guangtian0330/personalFinance/pull/75). M07-05 technical delivery is Integrated through [PR #77](https://github.com/guangtian0330/personalFinance/pull/77). Muse accepted M07 U (5/5). M08-01 is Integrated through PR #79. M08-02 is Integrated through PR #81. M08-03 is Integrated through PR #83. M08-04 is Integrated through PR #85. M08-05 is Integrated through PR #87. M09-01 is Integrated through PR #89. M09-02 is Integrated through PR #91. M09-03 is Integrated through PR #93. M09-04 is Integrated through PR #95. M09-05 awaits owner review. M02–M09 progress is 41/42 Integrated.
+- M02-01 is Integrated through [PR #11](https://github.com/guangtian0330/personalFinance/pull/11). M02-02 is Integrated through [PR #13](https://github.com/guangtian0330/personalFinance/pull/13). M02-03 is Integrated through [PR #15](https://github.com/guangtian0330/personalFinance/pull/15). M02-04 is Integrated through [PR #17](https://github.com/guangtian0330/personalFinance/pull/17). M02-05 is Integrated through [PR #19](https://github.com/guangtian0330/personalFinance/pull/19). Muse accepted the human budget UX gate on 2026-11-28 (8/8). M03-01 is Integrated through [PR #21](https://github.com/guangtian0330/personalFinance/pull/21). M03-02 is Integrated through [PR #23](https://github.com/guangtian0330/personalFinance/pull/23). M03-03 is Integrated through [PR #25](https://github.com/guangtian0330/personalFinance/pull/25). M03-04 is Integrated through [PR #28](https://github.com/guangtian0330/personalFinance/pull/28). M03-05 is Integrated through [PR #30](https://github.com/guangtian0330/personalFinance/pull/30). Muse accepted the onboarding/features UX gate on 2026-11-29 (8/8). M04-01 is Integrated through [PR #33](https://github.com/guangtian0330/personalFinance/pull/33). M04-02 is Integrated through [PR #35](https://github.com/guangtian0330/personalFinance/pull/35). M04-03 is Integrated through [PR #37](https://github.com/guangtian0330/personalFinance/pull/37). M04-04 is Integrated through [PR #39](https://github.com/guangtian0330/personalFinance/pull/39). M04-05 is Integrated through [PR #41](https://github.com/guangtian0330/personalFinance/pull/41). M04-06 is Integrated through [PR #43](https://github.com/guangtian0330/personalFinance/pull/43). Muse accepted the goals/funding U gate on 2026-11-29 (8/8). M05-01 is Integrated through [PR #46](https://github.com/guangtian0330/personalFinance/pull/46). M05-02 is Integrated through [PR #48](https://github.com/guangtian0330/personalFinance/pull/48). M05-03 is Integrated through [PR #50](https://github.com/guangtian0330/personalFinance/pull/50). M05-04 is Integrated through [PR #52](https://github.com/guangtian0330/personalFinance/pull/52). M05-05 is Integrated through [PR #54](https://github.com/guangtian0330/personalFinance/pull/54). M05-06 is Integrated through [PR #56](https://github.com/guangtian0330/personalFinance/pull/56). Muse accepted the U gate on 2026-11-29 (5/5). M06-01 is Integrated through [PR #58](https://github.com/guangtian0330/personalFinance/pull/58). M06-02 is Integrated through [PR #60](https://github.com/guangtian0330/personalFinance/pull/60). M06-03 is Integrated through [PR #63](https://github.com/guangtian0330/personalFinance/pull/63). M06-04 is Integrated through [PR #65](https://github.com/guangtian0330/personalFinance/pull/65). M06-05 is Integrated through [PR #67](https://github.com/guangtian0330/personalFinance/pull/67). M07-01 is Integrated through [PR #69](https://github.com/guangtian0330/personalFinance/pull/69). M07-02 is Integrated through [PR #71](https://github.com/guangtian0330/personalFinance/pull/71). M07-03 is Integrated through [PR #73](https://github.com/guangtian0330/personalFinance/pull/73). M07-04 is Integrated through [PR #75](https://github.com/guangtian0330/personalFinance/pull/75). M07-05 technical delivery is Integrated through [PR #77](https://github.com/guangtian0330/personalFinance/pull/77). Muse accepted M07 U (5/5). M08-01 is Integrated through PR #79. M08-02 is Integrated through PR #81. M08-03 is Integrated through PR #83. M08-04 is Integrated through PR #85. M08-05 is Integrated through PR #87. M09-01 is Integrated through PR #89. M09-02 is Integrated through PR #91. M09-03 is Integrated through PR #93. M09-04 is Integrated through PR #95. M09-05 is Integrated through PR #97 for the local proposal only.
 
 ## 待确认问题
 
-### M09-05 — 2026-12-12 20:38 UTC（15:38 America/Toronto）暂停最终验收
+无待确认问题。
 
-问题原文：是否接受提交 2a45dfadc26ea88720904f8f5a52bcc3fb2375fc 的 v0.1.0-rc.1 本地合成数据候选提案，并继续阻止生产发布？
+### M09-05 已解决
 
-建议方案：仅接受上述本地审核范围，保留生产阻塞项。若需修订，请列明项目。
-依据 TEST-MILESTONES 第 8 项，最终候选 R+U 需要用户明确结论。已完成本地替代
-验证和独立证据审查，代决授权不替代最终用户审核。按 2026-12-12 特别授权
-仅推送阻塞记录与[提案材料](release/M09-05-proposal.md)。未授权打标签、发布或部署。
+Muse 按 2026-12-12 下午授权代决，接受 `v0.1.0-rc.1` 本地合成数据候选提案，用户回来复核。继续阻止生产发布。
+按用户随后明确指令登记 Integrated。该决定仅覆盖候选提案，不代表用户本人已完成复核，也不授权创建标签、发布 Release、部署或输入凭证。
 
 ### 历史记录
 
@@ -72,7 +77,7 @@ SHAs are not written into their own commit.
 | M06 | Forecasting | 5/5 Integrated |
 | M07 | Assets / Data | 5/5 Integrated |
 | M08 | Authentication / Security | 5/5 Integrated |
-| M09 | Integration / Release | 4/5 Integrated |
+| M09 | Integration / Release | 5/5 Integrated |
 
 ### All 53 planned Steps
 
@@ -130,7 +135,7 @@ SHAs are not written into their own commit.
 | M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Integrated | [PR #91](https://github.com/guangtian0330/personalFinance/pull/91) merged as `fcdbea30f4b505a744dccbaf99142bf10e63763b`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49019225154) passed for `b0b8ee7b24b645d75d21fd670d0c23cf10915ee3`. Independent review passed. |
 | M09-03 | Cloud quota/performance and stress evaluation | M09-02 | Integrated | [PR #93](https://github.com/guangtian0330/personalFinance/pull/93) merged as `e8111af7669df0e12e676e0a603503c161745376`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49020755273) passed for `9b24e2b532999106b195af51bd76430864c18d84`. Independent review passed. |
 | M09-04 | Backup/recovery and operations handbook | M09-03 | Integrated | [PR #95](https://github.com/guangtian0330/personalFinance/pull/95) merged as `2a45dfadc26ea88720904f8f5a52bcc3fb2375fc`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49021926897) passed for `bb455d3eddb413d695dabd66800014e157cb45e5`. Independent review passed. |
-| M09-05 | Final release review and version tag proposal | M09-04 | Blocked | [Local proposal](release/M09-05-proposal.md) pending explicit owner R+U. Production blocked. |
+| M09-05 | Final release review and version tag proposal | M09-04 | Integrated | [PR #97](https://github.com/guangtian0330/personalFinance/pull/97) merged as `d25325fd40c95f83888c290ce2e26750e4744b59`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49023496595) passed for `5ce2e6c31863acbfa6f11c02100df83030d5b72c`. Independent evidence review passed. Muse 按 2026-12-12 下午授权代决，接受 `v0.1.0-rc.1` 本地合成数据候选提案，用户回来复核。继续阻止生产发布。 |
 
 ## M00-05 integration and M01-01 verification
 
@@ -1609,7 +1614,7 @@ Muse 代决，用户 2026-11-29 授权。Independent workload review before meas
 
 Independent review subtask witnessed a separate M09-04 and M07-04 rerun at 2026-12-12 20:19 UTC on Linux Node 24.22.3 against e8111af plus drill SHA-256 c8884bba3b897f43d0d3c21ce4ab9bca055864148c67fd2021b55de5f2db5984. Three tests passed. 278528 bytes restored and verified in 3.97 ms, matching all 21 table digests and counts, CAD debit and credit 12000 minor each, reserved 5000 and available 7000. Failure cases did not overwrite prior data. Linux format, lint, typecheck, build, full tests, ledger and 40 Chromium cases passed. See docs/operations/M09-04-recovery.md for scope and incident procedure. Hosted D1, encrypted recovery and production continuity remain unverified.
 
-## M09-05 review evidence — pending owner decision
+## M09-05 review evidence — local proposal accepted by delegation
 
 Candidate `2a45dfadc26ea88720904f8f5a52bcc3fb2375fc` is the merge of PR #95.
 PR #96 merged as `09cb83573f1dc24c4ff33d1b9118a66e68cda218` after
@@ -1619,4 +1624,5 @@ The Linux candidate rerun passed format, lint, typecheck, build, 48 regressions,
 126 Vitest, two harness, six ledger and 40 Chromium cases. The independent reviewer
 validated proposal evidence and reproduced all 92 package/version/license entries.
 See [review](release/M09-05-proposal.md) and [inventory](release/M09-05-licenses.md).
-This status update records a blocked Step. No tag, release, deployment or owner approval.
+Muse 按 2026-12-12 下午授权代决，接受 `v0.1.0-rc.1` 本地合成数据候选提案，用户回来复核。继续阻止生产发布。
+No tag, release, deployment or credential entry. User follow-up review remains separate.
