@@ -22,7 +22,7 @@ test('isolated provider registration, logout, recovery and session revocation', 
   });
   const app = createApp(
     { runtime: 'local-node', sessions },
-    { ledger: { listAccounts: async () => [] } },
+    { membershipRole: () => 'owner', ledger: { listAccounts: async () => [] } },
   );
   async function post(path, body, cookie = '', site = origin) {
     const response = await app.request(origin + '/api/v1/auth/' + path, {

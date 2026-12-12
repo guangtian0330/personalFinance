@@ -30,6 +30,9 @@ export function createAuthProvider(config: AuthConfiguration): AuthProvider {
   if (config.sessions !== undefined) {
     if (
       config.mockAuth === 'true' ||
+      (config.sessions?.origin !== undefined &&
+        (!config.sessions.origin.startsWith('https://') ||
+          URL.parse(config.sessions.origin)?.origin !== config.sessions.origin)) ||
       typeof config.sessions?.api?.getSession !== 'function' ||
       typeof config.sessions.resolveActiveMembership !== 'function'
     )
@@ -75,11 +78,21 @@ export function assertLocalMockRequest(request: Request): void {
 export function requireAuth(
   provider: AuthProvider,
   useSession = false,
+  origin?: string,
+  membershipRole?: (workspaceId: string, actorId: string) => string | null,
 ): MiddlewareHandler<ApiEnvironment> {
   return async (context, next) => {
     context.set('auth', null);
-    // Cookie mutations stay closed until the session flow supplies CSRF protection.
-    if (useSession && context.req.method !== 'GET') throw new ApiFailure('UNAUTHENTICATED');
+    const write = context.req.method !== 'GET' && context.req.method !== 'HEAD';
+    if (
+      useSession &&
+      write &&
+      (!origin ||
+        !membershipRole ||
+        context.req.header('Origin') !== origin ||
+        new URL(context.req.url).origin !== origin)
+    )
+      throw new ApiFailure('UNAUTHENTICATED');
     const identity = await provider.authenticate(
       context.req.header(useSession ? 'Cookie' : 'Authorization'),
     );
@@ -91,6 +104,15 @@ export function requireAuth(
       !identity.workspaceId.trim()
     ) {
       throw new ApiFailure('UNAUTHENTICATED');
+    }
+    if (useSession) {
+      if (!membershipRole) throw new ApiFailure('UNAUTHENTICATED');
+      const role = membershipRole(identity.workspaceId, identity.actorId);
+      if (role !== 'owner' && role !== 'editor' && role !== 'viewer')
+        throw new ApiFailure('NOT_FOUND');
+      if (write && role === 'viewer') throw new ApiFailure('NOT_FOUND');
+      if (role !== 'owner' && context.req.path.startsWith('/api/v1/private/exports/'))
+        throw new ApiFailure('NOT_FOUND');
     }
     // Copy only verified fields into this request; never reuse mutable provider state.
     context.set(

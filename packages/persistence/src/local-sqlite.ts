@@ -137,6 +137,10 @@ export function openLocalLedger(options: {
   readonly seedDemoWorkspace: boolean;
   readonly algorithmRegistry?: readonly AlgorithmDefinition[];
 }): {
+  readonly resolveActiveMembership: (
+    subject: string,
+  ) => Promise<{ actorId: string; workspaceId: string } | null>;
+  readonly membershipRole: (workspaceId: string, actorId: string) => string | null;
   readonly ledger: LedgerRepository;
   readonly backup: {
     read: (workspaceId: string, actorId: string) => unknown;
@@ -167,6 +171,24 @@ export function openLocalLedger(options: {
     const client = createLocalD1Client(native) as never;
     const database = drizzle(client, { schema: persistenceSchema }) as PersistenceDatabase;
     return {
+      async resolveActiveMembership(subject) {
+        const rows = native
+          .prepare(`SELECT m.workspace_id, m.user_id FROM memberships m
+          JOIN users u ON m.user_id = u.id WHERE u.auth_provider_subject = ?
+          AND m.status = 'active' LIMIT 2`)
+          .all(subject);
+        const member = rows[0];
+        if (rows.length !== 1 || !member) return null;
+        return { actorId: String(member.user_id), workspaceId: String(member.workspace_id) };
+      },
+      membershipRole(workspaceId, actorId) {
+        const member = native
+          .prepare(
+            "SELECT role FROM memberships WHERE workspace_id = ? AND user_id = ? AND status = 'active'",
+          )
+          .get(workspaceId, actorId);
+        return member ? String(member.role) : null;
+      },
       ledger: createLedgerRepository(database),
       backup: {
         read: (workspaceId, actorId) => readLocalBackup(native, workspaceId, actorId),

@@ -110,7 +110,7 @@ SHAs are not written into their own commit.
 | M07-05 | Annual summary and import/export regression gate | M07-04 | Integrated | [PR #77](https://github.com/guangtian0330/personalFinance/pull/77), merge `4b28bbfb105a9e465c9303784daa91fa7e849a4a`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46790822439) and independent review passed. Muse U PASS 5/5. |
 | M08-01 | Select and validate real authentication adapter | M07-05 | Integrated | [PR #79](https://github.com/guangtian0330/personalFinance/pull/79), `ad487f3637be85ab9065fc65be330d84269638c8`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49009858657) and independent review passed. ADR-0026. Merge `ea35c38b8e3f3d6f1b5e15a5f513e0ff1c644bad`. |
 | M08-02 | Registration/login/logout/password recovery | M08-01 | Integrated | [PR #81](https://github.com/guangtian0330/personalFinance/pull/81) merged as `499b128c1a286678fc24c90a7d71acd7e29f9247`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49011766528) passed for `1080c4dc69549ee6f75e69d6ff9b77087ddc37fe`. Independent review passed. |
-| M08-03 | Resource-level tenant isolation and roles | M08-02 | Pending | Not started |
+| M08-03 | Resource-level tenant isolation and roles | M08-02 | Verified | IT-005, ADR-0028 and independent re-review passed. |
 | M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Pending | Not started |
 | M08-05 | Security regression and release authorization gate | M08-04 | Pending | Not started |
 | M09-01 | Reproducible preview deployment and migrations | M08-05 | Pending | Not started |
@@ -1553,3 +1553,7 @@ database. Browser recovery feedback used simulated responses. Hosted D1
 and external mail delivery remain unverified. Linux format, lint, typecheck,
 build, 48 Node regression, 117 Vitest, two harness, six ledger and 40 browser
 cases passed. Independent re-review passed after strict request validation.
+
+## M08-03 verification
+
+Muse 代决，用户 2026-11-29 授权。ADR-0028 defines personal workspace roles. Two-workspace tests cover accounts, pagination, goals, exports, nested import and journal rejection, origin checks and role revocation. Linux format, lint, typecheck, build, 48 Node regression, 118 Vitest, two harness and six ledger cases passed. Two overlapping browser runs interfered with the shared port and trace directory. A standalone system Chromium rerun passed all 40 cases. Independent re-review passed.

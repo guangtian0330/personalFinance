@@ -1,6 +1,7 @@
 import type { AuthContext, AuthProvider } from '@finpath/core';
 
 export interface SessionDependencies {
+  readonly origin?: string;
   handle?(request: Request): Promise<Response>;
   api: {
     getSession(input: { headers: Headers; query: { disableCookieCache: true } }): Promise<{
