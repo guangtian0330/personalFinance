@@ -50,7 +50,7 @@
 | `M07-05` | Integrated | [PR #77](https://github.com/guangtian0330/personalFinance/pull/77), merge `4b28bbfb105a9e465c9303784daa91fa7e849a4a`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46790822439) for `cc94e0e1ef3e75dfb7a7ad34dfa0987bffc7d0cd`; independent review passed. Muse（电子谦哥）2026-12-01 U PASS 5/5, with the record in [project status](../docs/PROJECT-STATUS.md). |
 | `M08-01` | Integrated | [PR #79](https://github.com/guangtian0330/personalFinance/pull/79), `ad487f3637be85ab9065fc65be330d84269638c8`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49009858657) and independent review passed. ADR-0026. Merge `ea35c38b8e3f3d6f1b5e15a5f513e0ff1c644bad`. |
 | `M08-02` | Integrated | [PR #81](https://github.com/guangtian0330/personalFinance/pull/81) merged as `499b128c1a286678fc24c90a7d71acd7e29f9247`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49011766528) passed for `1080c4dc69549ee6f75e69d6ff9b77087ddc37fe`. Independent review passed. |
-| `M08-03` | Verified | IT-005, ADR-0028 and independent re-review passed. |
+| `M08-03` | Integrated | [PR #83](https://github.com/guangtian0330/personalFinance/pull/83) merged as `0910a325f35e5d7e58b7ac3aa4790f8c2f992aa3`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49013080776) passed for `48c7126f3a3ddbe0b8c7f631246f9fe15db3eb6d`. Independent review passed. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly
