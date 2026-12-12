@@ -57,6 +57,7 @@
 | `M09-02` | Integrated | [PR #91](https://github.com/guangtian0330/personalFinance/pull/91) merged as `fcdbea30f4b505a744dccbaf99142bf10e63763b`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49019225154) passed for `b0b8ee7b24b645d75d21fd670d0c23cf10915ee3`. Independent review passed. |
 | `M09-03` | Integrated | [PR #93](https://github.com/guangtian0330/personalFinance/pull/93) merged as `e8111af7669df0e12e676e0a603503c161745376`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49020755273) passed for `9b24e2b532999106b195af51bd76430864c18d84`. Independent review passed. |
 | `M09-04` | Integrated | [PR #95](https://github.com/guangtian0330/personalFinance/pull/95) merged as `2a45dfadc26ea88720904f8f5a52bcc3fb2375fc`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49021926897) passed for `bb455d3eddb413d695dabd66800014e157cb45e5`. Independent review passed. |
+| `M09-05` | Blocked | [Local candidate proposal](../docs/release/M09-05-proposal.md) for PR #95 merge `2a45dfa`. Independent evidence review passed. Pending owner R+U. No tag, release or deployment. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly
