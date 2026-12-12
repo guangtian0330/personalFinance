@@ -106,7 +106,7 @@ SHAs are not written into their own commit.
 | M07-03 | CSV import dry-run and duplicate detection | M07-02 | Integrated | [PR #73](https://github.com/guangtian0330/personalFinance/pull/73), merge `a4540fecfcfc1413461d02bbe0b32965d90204e5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46332895118), independent re-review passed. ADR-0024. |
 | M07-04 | JSON/CSV export and safe restore validation | M07-03 | Integrated | [PR #75](https://github.com/guangtian0330/personalFinance/pull/75), merge `512633e6f755d5ed46074699819b6f77074de15e`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46334677343), independent re-review passed. ADR-0025. |
 | M07-05 | Annual summary and import/export regression gate | M07-04 | Integrated | [PR #77](https://github.com/guangtian0330/personalFinance/pull/77), merge `4b28bbfb105a9e465c9303784daa91fa7e849a4a`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46790822439) and independent review passed. Muse U acceptance pending. |
-| M08-01 | Select and validate real authentication adapter | M07-05 | Pending | Not started |
+| M08-01 | Select and validate real authentication adapter | M07-05 | Verified | ADR-0026, independent review and Linux passed. Merge awaits M07 U acceptance and dual-platform CI. |
 | M08-02 | Registration/login/logout/password recovery | M08-01 | Pending | Not started |
 | M08-03 | Resource-level tenant isolation and roles | M08-02 | Pending | Not started |
 | M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Pending | Not started |
@@ -1538,3 +1538,13 @@ tracked separately. M08-01 preliminary analysis may proceed while U is pending.
   The adapter design and synthetic tests can be prepared without provisioning
   either. [Better Auth password and recovery](https://better-auth.com/docs/authentication/email-password)
 - M08 implementation merge remains pending M07 milestone closure.
+
+## M08-01 session adapter evidence
+
+- Muse 代决，用户 2026-11-29 授权. ADR-0026 selects self-hosted Better Auth
+  for the server-side session boundary. Synthetic dependency injection tests
+  cover cookie-only reads, fresh membership, expiry, deployed mock denial
+  and absent configuration. Live sessions and credentials remain unconfigured.
+- Independent security and design review passed. Linux format, lint, typecheck,
+  build, 48 Node regression, 116 Vitest, two harness, six ledger and 38
+  system Chromium cases passed. M07 U acceptance is pending.
