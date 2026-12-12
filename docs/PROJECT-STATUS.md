@@ -116,7 +116,7 @@ SHAs are not written into their own commit.
 | M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Integrated | [PR #85](https://github.com/guangtian0330/personalFinance/pull/85) merged as `6fb841b18e166ec9c8dc44fe2531cffb811285a6`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49014735046) passed for `0d7286cb6b58c9ae6dcbbceb328b40785febf1e2`. Independent review passed. |
 | M08-05 | Security regression and release authorization gate | M08-04 | Integrated | [PR #87](https://github.com/guangtian0330/personalFinance/pull/87) merged as `16060d815e7d3d8b92eac828fbdc78b6740ce8b6`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49016013966) passed for `074b1278b5c1461b899ca23f3c0fc0636cb652f7`. Independent review passed. Muse（电子谦哥，用户委派）U PASS 2026-12-12，合成本地 8/8，生产发布仍受阻。 |
 | M09-01 | Reproducible preview deployment and migrations | M08-05 | Integrated | [PR #89](https://github.com/guangtian0330/personalFinance/pull/89) merged as `5e0e27be4c1565e3707ea5a68657a05d6aaa3989`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49017790293) passed for `e484205938703f4976cd061e56efe7ff388becf9`. Independent review passed. |
-| M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Pending | Not started |
+| M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Verified | IT-001–008 regression and connected accounting flow passed. |
 | M09-03 | Cloud quota/performance and stress evaluation | M09-02 | Pending | Not started |
 | M09-04 | Backup/recovery and operations handbook | M09-03 | Pending | Not started |
 | M09-05 | Final release review and version tag proposal | M09-04 | Pending | Not started |
@@ -1585,3 +1585,7 @@ Muse（电子谦哥，用户委派）于 2026-12-12 14:31–14:35 America/Toront
 ## M09-01 verification
 
 User-authorized 2026-12-12 local equivalent only. Two staging asset manifests matched. SQLite-compatible staging copies upgraded from 0013 through 0015 twice on open, forced conflict rolled back 0014 and the prior copy remained byte-identical. Anonymous denial and mock rejection passed. Independent review, Linux format, lint, typecheck, build, full tests (122 Vitest), ledger and 40 browser cases passed. No external account, credentials, D1 binding or deployment. Hosted evidence remains a launch gap.
+
+## M09-02 verification
+
+Linux format, lint, typecheck, build, full tests, ledger and 40 Chromium cases passed. Independent re-review passed after using authenticated HTTP for goal creation, activation, stale retries and lists. Synthetic account provisioning, reversal and reservation use internal adapters where no create API exists. CAD 5300 income less 300 expense and a reversed correction leaves 5000, fully reserved with one race winner. Four balanced journals, one budget after activation retry, one accepted plan after confirmation replay. IT-001–005 including quota races, capacity shock and tenant denial reran alongside IT-006–008. Prior UX acceptances recorded through M08-05. Local evidence only.
