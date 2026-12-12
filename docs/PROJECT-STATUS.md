@@ -118,7 +118,7 @@ SHAs are not written into their own commit.
 | M09-01 | Reproducible preview deployment and migrations | M08-05 | Integrated | [PR #89](https://github.com/guangtian0330/personalFinance/pull/89) merged as `5e0e27be4c1565e3707ea5a68657a05d6aaa3989`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49017790293) passed for `e484205938703f4976cd061e56efe7ff388becf9`. Independent review passed. |
 | M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Integrated | [PR #91](https://github.com/guangtian0330/personalFinance/pull/91) merged as `fcdbea30f4b505a744dccbaf99142bf10e63763b`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49019225154) passed for `b0b8ee7b24b645d75d21fd670d0c23cf10915ee3`. Independent review passed. |
 | M09-03 | Cloud quota/performance and stress evaluation | M09-02 | Integrated | [PR #93](https://github.com/guangtian0330/personalFinance/pull/93) merged as `e8111af7669df0e12e676e0a603503c161745376`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49020755273) passed for `9b24e2b532999106b195af51bd76430864c18d84`. Independent review passed. |
-| M09-04 | Backup/recovery and operations handbook | M09-03 | Pending | Not started |
+| M09-04 | Backup/recovery and operations handbook | M09-03 | Verified | Independent local recovery and IT-006 passed. |
 | M09-05 | Final release review and version tag proposal | M09-04 | Pending | Not started |
 
 ## M00-05 integration and M01-01 verification
@@ -1593,3 +1593,7 @@ Linux format, lint, typecheck, build, full tests, ledger and 40 Chromium cases p
 ## M09-03 verification
 
 Muse 代决，用户 2026-11-29 授权。Independent workload review before measurement and final recomputation passed. Linux format, lint, typecheck, build, full tests, ledger and 40 Chromium cases passed. See DEPLOYMENT.md and tests/performance/M09-03.linux.csv for synthetic measurements and dated primary limits. 25-item page used 51 prepares. Single-page CPU p95 19.171 ms and 12-month preview p95 12.530 ms require hosted verification. No hosted or paid execution.
+
+## M09-04 verification
+
+Independent review subtask witnessed a separate M09-04 and M07-04 rerun at 2026-12-12 20:19 UTC on Linux Node 24.22.3 against e8111af plus drill SHA-256 c8884bba3b897f43d0d3c21ce4ab9bca055864148c67fd2021b55de5f2db5984. Three tests passed. 278528 bytes restored and verified in 3.97 ms, matching all 21 table digests and counts, CAD debit and credit 12000 minor each, reserved 5000 and available 7000. Failure cases did not overwrite prior data. Linux format, lint, typecheck, build, full tests, ledger and 40 Chromium cases passed. See docs/operations/M09-04-recovery.md for scope and incident procedure. Hosted D1, encrypted recovery and production continuity remain unverified.
