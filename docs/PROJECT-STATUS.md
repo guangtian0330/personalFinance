@@ -115,7 +115,7 @@ SHAs are not written into their own commit.
 | M08-03 | Resource-level tenant isolation and roles | M08-02 | Integrated | [PR #83](https://github.com/guangtian0330/personalFinance/pull/83) merged as `0910a325f35e5d7e58b7ac3aa4790f8c2f992aa3`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49013080776) passed for `48c7126f3a3ddbe0b8c7f631246f9fe15db3eb6d`. Independent review passed. |
 | M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Integrated | [PR #85](https://github.com/guangtian0330/personalFinance/pull/85) merged as `6fb841b18e166ec9c8dc44fe2531cffb811285a6`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49014735046) passed for `0d7286cb6b58c9ae6dcbbceb328b40785febf1e2`. Independent review passed. |
 | M08-05 | Security regression and release authorization gate | M08-04 | Integrated | [PR #87](https://github.com/guangtian0330/personalFinance/pull/87) merged as `16060d815e7d3d8b92eac828fbdc78b6740ce8b6`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49016013966) passed for `074b1278b5c1461b899ca23f3c0fc0636cb652f7`. Independent review passed. Muse（电子谦哥，用户委派）U PASS 2026-12-12，合成本地 8/8，生产发布仍受阻。 |
-| M09-01 | Reproducible preview deployment and migrations | M08-05 | Pending | Not started |
+| M09-01 | Reproducible preview deployment and migrations | M08-05 | Verified | Reproducible local staging and rollback verified. |
 | M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Pending | Not started |
 | M09-03 | Cloud quota/performance and stress evaluation | M09-02 | Pending | Not started |
 | M09-04 | Backup/recovery and operations handbook | M09-03 | Pending | Not started |
@@ -1581,3 +1581,7 @@ Muse（电子谦哥，用户委派）于 2026-12-12 14:31–14:35 America/Toront
 - 异源请求返回 401，限流返回 429 并按期恢复，生产配置拒绝 mock auth。
 
 本关未授权生产发布。继续本地 M09 验证。
+
+## M09-01 verification
+
+User-authorized 2026-12-12 local equivalent only. Two staging asset manifests matched. SQLite-compatible staging copies upgraded from 0013 through 0015 twice on open, forced conflict rolled back 0014 and the prior copy remained byte-identical. Anonymous denial and mock rejection passed. Independent review, Linux format, lint, typecheck, build, full tests (122 Vitest), ledger and 40 browser cases passed. No external account, credentials, D1 binding or deployment. Hosted evidence remains a launch gap.
