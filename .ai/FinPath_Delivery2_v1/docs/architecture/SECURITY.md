@@ -77,3 +77,25 @@ and prior regression checks remain mandatory. The implementation reference is
 2026-11-01), not a claim of complete ASVS compliance. Hono request scoping follows
 its [context](https://hono.dev/docs/api/context) and
 [middleware](https://hono.dev/docs/guides/middleware) interfaces.
+
+## M08-05 local security gate
+
+Reference baseline OWASP ASVS 5.0.0, selected topics only. Run
+`pnpm test` and the browser suite with synthetic data. The combined IT-005
+fixture uses Better Auth with ephemeral in-memory identities and two real
+SQLite workspaces. HTTPS request objects exercise server handlers locally.
+
+| ASVS area | Evidence and expected outcome |
+| --- | --- |
+| V1 encoding, V2 validation | M08-05 rejects a formula in a numeric CSV field and observes zero journals. M07-04 quotes formula-like export text. |
+| V3 browser security, V7 sessions | M08-02 checks cookie flags, recovery and invalidation. M08-05 rejects foreign Origin writes, expired cookies and logout replay while the other user remains signed in. |
+| V6 authentication, V13 configuration | M00-04 and M08-05 reject production mock. M08-04 checks auth throttling, retry timing and bulk limits. |
+| V8 authorization | M08-03 and M08-05 cover anonymous denial, isolated lists, foreign transfers, goal transitions, CSV account references, backup scope and live role changes. |
+| V14 data protection, V16 logging | M08-04 checks retention and cancellation. M08-05 checks console and audit output against synthetic identifiers and session material, and inspects denied response text. |
+
+**Production rollout blocked.** This local gate does not demonstrate deployed
+TLS, browser-to-provider cookie transport, durable identity storage, reset
+delivery or provisioning. Local rate limits and audit buffers reset on restart.
+Shared throttling, operational log review, encrypted backup recovery and
+production retention require evidence before launch. Record delegated U review
+separately, including exact revision and any unresolved isolation issues.
