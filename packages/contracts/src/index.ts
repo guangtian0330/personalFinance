@@ -21,6 +21,7 @@ export const ErrorCodeSchema = z.enum([
   'UNPROCESSABLE_ENTITY',
   'GOAL_ACTIVE_LIMIT',
   'RESERVATION_SHORTFALL',
+  'RATE_LIMITED',
   'SERVICE_UNAVAILABLE',
   'INTERNAL_ERROR',
 ]);
@@ -163,6 +164,7 @@ export const API_ERRORS = {
   },
   GOAL_ACTIVE_LIMIT: { status: 409, message: 'This workspace already has three active goals.' },
   UNPROCESSABLE_ENTITY: { status: 422, message: 'The requested transaction is invalid.' },
+  RATE_LIMITED: { status: 429, message: 'Please retry later.' },
   SERVICE_UNAVAILABLE: { status: 503, message: 'The financial service is unavailable.' },
   INTERNAL_ERROR: { status: 500, message: 'An unexpected error occurred.' },
 } as const satisfies Record<ErrorCode, { status: number; message: string }>;
@@ -907,3 +909,12 @@ export const SessionRequests = {
     newPassword: sessionPassword,
   }),
 };
+
+export const DeletionRequestSchema = z.union([
+  z.strictObject({ action: z.literal('request'), confirm: z.literal(true) }),
+  z.strictObject({ action: z.literal('cancel') }),
+]);
+export const DeletionReceiptSchema = z.strictObject({
+  state: z.enum(['pending', 'cancelled']),
+  retention: z.literal('manual-review'),
+});

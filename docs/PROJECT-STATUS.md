@@ -111,7 +111,7 @@ SHAs are not written into their own commit.
 | M08-01 | Select and validate real authentication adapter | M07-05 | Integrated | [PR #79](https://github.com/guangtian0330/personalFinance/pull/79), `ad487f3637be85ab9065fc65be330d84269638c8`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49009858657) and independent review passed. ADR-0026. Merge `ea35c38b8e3f3d6f1b5e15a5f513e0ff1c644bad`. |
 | M08-02 | Registration/login/logout/password recovery | M08-01 | Integrated | [PR #81](https://github.com/guangtian0330/personalFinance/pull/81) merged as `499b128c1a286678fc24c90a7d71acd7e29f9247`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49011766528) passed for `1080c4dc69549ee6f75e69d6ff9b77087ddc37fe`. Independent review passed. |
 | M08-03 | Resource-level tenant isolation and roles | M08-02 | Integrated | [PR #83](https://github.com/guangtian0330/personalFinance/pull/83) merged as `0910a325f35e5d7e58b7ac3aa4790f8c2f992aa3`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49013080776) passed for `48c7126f3a3ddbe0b8c7f631246f9fe15db3eb6d`. Independent review passed. |
-| M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Pending | Not started |
+| M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Verified | ADR-0029, local limits and reversible requests reviewed. |
 | M08-05 | Security regression and release authorization gate | M08-04 | Pending | Not started |
 | M09-01 | Reproducible preview deployment and migrations | M08-05 | Pending | Not started |
 | M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Pending | Not started |
@@ -1557,3 +1557,7 @@ cases passed. Independent re-review passed after strict request validation.
 ## M08-03 verification
 
 Muse 代决，用户 2026-11-29 授权。ADR-0028 defines personal workspace roles. Two-workspace tests cover accounts, pagination, goals, exports, nested import and journal rejection, origin checks and role revocation. Linux format, lint, typecheck, build, 48 Node regression, 118 Vitest, two harness and six ledger cases passed. Two overlapping browser runs interfered with the shared port and trace directory. A standalone system Chromium rerun passed all 40 cases. Independent re-review passed.
+
+## M08-04 verification
+
+按长期预授权执行，依据 M08-04、SECURITY §6–9、PRD identity 与 API 429 约定。Muse 代决，用户 2026-11-29 授权。ADR-0029 keeps exports and existing data intact. Migration 0015 records owner-scoped requests and cancellation only. Independent re-review passed after completing migration metadata and excluding invalid origins, operations and media types from quota. Drizzle regeneration found no changes. Linux format, lint, typecheck, build, full tests (119 Vitest), ledger regression and 40 Chromium cases passed. Synthetic window tests verified 20 auth and 60 bulk requests before 429, recovery at 60 seconds, redacted audit and unchanged backup. Limits and audit are instance-local. Production retention remains unapproved.
