@@ -1,3 +1,4 @@
+import { registerPrivacy, type PrivacyDependencies } from './privacy.ts';
 import { type BackupReader, registerBackupRoutes } from './backup.ts';
 import { registerCsvImportRoutes } from './csv-import.ts';
 import { registerReportRoutes } from './reports.ts';
@@ -66,7 +67,7 @@ import {
 
 export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
-  dependencies: {
+  dependencies: PrivacyDependencies & {
     readonly membershipRole?: (workspaceId: string, actorId: string) => string | null;
     readonly ledger?: LedgerRepository;
     readonly backup?: BackupReader;
@@ -158,6 +159,7 @@ export function createApp(
     await next();
   });
 
+  registerPrivacy(app, dependencies, authConfig.sessions?.origin);
   const sessionHost = authConfig.sessions;
   if (sessionHost?.handle) {
     const handle = sessionHost.handle.bind(sessionHost);

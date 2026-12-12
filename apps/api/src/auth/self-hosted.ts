@@ -1,3 +1,4 @@
+import { sessionOperation } from './operation.ts';
 import { SessionRequests, SessionStatusSchema } from '@finpath/contracts';
 import { readBoundedJson } from '../request.ts';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
@@ -39,16 +40,8 @@ export function createSessionHost(options: {
     resolveActiveMembership,
     async handle(request: Request) {
       const url = new URL(request.url);
-      const path = url.pathname.slice('/api/v1/auth/'.length);
-      if (
-        url.origin !== origin ||
-        request.headers.get('origin') !== origin ||
-        request.method !== 'POST' ||
-        !Object.hasOwn(SessionRequests, path) ||
-        url.search ||
-        request.headers.get('content-type')?.split(';')[0] !== 'application/json'
-      )
-        return new Response(null, { status: 403 });
+      const path = sessionOperation(request, origin);
+      if (!path) return new Response(null, { status: 403 });
       const schema = SessionRequests[path as keyof typeof SessionRequests];
       const parsed = schema.safeParse(await readBoundedJson(request, 8192).catch(() => null));
       if (!parsed.success) return new Response(null, { status: 400 });

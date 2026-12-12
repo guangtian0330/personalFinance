@@ -126,6 +126,7 @@ const migrationPaths = [
   new URL('../migrations/0012_m06_04_retirement_transitions.sql', import.meta.url),
   new URL('../migrations/0013_m07_02_fx_rate_snapshots.sql', import.meta.url),
   new URL('../migrations/0014_m07_03_csv_import_batches.sql', import.meta.url),
+  new URL('../migrations/0015_m08_04_deletion_requests.sql', import.meta.url),
 ];
 
 export function defaultLocalDatabasePath(): string {
@@ -140,6 +141,11 @@ export function openLocalLedger(options: {
   readonly resolveActiveMembership: (
     subject: string,
   ) => Promise<{ actorId: string; workspaceId: string } | null>;
+  readonly setDeletionRequest: (
+    workspaceId: string,
+    actorId: string,
+    state: 'pending' | 'cancelled',
+  ) => boolean;
   readonly membershipRole: (workspaceId: string, actorId: string) => string | null;
   readonly ledger: LedgerRepository;
   readonly backup: {
@@ -180,6 +186,16 @@ export function openLocalLedger(options: {
         const member = rows[0];
         if (rows.length !== 1 || !member) return null;
         return { actorId: String(member.user_id), workspaceId: String(member.workspace_id) };
+      },
+      setDeletionRequest(workspaceId, actorId, state) {
+        return (
+          native
+            .prepare(`INSERT INTO deletion_requests(workspace_id,user_id,state,updated_at)
+          SELECT workspace_id,user_id,?,CURRENT_TIMESTAMP FROM memberships
+          WHERE workspace_id=? AND user_id=? AND role='owner' AND status='active'
+          ON CONFLICT(workspace_id,user_id) DO UPDATE SET state=excluded.state,updated_at=excluded.updated_at`)
+            .run(state, workspaceId, actorId).changes === 1
+        );
       },
       membershipRole(workspaceId, actorId) {
         const member = native
@@ -264,6 +280,8 @@ function applyMigrations(database: DatabaseSync): void {
       executeMigration(database, migrationPaths[13]);
     if (database.prepare('PRAGMA table_info(import_batches)').all().length === 0)
       executeMigration(database, migrationPaths[14]);
+    if (!database.prepare('PRAGMA table_info(deletion_requests)').get())
+      executeMigration(database, migrationPaths[15]);
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');

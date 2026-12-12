@@ -544,7 +544,26 @@ export const importBatches = sqliteTable(
   ],
 );
 
+export const deletionRequests = sqliteTable(
+  'deletion_requests',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    state: text('state').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.userId] }),
+    foreignKey({
+      columns: [t.workspaceId, t.userId],
+      foreignColumns: [memberships.workspaceId, memberships.userId],
+    }),
+    check('deletion_state', sql`${t.state} IN ('pending','cancelled')`),
+  ],
+);
+
 export const persistenceSchema = {
+  deletionRequests,
   users,
   workspaces,
   memberships,
