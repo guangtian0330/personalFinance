@@ -122,7 +122,7 @@ export function createApp(
       if (localMock) assertLocalMockRequest(context.req.raw);
       await next();
     },
-    requireAuth(authProvider),
+    requireAuth(authProvider, authConfig.sessions !== undefined),
   );
 
   app.use(`${API_PREFIX}/*`, async (context, next) => {
