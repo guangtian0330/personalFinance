@@ -1,8 +1,10 @@
+import { betterAuthProvider, type SessionDependencies } from './auth/better-auth.ts';
 import type { AuthContext, AuthProvider } from '@finpath/core';
 import type { Context, MiddlewareHandler } from 'hono';
 import { ApiFailure, type ApiEnvironment } from './errors.ts';
 
 export type AuthConfiguration = {
+  readonly sessions?: SessionDependencies;
   readonly runtime: 'local-node' | 'deployed';
   readonly appEnv?: string | undefined;
   readonly nodeEnv?: string | undefined;
@@ -24,6 +26,15 @@ const syntheticIdentity: AuthContext = Object.freeze({
 export function createAuthProvider(config: AuthConfiguration): AuthProvider {
   if (config.mockAuth !== undefined && config.mockAuth !== 'false' && config.mockAuth !== 'true') {
     throw new AuthConfigurationError();
+  }
+  if (config.sessions !== undefined) {
+    if (
+      config.mockAuth === 'true' ||
+      typeof config.sessions?.api?.getSession !== 'function' ||
+      typeof config.sessions.resolveActiveMembership !== 'function'
+    )
+      throw new AuthConfigurationError();
+    return betterAuthProvider(config.sessions);
   }
   if (config.mockAuth !== 'true') return { authenticate: async () => null };
   if (
@@ -61,10 +72,17 @@ export function assertLocalMockRequest(request: Request): void {
   }
 }
 
-export function requireAuth(provider: AuthProvider): MiddlewareHandler<ApiEnvironment> {
+export function requireAuth(
+  provider: AuthProvider,
+  useSession = false,
+): MiddlewareHandler<ApiEnvironment> {
   return async (context, next) => {
     context.set('auth', null);
-    const identity = await provider.authenticate(context.req.header('Authorization'));
+    // Cookie mutations stay closed until the session flow supplies CSRF protection.
+    if (useSession && context.req.method !== 'GET') throw new ApiFailure('UNAUTHENTICATED');
+    const identity = await provider.authenticate(
+      context.req.header(useSession ? 'Cookie' : 'Authorization'),
+    );
     if (
       !identity ||
       typeof identity.actorId !== 'string' ||
