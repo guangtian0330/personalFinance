@@ -58,3 +58,47 @@ from development and production, verified TLS and provider configuration,
 isolated reset delivery and platform-managed secrets. Never put those values
 in client assets, source, CI output or a committed environment file. Keep
 public deployment blocked pending hosted evidence and release review.
+
+## M09-03 capacity evidence, 2026-12-12
+
+Cloudflare primary documentation checked on 2026-12-12 at revision
+[bc813aea](https://github.com/cloudflare/cloudflare-docs/tree/bc813aea25f61510d78263bf2d84b96aa26dc553/src/content).
+[Workers Free](https://developers.cloudflare.com/workers/platform/limits/)
+allows 100,000 requests/day and 10 ms CPU per HTTP request.
+[D1 Free](https://developers.cloudflare.com/d1/platform/limits/) lists 50
+queries per invocation (a batch counts once) and 500 MB per database.
+[D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) lists
+5 million rows read/day, 100,000 rows written/day and 5 GB total storage.
+
+After build run `pnpm exec vitest run M09-03 --reporter=verbose`.
+ADR-0030 defines the approved local profile. Raw output transcribed to
+`tests/performance/M09-03.linux.csv`. Linux Node 24.22.3, in-process Hono
+with local mock, SQLite, one process, cold samples included. Each row is one
+request or concurrent group. Nearest-rank p95 below is the maximum for small
+samples. CPU includes the process, instrumentation and SQLite. Prepares count
+SQLite prepare calls. Neither measures hosted CPU or billable D1 rows.
+
+| Work per sample | Samples | Wall ms p95 | CPU ms p95 | Prepares p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Income | 120 | 5.391 | 7.757 | 7 |
+| 25-row page | 3 | 15.351 | 19.171 | 51 |
+| Eight pages | 3 | 71.833 | 117.268 | 408 |
+| Seven pages plus denied foreign write | 1 | 49.515 | 52.195 | 359 |
+| Concurrent activation pair | 1 | 2.477 | 2.136 | 6 |
+| Twelve-month preview | 5 | 10.079 | 12.530 | 1 |
+
+120 balanced journals and 240 postings persisted. Three eight-way groups
+returned 600 transaction items. One activation won, the other received 409.
+SQLite pages occupied 438,272 bytes excluding WAL. Four incomes, three single
+pages and one forecast exceeded the local 10 ms screen. Each single page
+needed 51 prepares. Do not size a free deployment from these measurements.
+
+Before launch measure actual Worker CPU, D1 rows_read/rows_written including
+indexes, storage and batch counts. Test smaller pages and batched posting
+reads. Limit concurrent reads and move expensive scenario exploration to
+client-side preview or separately approved compute, with server revalidation
+before confirmation. At daily quota exhaustion defer background work and
+reject unavailable writes without success acknowledgments. Reconcile and
+retry with the same key after recovery. Boundary tests simulate below, at
+and over quota numerically. They do not exhaust a hosted service or prove
+production backpressure. No runtime optimization or tier change was made.

@@ -117,7 +117,7 @@ SHAs are not written into their own commit.
 | M08-05 | Security regression and release authorization gate | M08-04 | Integrated | [PR #87](https://github.com/guangtian0330/personalFinance/pull/87) merged as `16060d815e7d3d8b92eac828fbdc78b6740ce8b6`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49016013966) passed for `074b1278b5c1461b899ca23f3c0fc0636cb652f7`. Independent review passed. Muse（电子谦哥，用户委派）U PASS 2026-12-12，合成本地 8/8，生产发布仍受阻。 |
 | M09-01 | Reproducible preview deployment and migrations | M08-05 | Integrated | [PR #89](https://github.com/guangtian0330/personalFinance/pull/89) merged as `5e0e27be4c1565e3707ea5a68657a05d6aaa3989`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49017790293) passed for `e484205938703f4976cd061e56efe7ff388becf9`. Independent review passed. |
 | M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Integrated | [PR #91](https://github.com/guangtian0330/personalFinance/pull/91) merged as `fcdbea30f4b505a744dccbaf99142bf10e63763b`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49019225154) passed for `b0b8ee7b24b645d75d21fd670d0c23cf10915ee3`. Independent review passed. |
-| M09-03 | Cloud quota/performance and stress evaluation | M09-02 | Pending | Not started |
+| M09-03 | Cloud quota/performance and stress evaluation | M09-02 | Verified | ADR-0030 local measurements and quota screen reviewed. |
 | M09-04 | Backup/recovery and operations handbook | M09-03 | Pending | Not started |
 | M09-05 | Final release review and version tag proposal | M09-04 | Pending | Not started |
 
@@ -1589,3 +1589,7 @@ User-authorized 2026-12-12 local equivalent only. Two staging asset manifests ma
 ## M09-02 verification
 
 Linux format, lint, typecheck, build, full tests, ledger and 40 Chromium cases passed. Independent re-review passed after using authenticated HTTP for goal creation, activation, stale retries and lists. Synthetic account provisioning, reversal and reservation use internal adapters where no create API exists. CAD 5300 income less 300 expense and a reversed correction leaves 5000, fully reserved with one race winner. Four balanced journals, one budget after activation retry, one accepted plan after confirmation replay. IT-001–005 including quota races, capacity shock and tenant denial reran alongside IT-006–008. Prior UX acceptances recorded through M08-05. Local evidence only.
+
+## M09-03 verification
+
+Muse 代决，用户 2026-11-29 授权。Independent workload review before measurement and final recomputation passed. Linux format, lint, typecheck, build, full tests, ledger and 40 Chromium cases passed. See DEPLOYMENT.md and tests/performance/M09-03.linux.csv for synthetic measurements and dated primary limits. 25-item page used 51 prepares. Single-page CPU p95 19.171 ms and 12-month preview p95 12.530 ms require hosted verification. No hosted or paid execution.
