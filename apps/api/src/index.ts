@@ -67,6 +67,7 @@ import {
 export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
   dependencies: {
+    readonly membershipRole?: (workspaceId: string, actorId: string) => string | null;
     readonly ledger?: LedgerRepository;
     readonly backup?: BackupReader;
     readonly categories?: CategoryRepository;
@@ -122,7 +123,12 @@ export function createApp(
       if (localMock) assertLocalMockRequest(context.req.raw);
       await next();
     },
-    requireAuth(authProvider, authConfig.sessions !== undefined),
+    requireAuth(
+      authProvider,
+      authConfig.sessions !== undefined,
+      authConfig.sessions?.origin,
+      dependencies.membershipRole,
+    ),
   );
 
   app.use(`${API_PREFIX}/*`, async (context, next) => {
@@ -197,7 +203,11 @@ export function createApp(
     const { workspaceId } = getAuthContext(context);
     const categories = dependencies.categories;
     if (!categories) throw new ApiFailure('INTERNAL_ERROR');
-    const items = await categories.list(workspaceId);
+    const items = await categories.list(
+      workspaceId,
+      !authConfig.sessions ||
+        dependencies.membershipRole?.(workspaceId, getAuthContext(context).actorId) === 'owner',
+    );
     return context.json(items.map((item) => CategoryResponseSchema.parse(item)));
   });
 

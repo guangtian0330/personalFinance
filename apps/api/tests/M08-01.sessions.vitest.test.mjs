@@ -11,7 +11,10 @@ function fixture() {
   const resolveActiveMembership = vi.fn(async () => identity);
   const listAccounts = vi.fn(async () => []);
   const sessions = { api, resolveActiveMembership };
-  const app = createApp({ runtime: 'deployed', sessions }, { ledger: { listAccounts } });
+  const app = createApp(
+    { runtime: 'deployed', sessions },
+    { membershipRole: () => 'owner', ledger: { listAccounts } },
+  );
   return { app, api, session, resolveActiveMembership, listAccounts, sessions };
 }
 

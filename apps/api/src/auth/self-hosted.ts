@@ -34,6 +34,7 @@ export function createSessionHost(options: {
     },
   });
   return {
+    origin,
     api: provider.api,
     resolveActiveMembership,
     async handle(request: Request) {
