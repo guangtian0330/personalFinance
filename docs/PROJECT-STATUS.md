@@ -24,6 +24,11 @@ Updated: 2026-11-29 (America/Toronto).
 
 ## 待确认问题
 
+- M08-01 · 2026-12-12 18:31 UTC · 等待 M07-05 U 关记录
+- 问题原文 — Please provide Muse’s M07-05 U acceptance record for PR #77, merge `4b28bbf`, so I can close M07 and merge PR #79.
+- 建议方案 — 按下方 M07-05 U 清单登记验收人、时间与时区、合并 SHA、环境、逐项结果、证据及跟进项。验收通过后复核 #79 的提交及 CI 再合并。
+- Muse 代决，用户 2026-11-29 授权。ADR-0026 选择自托管 Better Auth。当前仅测试适配器边界。
+
 已解决：Muse（电子谦哥）于 2026-11-29 完成 M05-06 U 关验收，PASS 5/5。
 
 已解决：Muse（电子谦哥）于 2026-11-29 代验 M04-06，U 关 PASS 8/8。见下方验收记录。
@@ -106,7 +111,7 @@ SHAs are not written into their own commit.
 | M07-03 | CSV import dry-run and duplicate detection | M07-02 | Integrated | [PR #73](https://github.com/guangtian0330/personalFinance/pull/73), merge `a4540fecfcfc1413461d02bbe0b32965d90204e5`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46332895118), independent re-review passed. ADR-0024. |
 | M07-04 | JSON/CSV export and safe restore validation | M07-03 | Integrated | [PR #75](https://github.com/guangtian0330/personalFinance/pull/75), merge `512633e6f755d5ed46074699819b6f77074de15e`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46334677343), independent re-review passed. ADR-0025. |
 | M07-05 | Annual summary and import/export regression gate | M07-04 | Integrated | [PR #77](https://github.com/guangtian0330/personalFinance/pull/77), merge `4b28bbfb105a9e465c9303784daa91fa7e849a4a`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46790822439) and independent review passed. Muse U acceptance pending. |
-| M08-01 | Select and validate real authentication adapter | M07-05 | Pending | Not started |
+| M08-01 | Select and validate real authentication adapter | M07-05 | Delivered | [PR #79](https://github.com/guangtian0330/personalFinance/pull/79), `ad487f3637be85ab9065fc65be330d84269638c8`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49009858657) and independent review passed. ADR-0026. Merge pending M07 U. |
 | M08-02 | Registration/login/logout/password recovery | M08-01 | Pending | Not started |
 | M08-03 | Resource-level tenant isolation and roles | M08-02 | Pending | Not started |
 | M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Pending | Not started |
