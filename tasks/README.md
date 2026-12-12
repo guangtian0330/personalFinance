@@ -52,6 +52,7 @@
 | `M08-02` | Integrated | [PR #81](https://github.com/guangtian0330/personalFinance/pull/81) merged as `499b128c1a286678fc24c90a7d71acd7e29f9247`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49011766528) passed for `1080c4dc69549ee6f75e69d6ff9b77087ddc37fe`. Independent review passed. |
 | `M08-03` | Integrated | [PR #83](https://github.com/guangtian0330/personalFinance/pull/83) merged as `0910a325f35e5d7e58b7ac3aa4790f8c2f992aa3`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49013080776) passed for `48c7126f3a3ddbe0b8c7f631246f9fe15db3eb6d`. Independent review passed. |
 | `M08-04` | Integrated | [PR #85](https://github.com/guangtian0330/personalFinance/pull/85) merged as `6fb841b18e166ec9c8dc44fe2531cffb811285a6`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49014735046) passed for `0d7286cb6b58c9ae6dcbbceb328b40785febf1e2`. Independent review passed. |
+| `M08-05` | Verified | IT-005 and selected ASVS 5.0.0 controls reviewed locally. U pending, release blocked. |
 
 The user designated [Delivery2's task index](../.ai/FinPath_Delivery2_v1/tasks/INDEX.md)
 as the source of task order and dependencies. Execute only the explicitly

@@ -26,6 +26,8 @@ Updated: 2026-12-12 (America/Toronto).
 
 已解决：M07-05 U 关由 Muse 代验通过，PASS 5/5，解除 PR #79 合并等待。
 
+M08-05 U 待 Muse 验收，清单见下方 M08-05 verification。仅继续本地验证，禁止生产发布。
+
 已解决：Muse（电子谦哥）于 2026-11-29 完成 M05-06 U 关验收，PASS 5/5。
 
 已解决：Muse（电子谦哥）于 2026-11-29 代验 M04-06，U 关 PASS 8/8。见下方验收记录。
@@ -112,7 +114,7 @@ SHAs are not written into their own commit.
 | M08-02 | Registration/login/logout/password recovery | M08-01 | Integrated | [PR #81](https://github.com/guangtian0330/personalFinance/pull/81) merged as `499b128c1a286678fc24c90a7d71acd7e29f9247`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49011766528) passed for `1080c4dc69549ee6f75e69d6ff9b77087ddc37fe`. Independent review passed. |
 | M08-03 | Resource-level tenant isolation and roles | M08-02 | Integrated | [PR #83](https://github.com/guangtian0330/personalFinance/pull/83) merged as `0910a325f35e5d7e58b7ac3aa4790f8c2f992aa3`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49013080776) passed for `48c7126f3a3ddbe0b8c7f631246f9fe15db3eb6d`. Independent review passed. |
 | M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Integrated | [PR #85](https://github.com/guangtian0330/personalFinance/pull/85) merged as `6fb841b18e166ec9c8dc44fe2531cffb811285a6`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49014735046) passed for `0d7286cb6b58c9ae6dcbbceb328b40785febf1e2`. Independent review passed. |
-| M08-05 | Security regression and release authorization gate | M08-04 | Pending | Not started |
+| M08-05 | Security regression and release authorization gate | M08-04 | Verified | IT-005 and selected ASVS 5.0.0 controls reviewed locally. U pending, release blocked. |
 | M09-01 | Reproducible preview deployment and migrations | M08-05 | Pending | Not started |
 | M09-02 | Full accounting-to-goal E2E acceptance | M09-01 | Pending | Not started |
 | M09-03 | Cloud quota/performance and stress evaluation | M09-02 | Pending | Not started |
@@ -1561,3 +1563,11 @@ Muse 代决，用户 2026-11-29 授权。ADR-0028 defines personal workspace rol
 ## M08-04 verification
 
 按长期预授权执行，依据 M08-04、SECURITY §6–9、PRD identity 与 API 429 约定。Muse 代决，用户 2026-11-29 授权。ADR-0029 keeps exports and existing data intact. Migration 0015 records owner-scoped requests and cancellation only. Independent re-review passed after completing migration metadata and excluding invalid origins, operations and media types from quota. Drizzle regeneration found no changes. Linux format, lint, typecheck, build, full tests (119 Vitest), ledger regression and 40 Chromium cases passed. Synthetic window tests verified 20 auth and 60 bulk requests before 429, recovery at 60 seconds, redacted audit and unchanged backup. Limits and audit are instance-local. Production retention remains unapproved.
+
+## M08-05 verification
+
+Independent review passed. Linux format, lint, typecheck, build, 48 regressions, 120 Vitest, two harness, six ledger and 40 browser cases passed. See SECURITY.md for local Better Auth and two-workspace evidence and production gaps. No external environment or credentials.
+
+### M08-05 U — pending, production blocked
+
+Muse may use the synthetic local equivalent per 2026-12-12 authorization. Record reviewer, date/time and zone, merged SHA, local setup, synthetic fixtures, per-item outcomes, redacted evidence, blockers and verdict. Check registration, login, recovery, expired session and logout. Compare separate A/B lists, foreign IDs, transfers, goals, imports, exports, role changes and request cancellation. Check generic errors, token-free logs, throttling, origin rejection, and production mock refusal. Pending U permits local M09 checks only.
