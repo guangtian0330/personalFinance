@@ -109,7 +109,7 @@ SHAs are not written into their own commit.
 | M07-04 | JSON/CSV export and safe restore validation | M07-03 | Integrated | [PR #75](https://github.com/guangtian0330/personalFinance/pull/75), merge `512633e6f755d5ed46074699819b6f77074de15e`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46334677343), independent re-review passed. ADR-0025. |
 | M07-05 | Annual summary and import/export regression gate | M07-04 | Integrated | [PR #77](https://github.com/guangtian0330/personalFinance/pull/77), merge `4b28bbfb105a9e465c9303784daa91fa7e849a4a`; [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/46790822439) and independent review passed. Muse U PASS 5/5. |
 | M08-01 | Select and validate real authentication adapter | M07-05 | Integrated | [PR #79](https://github.com/guangtian0330/personalFinance/pull/79), `ad487f3637be85ab9065fc65be330d84269638c8`. [Ubuntu and Windows CI](https://github.com/guangtian0330/personalFinance/actions/runs/49009858657) and independent review passed. ADR-0026. Merge `ea35c38b8e3f3d6f1b5e15a5f513e0ff1c644bad`. |
-| M08-02 | Registration/login/logout/password recovery | M08-01 | Pending | Not started |
+| M08-02 | Registration/login/logout/password recovery | M08-01 | Verified | Local Better Auth lifecycle, ADR-0027, independent re-review passed. |
 | M08-03 | Resource-level tenant isolation and roles | M08-02 | Pending | Not started |
 | M08-04 | Rate limits, retention/deletion and audit controls | M08-03 | Pending | Not started |
 | M08-05 | Security regression and release authorization gate | M08-04 | Pending | Not started |
@@ -1543,3 +1543,13 @@ total reservations in preview, and the 4.44:1 eyebrow contrast remain tracked.
 - Independent security and design review passed. Linux format, lint, typecheck,
   build, 48 Node regression, 116 Vitest, two harness, six ledger and 38
   system Chromium cases passed. M07 U PASS 5/5.
+
+## M08-02 self-hosted authentication evidence
+
+Muse 代决，用户 2026-11-29 授权。ADR-0027 follows the 2026-12-12 local
+validation authorization. Better Auth registration, cookie login, logout,
+single-use recovery, expiry and revocation passed in an isolated memory
+database. Browser recovery feedback used simulated responses. Hosted D1
+and external mail delivery remain unverified. Linux format, lint, typecheck,
+build, 48 Node regression, 117 Vitest, two harness, six ledger and 40 browser
+cases passed. Independent re-review passed after strict request validation.

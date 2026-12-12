@@ -152,6 +152,12 @@ export function createApp(
     await next();
   });
 
+  const sessionHost = authConfig.sessions;
+  if (sessionHost?.handle) {
+    const handle = sessionHost.handle.bind(sessionHost);
+    app.post(`${API_PREFIX}/auth/*`, (context) => handle(context.req.raw));
+  }
+
   registerOnboardingRoutes(app, dependencies.onboarding);
   registerGoalRoutes(app, dependencies.goals, dependencies.ledger, dependencies.reservations);
   registerFundingPlanRoutes(app, dependencies.reservations, dependencies.fundingPlans);

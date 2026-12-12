@@ -8,10 +8,11 @@
     "start": "node dist/dev.js"
   },
   "dependencies": {
-    "@finpath/core": "workspace:*",
     "@finpath/contracts": "workspace:*",
+    "@finpath/core": "workspace:*",
     "@finpath/persistence": "workspace:*",
     "@hono/node-server": "2.1.5",
+    "better-auth": "1.7.29",
     "hono": "4.13.14"
   },
   "devDependencies": {
