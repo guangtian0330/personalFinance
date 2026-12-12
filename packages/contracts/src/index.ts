@@ -882,3 +882,28 @@ export const BackupValidationSchema = z.strictObject({
 
 export type BackupV1 = z.infer<typeof BackupV1Schema>;
 export type BackupValidation = z.infer<typeof BackupValidationSchema>;
+
+// Account operation responses carry only the status and session cookie.
+export const SessionStatusSchema = z.union([
+  z.literal(204),
+  z.literal(400),
+  z.literal(403),
+  z.literal(429),
+  z.literal(503),
+]);
+const sessionEmail = z.email().max(254);
+const sessionPassword = z.string().min(8).max(128);
+export const SessionRequests = {
+  'sign-up/email': z.strictObject({
+    email: sessionEmail,
+    password: sessionPassword,
+    name: z.string().trim().min(1).max(128),
+  }),
+  'sign-in/email': z.strictObject({ email: sessionEmail, password: sessionPassword }),
+  'sign-out': z.strictObject({}),
+  'request-password-reset': z.strictObject({ email: sessionEmail }),
+  'reset-password': z.strictObject({
+    token: z.string().min(1).max(512),
+    newPassword: sessionPassword,
+  }),
+};
