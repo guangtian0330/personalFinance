@@ -1,5 +1,11 @@
 # FinPath task index
 
+## 本地优先单机版
+
+| Task | State | Evidence |
+| --- | --- | --- |
+| LOCAL-01 账户管理与期初余额 | Verified | ADR-0031 · 按长期预授权执行增量账户 API。期初资产与欠款双分录，归档可恢复，CSV 并发归档返回 409 且整批回滚。Linux 格式、lint、类型、构建、全量测试、账本回归与 42 条浏览器用例通过。 |
+
 ## Current work
 
 M02–M09 42/42 Integrated. M00–M09 53/53 Integrated. Muse 按 2026-12-12 下午授权代决，接受 `v0.1.0-rc.1` 本地合成数据候选提案，用户回来复核。继续阻止生产发布。

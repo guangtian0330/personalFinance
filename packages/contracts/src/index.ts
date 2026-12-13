@@ -918,3 +918,27 @@ export const DeletionReceiptSchema = z.strictObject({
   state: z.enum(['pending', 'cancelled']),
   retention: z.literal('manual-review'),
 });
+
+const AccountNameSchema = z.string().trim().min(1).max(80);
+export const NewAccountSchema = z
+  .strictObject({
+    name: AccountNameSchema,
+    currency: CurrencySchema,
+    kind: z.enum(['asset', 'liability', 'income', 'expense']),
+    liquidityClass: z.enum(['liquid', 'restricted']).nullable().optional(),
+    openingMinor: z
+      .string()
+      .regex(/^(0|[1-9]\d{0,17})$/)
+      .default('0'),
+  })
+  .refine(
+    (v) =>
+      (v.kind === 'asset' || !v.liquidityClass) &&
+      (v.openingMinor === '0' || v.kind === 'asset' || v.kind === 'liability'),
+  );
+export type NewAccount = z.infer<typeof NewAccountSchema>;
+export const EditAccountSchema = z.union([
+  z.strictObject({ name: AccountNameSchema }),
+  z.strictObject({ archived: z.boolean() }),
+]);
+export type EditAccount = z.infer<typeof EditAccountSchema>;

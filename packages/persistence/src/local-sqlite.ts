@@ -1,3 +1,4 @@
+import { accountAdmin } from './account-admin.js';
 import { backupAccess, readLocalBackup } from './backup.js';
 import { createReportRepository } from './reports.js';
 import type { ReportRepository } from './repository.js';
@@ -141,6 +142,7 @@ export function openLocalLedger(options: {
   readonly resolveActiveMembership: (
     subject: string,
   ) => Promise<{ actorId: string; workspaceId: string } | null>;
+  readonly accountAdmin: ReturnType<typeof accountAdmin>;
   readonly setDeletionRequest: (
     workspaceId: string,
     actorId: string,
@@ -177,6 +179,11 @@ export function openLocalLedger(options: {
     const client = createLocalD1Client(native) as never;
     const database = drizzle(client, { schema: persistenceSchema }) as PersistenceDatabase;
     return {
+      accountAdmin: accountAdmin(native, () => {
+        const folder = resolve(dirname(databasePath), 'backups');
+        mkdirSync(folder, { recursive: true });
+        native.prepare('VACUUM INTO ?').run(resolve(folder, `${crypto.randomUUID()}.sqlite3`));
+      }),
       async resolveActiveMembership(subject) {
         const rows = native
           .prepare(`SELECT m.workspace_id, m.user_id FROM memberships m
