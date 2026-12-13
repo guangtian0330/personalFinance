@@ -22,7 +22,7 @@ Muse（电子谦哥，用户委派）待验清单：跨期退款、重复冲正�
 
 ### LOCAL-03 · 预留、释放与重新分配
 
-Verified · `codex/local-reservations` · ADR-0033 · Muse 代决，用户授权。按长期预授权执行，复用预留事件，确认前检查版本并备份，展示总额和缺口，受限资产与负债不计入可预留金额。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 46 条浏览器用例通过。
+Integrated · [PR #103](https://github.com/guangtian0330/personalFinance/pull/103) 合并 `0df7f533441565a6c6e2b7c2a93065b57bdfec22`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49055786826) 通过 `074af6749507f27edf35aa5b3d457ad4e7eede98`，独立复审通过。 `codex/local-reservations` · ADR-0033 · Muse 代决，用户授权。按长期预授权执行，复用预留事件，确认前检查版本并备份，展示总额和缺口，受限资产与负债不计入可预留金额。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 46 条浏览器用例通过。
 
 Muse（电子谦哥，用户委派）待验清单：核对预留、释放、重新分配、受限资产与超额缺口，检查键盘与窄屏。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
