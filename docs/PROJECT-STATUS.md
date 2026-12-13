@@ -34,7 +34,7 @@ Muse（电子谦哥，用户委派）待验清单：切换年和月、查看多�
 
 ### LOCAL-05 · 分类加载、零分配与对比度
 
-Verified · `codex/local-ux` · ADR-0035 · Muse 代决，用户授权。独立加载支出分类并提示未归类影响，零分配说明和小标签 AA 对比度已通过桌面与窄屏验证。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 52 条浏览器用例通过。
+Integrated · [PR #107](https://github.com/guangtian0330/personalFinance/pull/107) 合并 `8cb626780cc706c3e1415436efffabf4bb1575c2`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49058132565) 通过 `4e57ac9c81f15bc9871889b1d68a2accedf11634`，独立复审通过。 `codex/local-ux` · ADR-0035 · Muse 代决，用户授权。独立加载支出分类并提示未归类影响，零分配说明和小标签 AA 对比度已通过桌面与窄屏验证。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 52 条浏览器用例通过。
 
 Muse（电子谦哥，用户委派）待验清单：预算未打开时首笔支出归类、无分类提示、零分配与标签可读性。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
