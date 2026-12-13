@@ -61,6 +61,8 @@ export function App() {
   const [accounts, setAccounts] = useState<AccountResponse[]>([]);
   const [transactions, setTransactions] = useState<TransactionResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [categoryError, setCategoryError] = useState(false);
+  const [categoryRetry, retryCategories] = useState(0);
   const [entryCategory, setEntryCategory] = useState('');
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
@@ -174,6 +176,28 @@ export function App() {
     return () => controller.abort();
   }, [refreshKey]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Manual retry reloads only the category list.
+  useEffect(() => {
+    if (!showTransactions || !showBudgets || ledgerState !== 'ready') return;
+    const controller = new AbortController();
+    setCategoryError(false);
+    void client
+      .getCategories(controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        setCategories(items);
+        setEntryCategory((id) =>
+          items.some((c) => c.id === id && !c.archivedAt && c.flowType === 'expense') ? id : '',
+        );
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setCategoryError(true);
+        setCategories([]);
+        setEntryCategory('');
+      });
+    return () => controller.abort();
+  }, [client, showTransactions, showBudgets, ledgerState, categoryRetry]);
   const primaryAccounts = useMemo(
     () =>
       accounts.filter((account) => {
@@ -243,7 +267,7 @@ export function App() {
           ...common,
           paymentAccountId: primaryAccount.id,
           expenseAccountId: secondaryAccountId,
-          ...(entryCategory ? { categoryId: entryCategory } : {}),
+          ...(showBudgets && entryCategory ? { categoryId: entryCategory } : {}),
         };
       } else {
         request = {
@@ -500,7 +524,19 @@ export function App() {
                   </option>
                 ))}
               </select>
+              {kind === 'expense' && showBudgets && !entryCategory && (
+                <p className="field-hint">未归类的支出不计入分类预算。</p>
+              )}
+              {kind === 'expense' && showBudgets && categoryError && (
+                <div role="alert">
+                  预算分类加载失败。
+                  <button type="button" onClick={() => retryCategories((n) => n + 1)}>
+                    重试分类
+                  </button>
+                </div>
+              )}
               {kind === 'expense' &&
+                showBudgets &&
                 categories.some((item) => item.flowType === 'expense' && !item.archivedAt) && (
                   <>
                     <label htmlFor="entry-budget-category">预算归类（选填）</label>
