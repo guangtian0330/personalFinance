@@ -6,6 +6,8 @@ Updated: 2026-12-12 (America/Toronto).
 
 ## 本地优先单机版
 
+实现集成 **10/10 Integrated**（LOCAL-01 至 LOCAL-10）。各项实现 PR 与同一提交的 Ubuntu、Windows 检查见下方。Muse（电子谦哥，用户委派）的体验清单待回传，未计为人工体验通过。Windows CI 验证了批处理复用实例，桌面双击与浏览器唤起待实机核验。仅限本机单用户，未授权生产发布。
+
 独立于原 53 Step。仅限合成数据，不装配 Better Auth，不发布。
 
 ### LOCAL-01 · 账户管理与期初余额
@@ -64,7 +66,7 @@ Muse（电子谦哥，用户委派）待验清单：Windows 双击启动、浏�
 
 ### LOCAL-10 · 自动备份与受控恢复
 
-Verified · `codex/local-recovery` · ADR-0040 · Muse 代决，用户授权。单机启动快照、轮换归档、整库下载、校验确认、恢复前备份和失败回滚。Linux 格式、lint、类型、构建、全量测试（Vitest 141）、独立账本回归与 56 条浏览器用例通过，含故障注入及断线停服。归档和手动快照仍占磁盘。
+Integrated · [PR #117](https://github.com/guangtian0330/personalFinance/pull/117) 合并 `11d8bc90e76204c1d0cd2d49f7a88c555a5b2835`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49140120552) 通过 `023755d100c4ba1ca058a69f65e020f1d017cd9e`，独立复审通过。 `codex/local-recovery` · ADR-0040 · Muse 代决，用户授权。单机启动快照、轮换归档、整库下载、校验确认、恢复前备份和失败回滚。Linux 格式、lint、类型、构建、全量测试（Vitest 141）、独立账本回归与 56 条浏览器用例通过，含故障注入及断线停服。归档和手动快照仍占磁盘。
 
 Muse（电子谦哥，用户委派）待验清单：下载 SQLite、检查轮换、取消恢复、重载核账、恢复前快照撤销、损坏快照拒绝。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
