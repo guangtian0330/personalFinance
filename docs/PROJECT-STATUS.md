@@ -40,7 +40,7 @@ Muse（电子谦哥，用户委派）待验清单：预算未打开时首笔支�
 
 ### LOCAL-06 · 单进程网页服务
 
-Verified · `codex/local-server` · ADR-0036 · Muse 代决，用户授权。pnpm build 后 pnpm start 实测同进程同端口网页及 API，SPA 路由、资源缺失、异源拒绝和指定本机端口回归通过。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。单机 owner 在第 8 项接入。
+Integrated · [PR #109](https://github.com/guangtian0330/personalFinance/pull/109) 合并 `d58f5d2ead5f3238b0c36f827cdcc2f59e6daa84`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49059440036) 通过 `bc8115c2d9d9bd5007cb21ec2897a703946f308c`，独立复审通过。 `codex/local-server` · ADR-0036 · Muse 代决，用户授权。pnpm build 后 pnpm start 实测同进程同端口网页及 API，SPA 路由、资源缺失、异源拒绝和指定本机端口回归通过。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。单机 owner 在第 8 项接入。
 
 Muse（电子谦哥，用户委派）待验清单：本机网页打开、深链接刷新及同源 API。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
