@@ -1,5 +1,5 @@
 import { serve } from '@hono/node-server';
-import { openLocalLedger } from '@finpath/persistence/local-sqlite';
+import { legacyLocalDatabasePath, openLocalLedger } from '@finpath/persistence/local-sqlite';
 import { createApp } from './index.ts';
 import { createAuthProvider } from './auth.ts';
 
@@ -25,7 +25,9 @@ try {
 try {
   // Auth settings are validated before creating or seeding the local database.
   localLedger = openLocalLedger({
-    ...(process.env.FINPATH_SQLITE_PATH ? { databasePath: process.env.FINPATH_SQLITE_PATH } : {}),
+    databasePath:
+      process.env.FINPATH_SQLITE_PATH ||
+      legacyLocalDatabasePath().replace(/finpath\.sqlite3$/, 'development.sqlite3'),
     seedDemoWorkspace: process.env.MOCK_AUTH === 'true',
   });
   app = createApp(authConfig, localLedger);
