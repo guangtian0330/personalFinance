@@ -611,7 +611,9 @@ export function App() {
               refresh={() => setRefreshKey((n) => n + 1)}
             />
             {accounts.length === 0 && ledgerState === 'ready' && (
-              <p className="field-hint">请先创建账户和收入/支出分类，再添加记录。</p>
+              <p className="field-hint">
+                在「管理账户与期初余额」中新建资产或负债账户，再按需创建同币种的收入或支出账户。
+              </p>
             )}
           </section>
         </section>

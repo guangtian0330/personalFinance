@@ -143,6 +143,7 @@ export function openLocalLedger(options: {
   readonly seedDemoWorkspace: boolean;
   readonly algorithmRegistry?: readonly AlgorithmDefinition[];
 }): {
+  readonly initializeOwner: (demo: boolean) => Promise<{ workspaceId: string; actorId: string }>;
   readonly resolveActiveMembership: (
     subject: string,
   ) => Promise<{ actorId: string; workspaceId: string } | null>;
@@ -275,6 +276,17 @@ export function openLocalLedger(options: {
             hash,
           );
         },
+      },
+      async initializeOwner(demo) {
+        if (
+          demo &&
+          !native.prepare('SELECT 1 FROM workspaces LIMIT 1').get() &&
+          !native.prepare('SELECT 1 FROM users LIMIT 1').get()
+        )
+          seedDemoWorkspace(native);
+        const owner = initializeOwner(native, demo);
+        await createCategoryRepository(database).list(owner.workspaceId);
+        return owner;
       },
       async resolveActiveMembership(subject) {
         const rows = native
@@ -451,6 +463,49 @@ function seedDemoWorkspace(database: DatabaseSync): void {
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');
+    throw error;
+  }
+}
+function initializeOwner(db: DatabaseSync, demo: boolean) {
+  const legacy = { workspaceId: 'synthetic-local-workspace', actorId: 'synthetic-local-developer' };
+  const personal = { workspaceId: 'local-personal', actorId: 'local-owner' };
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const existing = db.prepare('SELECT id FROM workspaces LIMIT 2').all();
+    if (!existing.length && !demo) {
+      if (db.prepare('SELECT id FROM users LIMIT 1').get())
+        throw new Error('Unknown local identity');
+      db.prepare('INSERT INTO users(id) VALUES (?)').run(personal.actorId);
+      db.prepare(
+        'INSERT INTO workspaces(id,name,reporting_currency,timezone,created_by) VALUES(?,?,?,?,?)',
+      ).run(
+        personal.workspaceId,
+        '我的工作区',
+        'CAD',
+        Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+        personal.actorId,
+      );
+      db.prepare("INSERT INTO memberships(workspace_id,user_id,role) VALUES(?,?,'owner')").run(
+        personal.workspaceId,
+        personal.actorId,
+      );
+    }
+    const identity = existing[0]?.id === legacy.workspaceId ? legacy : personal;
+    if (
+      existing.length > 1 ||
+      (demo && identity !== legacy) ||
+      !db
+        .prepare(`SELECT 1 FROM memberships m
+      JOIN users u ON m.user_id=u.id JOIN workspaces w ON w.id=m.workspace_id
+      WHERE m.workspace_id=? AND m.user_id=? AND m.status='active' AND m.role='owner'
+      AND w.created_by=m.user_id AND u.auth_provider_subject IS NULL AND u.email_normalized IS NULL`)
+        .get(identity.workspaceId, identity.actorId)
+    )
+      throw new Error('No unique local owner');
+    db.exec('COMMIT');
+    return Object.freeze(identity);
+  } catch (error) {
+    db.exec('ROLLBACK');
     throw error;
   }
 }
