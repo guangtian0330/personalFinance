@@ -39,7 +39,17 @@ try {
     console.error('FinPath: unable to listen. Check the local port.');
     process.exitCode = 1;
   });
-  const close = () => server.close(() => ledger?.close());
+  const close = () => {
+    // Browser preconnects can leave a TCP socket with no HTTP request to drain.
+    const deadline = setTimeout(() => {
+      if ('closeAllConnections' in server) server.closeAllConnections();
+    }, 5000);
+    deadline.unref();
+    server.close(() => {
+      clearTimeout(deadline);
+      ledger?.close();
+    });
+  };
   process.once('SIGINT', close);
   process.once('SIGTERM', close);
 } catch {

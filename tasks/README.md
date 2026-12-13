@@ -12,6 +12,7 @@
 | LOCAL-06 单进程网页服务 | Integrated | [PR #109](https://github.com/guangtian0330/personalFinance/pull/109) 合并 `d58f5d2ead5f3238b0c36f827cdcc2f59e6daa84`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49059440036) 通过 `bc8115c2d9d9bd5007cb21ec2897a703946f308c`，独立复审通过。 ADR-0036 · pnpm build 后 pnpm start 实测同进程同端口网页及 API，SPA 路由、资源缺失、异源拒绝和指定本机端口回归通过。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。单机 owner 在第 8 项接入。 |
 | LOCAL-07 用户目录与旧库迁移 | Integrated | [PR #111](https://github.com/guangtian0330/personalFinance/pull/111) 合并 `42f4483158bbfc8abea419b6c3bed1347859a660`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49131988262) 通过 `f83c03b4b3ca115f0899c7f71d120f67509c233e`，独立复审通过。 ADR-0037 · 用户目录、路径覆盖、WAL 一致迁移及写前备份。旧库残留旁文件时拒绝空库启动，既有目标不覆盖。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。 |
 | LOCAL-08 单机身份与空工作区 | Integrated | [PR #113](https://github.com/guangtian0330/personalFinance/pull/113) 合并 `de7e8fa14c5958cfc295b8a8e735f8acd98d20b5`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49134077438) 通过 `403fbb0330ee0e97658779e2b7de48902d6c0198`，独立复审通过。 ADR-0038 · 单机 owner 空库、基础分类、旧库隔离、撤权拒绝和显式演示库，未装配 Better Auth。Linux 格式、lint、类型、构建、全量测试（Vitest 138）、独立账本回归与 54 条浏览器用例通过。 |
+| LOCAL-09 Windows启动器与使用指南 | Verified | ADR-0039 · 脚本复用已就绪实例，检查端口冲突、重启和预连接停服，README 补安装、备份与回退。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 54 条浏览器用例通过。Windows 批处理复用由 CI 验证。 |
 
 ## Current work
 

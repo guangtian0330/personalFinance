@@ -77,6 +77,11 @@ export function localHandler(
       )
     )
       return new Response(null, { status: 403 });
+    if (url.pathname === '/health' && req.method === 'GET')
+      return Promise.resolve(api(req)).then((response) => {
+        response.headers.set('X-FinPath-Local', '1');
+        return response;
+      });
     if (/^\/(api|health)(\/|$)/.test(url.pathname)) return api(req);
     if (url.pathname === '/auth') return new Response(null, { status: 404 });
     return web(req);
