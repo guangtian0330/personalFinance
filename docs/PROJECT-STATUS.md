@@ -28,7 +28,7 @@ Muse（电子谦哥，用户委派）待验清单：核对预留、释放、重�
 
 ### LOCAL-04 · 年度预算与版本历史
 
-Verified · `codex/local-annual-budget` · ADR-0034 · Muse 代决，用户授权。依据 ADR-0003 延用既有合同。年度与月度独立，历史只读，验证建稿与激活前的备份。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 48 条浏览器用例通过。
+Integrated · [PR #105](https://github.com/guangtian0330/personalFinance/pull/105) 合并 `57ba7220f5629923b5238ab2b2af3a30a36bef5a`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49056970272) 通过 `6bd9f1c68af459db6a19fcf4a0212b4b847b9f54`，独立复审通过。 `codex/local-annual-budget` · ADR-0034 · Muse 代决，用户授权。依据 ADR-0003 延用既有合同。年度与月度独立，历史只读，验证建稿与激活前的备份。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 48 条浏览器用例通过。
 
 Muse（电子谦哥，用户委派）待验清单：切换年和月、查看多版历史、重载核对金额和键盘展开。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
