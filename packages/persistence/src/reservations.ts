@@ -9,7 +9,10 @@ import type { PersistenceDatabase } from './accounts.js';
 import type { FundingPlanWorkspaceSnapshot, ReservationRepository } from './repository.js';
 import { allocationEvents } from './schema.js';
 
-export function createReservationRepository(db: PersistenceDatabase): ReservationRepository {
+export function createReservationRepository(
+  db: PersistenceDatabase,
+  atomicSingle = false,
+): ReservationRepository {
   async function read(predicate: ReturnType<typeof and>): Promise<ReservationEvent[]> {
     const rows = await db
       .select({
@@ -119,6 +122,7 @@ export function createReservationRepository(db: PersistenceDatabase): Reservatio
         const [first, second] = queries;
         if (!first) throw new RangeError('Reservation requires at least one event');
         if (second) await db.batch([first, second]);
+        else if (atomicSingle) await db.batch([first]);
         else await first.run();
       } catch (error) {
         const raced = await getGroup();

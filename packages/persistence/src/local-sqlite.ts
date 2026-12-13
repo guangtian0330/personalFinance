@@ -144,6 +144,13 @@ export function openLocalLedger(options: {
   readonly resolveActiveMembership: (
     subject: string,
   ) => Promise<{ actorId: string; workspaceId: string } | null>;
+  readonly allocationGuard: {
+    version(ws: string): number;
+    commit(
+      expected: number,
+      ...args: Parameters<ReservationRepository['commit']>
+    ): ReturnType<ReservationRepository['commit']>;
+  };
   readonly adjustments: {
     version(ws: string): number;
     links(ws: string, id: string): string[];
@@ -195,7 +202,30 @@ export function openLocalLedger(options: {
         native.prepare('SELECT count(*) n FROM journal_transactions WHERE workspace_id=?').get(ws)
           ?.n,
       );
+    // Journals, allocation events and goal revisions only advance.
+    const allocationVersion = (ws: string) =>
+      version(ws) +
+      Number(
+        native
+          .prepare(`SELECT
+      (SELECT COUNT(*) FROM allocation_events WHERE workspace_id=?) +
+      (SELECT COALESCE(SUM(version),0) FROM goals WHERE workspace_id=?) AS n`)
+          .get(ws, ws)?.n,
+      );
     return {
+      allocationGuard: {
+        version: allocationVersion,
+        commit(expected, ws, actorId, request) {
+          backup();
+          const guarded = createLocalD1Client(native, () => {
+            if (allocationVersion(ws) !== expected) throw new Error('STALE_ALLOCATION');
+          });
+          return createReservationRepository(
+            drizzle(guarded as never, { schema: persistenceSchema }) as PersistenceDatabase,
+            true,
+          ).commit(ws, actorId, request);
+        },
+      },
       accountAdmin: accountAdmin(native, backup),
       adjustments: {
         version,

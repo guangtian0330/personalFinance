@@ -1,7 +1,12 @@
 import { RetirementTransitionPanel } from './RetirementTransitionPanel.js';
 import { CarPurchasePanel } from './CarPurchasePanel.js';
 import { FundingPlanDisclosure } from './FundingPlanPanel.js';
-import type { AccountResponse, GoalFundingPreview, GoalResponse } from '@finpath/contracts';
+import type {
+  AccountResponse,
+  AllocationConfirmation,
+  AllocationInput,
+  GoalResponse,
+} from '@finpath/contracts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError, type createApiClient } from './api-client.js';
 import { amountToMinorUnits, formatMinorUnits } from './ledger-view.js';
@@ -18,12 +23,6 @@ const states: Record<GoalResponse['state'], string> = {
   completed: '已完成',
   cancelled: '已取消',
 };
-const refusal: Record<GoalFundingPreview['reasons'][number], string> = {
-  ACCOUNT_INELIGIBLE: '该账户的资金不可用于预留。',
-  CURRENCY_MISMATCH: '账户与目标币种不同。',
-  GOAL_NOT_ACTIVE: '目标处于活跃状态后才可预留。',
-  INSUFFICIENT_FUNDS: '账户可预留余额不足。',
-};
 type ComponentInput = { key: string; title: string; amount: string };
 type PendingTransition = { goal: GoalResponse; to: 'active' | 'cancelled' };
 
@@ -34,6 +33,7 @@ export function GoalPanel({
   client: Client;
   accounts: readonly AccountResponse[];
 }) {
+  const [revision, bump] = useState(0);
   const [goals, setGoals] = useState<GoalResponse[]>([]);
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -353,7 +353,14 @@ export function GoalPanel({
                   </button>
                 </section>
               )}
-              <FundingPreview goal={goal} accounts={accounts} client={client} />
+              <FundingPreview
+                goals={goals}
+                revision={revision}
+                refresh={() => bump((r) => r + 1)}
+                goal={goal}
+                accounts={accounts}
+                client={client}
+              />
               <CarPurchasePanel
                 client={client}
                 goal={goal}
@@ -374,73 +381,195 @@ function FundingPreview({
   goal,
   accounts,
   client,
+  goals,
+  revision,
+  refresh,
 }: {
   goal: GoalResponse;
   accounts: readonly AccountResponse[];
   client: Client;
+  goals: GoalResponse[];
+  revision: number;
+  refresh: () => void;
 }) {
   const [source, setSource] = useState('');
+  const [action, setAction] = useState<AllocationInput['action']>('reserve');
+  const [destination, setDestination] = useState('');
   const [amount, setAmount] = useState('');
+  const [confirmation, setConfirmation] = useState<AllocationConfirmation | null>(null);
   const [message, setMessage] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const prefix = `funding-${goal.id}`;
-
+  const [summary, setSummary] = useState('');
+  const account = accounts.find((a) => a.id === source);
+  const currency = account?.currency;
+  const prefix = 'funding-' + goal.id;
+  const labels = { reserve: '预留', release: '释放', reassign: '重新分配' };
+  const targets = goals.filter(
+    (g) => g.id !== goal.id && g.state === 'active' && g.currency === goal.currency,
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Refresh all account views after an allocation.
+  useEffect(() => {
+    const controller = new AbortController();
+    setSummary('');
+    if (currency)
+      void client
+        .allocationTotals(source, goal.id, controller.signal)
+        .then((t) => {
+          const fmt = (v: string) => formatMinorUnits(BigInt(v), currency);
+          if (!controller.signal.aborted)
+            setSummary(
+              '账户已预留 ' +
+                fmt(t.reserved) +
+                ' · 本目标 ' +
+                fmt(t.goalReserved) +
+                ' · 可预留 ' +
+                fmt(t.available),
+            );
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSummary('无法读取预留总额，请重新选择账户。');
+        });
+    return () => controller.abort();
+  }, [source, currency, goal.id, client, revision]);
+  function reset() {
+    setMessage([]);
+    setConfirmation(null);
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || !account) return;
     setBusy(true);
-    setMessage([]);
+    reset();
     try {
-      const result = await client.previewGoalFunding(
-        goal.id,
-        source,
-        amountToMinorUnits(amount, goal.currency),
-      );
-      setMessage(
-        result.feasible ? ['当前余额足够预留。'] : result.reasons.map((reason) => refusal[reason]),
-      );
+      const result = await client.previewAllocation({
+        sourceAccountId: source,
+        goalId: goal.id,
+        action,
+        amountMinor: amountToMinorUnits(amount, goal.currency),
+        confirmable: true,
+        ...(action === 'reassign' ? { destinationGoalId: destination } : {}),
+      });
+      if (result.reason === 'ineligible')
+        setMessage([
+          account.kind !== 'asset' || account.liquidityClass !== 'liquid'
+            ? '该账户的资金不可用于预留。'
+            : currency !== goal.currency
+              ? '账户与目标币种不同。'
+              : '目标处于活跃状态后才可预留。',
+        ]);
+      else if (result.reason === 'insufficient')
+        setMessage([
+          action === 'reserve' ? '账户可预留余额不足。' : '本目标可释放金额不足。',
+          '缺口 ' + formatMinorUnits(BigInt(result.shortfall), goal.currency),
+        ]);
+      else {
+        setConfirmation(result.confirmation);
+        setMessage([
+          action === 'reserve' ? '当前余额足够预留。' : '可执行本次操作。',
+          account.name +
+            ' · ' +
+            labels[action] +
+            ' ' +
+            formatMinorUnits(BigInt(amountToMinorUnits(amount, goal.currency)), goal.currency) +
+            (action === 'reassign'
+              ? ' → ' + targets.find((g) => g.id === destination)?.title
+              : '') +
+            '。仅调整预留，不转账。',
+        ]);
+      }
     } catch {
       setMessage(['无法计算预览。请检查账户和金额。']);
     } finally {
       setBusy(false);
     }
   }
-
+  async function confirm() {
+    if (!confirmation || busy) return;
+    setBusy(true);
+    try {
+      await client.confirmAllocation(confirmation);
+      setMessage(['已' + labels[action] + '，未转账。']);
+      setAmount('');
+      setConfirmation(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setConfirmation(null);
+        setMessage(['预览已失效，请核对最新预留后重新检查。']);
+      } else setMessage(['提交结果未知，请核对总额或重试相同确认。']);
+    } finally {
+      refresh();
+      setBusy(false);
+    }
+  }
   return (
     <details>
       <summary>资金预览</summary>
-      <form onSubmit={submit}>
-        <label htmlFor={`${prefix}-source`}>预览账户</label>
-        <select
-          id={`${prefix}-source`}
-          value={source}
-          onChange={(event) => setSource(event.target.value)}
-          required
-        >
-          <option value="">选择账户</option>
-          {accounts
-            .filter((account) => account.kind === 'asset' || account.kind === 'liability')
-            .map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.name} · {account.currency}
-              </option>
+      <form onSubmit={submit} onChange={reset}>
+        <fieldset disabled={busy} style={{ minWidth: 0 }}>
+          <legend>管理资金预留</legend>
+          <label htmlFor={prefix + '-source'}>预览账户</label>
+          <select
+            id={prefix + '-source'}
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            required
+          >
+            <option value="">选择账户</option>
+            {accounts
+              .filter((a) => a.kind === 'asset' || a.kind === 'liability')
+              .map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} · {a.currency}
+                </option>
+              ))}
+          </select>
+          <p aria-live="polite">{summary}</p>
+          <label>
+            预留操作
+            <select
+              value={action}
+              onChange={(e) => setAction(e.target.value as AllocationInput['action'])}
+            >
+              <option value="reserve">预留</option>
+              <option value="release">释放</option>
+              <option value="reassign">重新分配</option>
+            </select>
+          </label>
+          {action === 'reassign' && (
+            <label>
+              转入目标
+              <select required value={destination} onChange={(e) => setDestination(e.target.value)}>
+                <option value="">选择其他活跃目标</option>
+                {targets.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label htmlFor={prefix + '-amount'}>预览金额</label>
+          <input
+            id={prefix + '-amount'}
+            inputMode="decimal"
+            required
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <button type="submit">
+            {action === 'reserve' ? '检查可预留金额' : '检查' + labels[action] + '金额'}
+          </button>
+          <div role="status">
+            {message.map((line) => (
+              <p key={line}>{line}</p>
             ))}
-        </select>
-        <label htmlFor={`${prefix}-amount`}>预览金额</label>
-        <input
-          id={`${prefix}-amount`}
-          inputMode="decimal"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          required
-        />
-        <button type="submit" disabled={busy}>
-          检查可预留金额
-        </button>
-        <div role="status">
-          {message.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </div>
+          </div>
+          {confirmation && (
+            <button type="button" onClick={() => void confirm()}>
+              确认{labels[action]}
+            </button>
+          )}
+        </fieldset>
       </form>
     </details>
   );

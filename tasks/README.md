@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | LOCAL-01 账户管理与期初余额 | Integrated | [PR #99](https://github.com/guangtian0330/personalFinance/pull/99) 合并 `0048c7bc19d863caf5f48a5c19930f25f84431a6`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49053130535) 通过 `28ad611d7d7f7b9b612bdbc3da15b1028abe4f27`，独立复审通过。 ADR-0031 · 按长期预授权执行增量账户 API。期初资产与欠款双分录，归档可恢复，CSV 并发归档返回 409 且整批回滚。Linux 格式、lint、类型、构建、全量测试、账本回归与 42 条浏览器用例通过。 |
 | LOCAL-02 退款、冲正与信用卡还款 | Integrated | [PR #101](https://github.com/guangtian0330/personalFinance/pull/101) 合并 `31137bc7cbbd65e35a5c19c25bdee5604b928afd`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49054458981) 通过 `23b59d169dfb3bca7391a48285542d63e1ae7b7b`，独立复审通过。 ADR-0032 · 按长期预授权执行，新增退款、冲正与还款入口，复用核心与事务，写前备份。修正复审发现的历史超退风险，补跨期回填回归。Linux 格式、lint、类型、构建、全量测试（含 Vitest 129 条）、独立账本回归与 44 条浏览器用例通过。 |
+| LOCAL-03 预留、释放与重新分配 | Verified | ADR-0033 · 按长期预授权执行，复用预留事件，确认前检查版本并备份，展示总额和缺口，受限资产与负债不计入可预留金额。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 46 条浏览器用例通过。 |
 
 ## Current work
 
