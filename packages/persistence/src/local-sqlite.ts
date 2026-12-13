@@ -197,6 +197,7 @@ export function openLocalLedger(options: {
       mkdirSync(folder, { recursive: true });
       native.prepare('VACUUM INTO ?').run(resolve(folder, `${crypto.randomUUID()}.sqlite3`));
     };
+    const budgets = createBudgetRepository(database);
     const version = (ws: string) =>
       Number(
         native.prepare('SELECT count(*) n FROM journal_transactions WHERE workspace_id=?').get(ws)
@@ -308,7 +309,21 @@ export function openLocalLedger(options: {
       scenarios: createScenarioRepository(database),
       reports: createReportRepository(database),
       categories: createCategoryRepository(database),
-      budgets: createBudgetRepository(database),
+      budgets: {
+        ...budgets,
+        async createDraft(...args) {
+          backup();
+          return budgets.createDraft(...args);
+        },
+        async activate(...args) {
+          backup();
+          return budgets.activate(...args);
+        },
+        async replaceDraftLines(...args) {
+          backup();
+          return budgets.replaceDraftLines(...args);
+        },
+      },
       goals: createGoalRepository(database),
       reservations: createReservationRepository(database),
       onboarding: createOnboardingRepository(database),
