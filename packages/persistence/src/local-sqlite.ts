@@ -23,7 +23,8 @@ import type {
 } from './repository.js';
 import { createReservationRepository } from './reservations.js';
 import type { ReservationRepository } from './repository.js';
-import { createLedgerRepository } from './ledger.js';
+import type { JournalTransaction } from '@finpath/core';
+import { createLedgerRepository, createJournalAtomically } from './ledger.js';
 import type {
   BudgetRepository,
   CategoryRepository,
@@ -81,7 +82,7 @@ class LocalD1Statement {
   }
 }
 
-function createLocalD1Client(database: DatabaseSync) {
+function createLocalD1Client(database: DatabaseSync, guard?: () => void) {
   return {
     prepare(query: string) {
       return new LocalD1Statement(database, query);
@@ -89,6 +90,7 @@ function createLocalD1Client(database: DatabaseSync) {
     async batch(statements: readonly LocalD1Statement[]): Promise<D1Result[]> {
       database.exec('BEGIN IMMEDIATE');
       try {
+        guard?.();
         const results = statements.map((statement) => statement.runSync());
         database.exec('COMMIT');
         return results;
@@ -142,6 +144,11 @@ export function openLocalLedger(options: {
   readonly resolveActiveMembership: (
     subject: string,
   ) => Promise<{ actorId: string; workspaceId: string } | null>;
+  readonly adjustments: {
+    version(ws: string): number;
+    links(ws: string, id: string): string[];
+    post(tx: JournalTransaction, key: string, hash: string, version: number): Promise<void>;
+  };
   readonly accountAdmin: ReturnType<typeof accountAdmin>;
   readonly setDeletionRequest: (
     workspaceId: string,
@@ -178,12 +185,61 @@ export function openLocalLedger(options: {
     if (options.seedDemoWorkspace) seedDemoWorkspace(native);
     const client = createLocalD1Client(native) as never;
     const database = drizzle(client, { schema: persistenceSchema }) as PersistenceDatabase;
+    const backup = () => {
+      const folder = resolve(dirname(databasePath), 'backups');
+      mkdirSync(folder, { recursive: true });
+      native.prepare('VACUUM INTO ?').run(resolve(folder, `${crypto.randomUUID()}.sqlite3`));
+    };
+    const version = (ws: string) =>
+      Number(
+        native.prepare('SELECT count(*) n FROM journal_transactions WHERE workspace_id=?').get(ws)
+          ?.n,
+      );
     return {
-      accountAdmin: accountAdmin(native, () => {
-        const folder = resolve(dirname(databasePath), 'backups');
-        mkdirSync(folder, { recursive: true });
-        native.prepare('VACUUM INTO ?').run(resolve(folder, `${crypto.randomUUID()}.sqlite3`));
-      }),
+      accountAdmin: accountAdmin(native, backup),
+      adjustments: {
+        version,
+        links(ws, id) {
+          return native
+            .prepare(`SELECT id FROM journal_transactions WHERE workspace_id=? AND
+          (reversal_of_id=? OR reversal_of_id IN (SELECT id FROM journal_transactions WHERE workspace_id=? AND reversal_of_id=? AND kind='refund'))`)
+            .all(ws, id, ws, id)
+            .map((row) => String(row.id));
+        },
+        async post(tx, key, hash, expected) {
+          backup();
+          const guarded = createLocalD1Client(native, () => {
+            if (
+              version(tx.workspaceId) !== expected ||
+              !native
+                .prepare(
+                  "SELECT 1 FROM memberships WHERE workspace_id=? AND user_id=? AND status='active' AND role IN ('owner','editor')",
+                )
+                .get(tx.workspaceId, tx.actorId)
+            )
+              throw new Error('STALE_JOURNAL');
+            if (tx.kind === 'card_settlement') {
+              const debit = tx.postings.find((p) => p.side === 'debit');
+              if (!debit) throw new Error('INVALID_CARD');
+              const rows = native
+                .prepare(
+                  'SELECT side,CAST(amount_minor AS TEXT) amount FROM postings WHERE workspace_id=? AND account_id=?',
+                )
+                .iterate(tx.workspaceId, debit.accountId);
+              let debt = 0n;
+              for (const row of rows)
+                debt += (row.side === 'credit' ? 1n : -1n) * BigInt(String(row.amount));
+              if (debit.amountMinor > debt) throw new Error('INVALID_CARD');
+            }
+          });
+          await createJournalAtomically(
+            drizzle(guarded as never, { schema: persistenceSchema }) as PersistenceDatabase,
+            tx,
+            key,
+            hash,
+          );
+        },
+      },
       async resolveActiveMembership(subject) {
         const rows = native
           .prepare(`SELECT m.workspace_id, m.user_id FROM memberships m
