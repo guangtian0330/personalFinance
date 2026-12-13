@@ -58,7 +58,7 @@ Muse（电子谦哥，用户委派）待验清单：空库创建首个账户、�
 
 ### LOCAL-09 · Windows启动器与使用指南
 
-Verified · `codex/local-launcher` · ADR-0039 · Muse 代决，用户授权。脚本复用已就绪实例，检查端口冲突、重启和预连接停服，README 补安装、备份与回退。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 54 条浏览器用例通过。Windows 批处理复用由 CI 验证。
+Integrated · [PR #115](https://github.com/guangtian0330/personalFinance/pull/115) 合并 `5a7ebbffb1989a50ed65ec074c14608a7b9a1d4b`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49137244631) 通过 `dcd71bd245f03afcbc64040c05dd263b18aa7c20`，独立复审通过。 `codex/local-launcher` · ADR-0039 · Muse 代决，用户授权。脚本复用已就绪实例，检查端口冲突、重启和预连接停服，README 补安装、备份与回退。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 54 条浏览器用例通过。Windows 批处理复用由 CI 验证。
 
 Muse（电子谦哥，用户委派）待验清单：Windows 双击启动、浏览器自动打开、重复启动不冲突、Ctrl+C 停止后重启。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
