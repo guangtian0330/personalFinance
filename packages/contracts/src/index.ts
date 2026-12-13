@@ -1011,3 +1011,24 @@ export const AllocationResultSchema = z
   )
   .min(1)
   .max(2);
+
+export const LocalSnapshotSchema = z.strictObject({
+  id: z.string().max(180),
+  kind: z.enum(['startup', 'write', 'export', 'rollback']),
+  at: z.number().int(),
+  bytes: z.number().int().nonnegative(),
+});
+export const LocalSnapshotListSchema = z.array(LocalSnapshotSchema);
+export const LocalRestoreRequestSchema = z.strictObject({ id: z.string().min(1).max(180) });
+export const LocalRestoreConfirmSchema = LocalRestoreRequestSchema.extend({ token: z.uuid() });
+export const LocalRestorePreviewSchema = z.strictObject({
+  token: z.uuid(),
+  counts: z.strictObject({
+    accounts: z.number(),
+    transactions: z.number(),
+    goals: z.number(),
+    budgets: z.number(),
+  }),
+});
+export type LocalSnapshot = z.infer<typeof LocalSnapshotSchema>;
+export type LocalRestorePreview = z.infer<typeof LocalRestorePreviewSchema>;

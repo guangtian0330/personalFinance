@@ -1,3 +1,4 @@
+import { localSnapshots } from './local-snapshots.js';
 import { defaultLocalDatabasePath, snapshotBeforeOpen } from './local-data.js';
 export { defaultLocalDatabasePath, prepareLocalPath } from './local-data.js';
 import { accountAdmin } from './account-admin.js';
@@ -143,6 +144,7 @@ export function openLocalLedger(options: {
   readonly seedDemoWorkspace: boolean;
   readonly algorithmRegistry?: readonly AlgorithmDefinition[];
 }): {
+  readonly recovery: ReturnType<ReturnType<typeof localSnapshots>['attach']>;
   readonly initializeOwner: (demo: boolean) => Promise<{ workspaceId: string; actorId: string }>;
   readonly resolveActiveMembership: (
     subject: string,
@@ -186,7 +188,8 @@ export function openLocalLedger(options: {
     options.databasePath ?? (process.env.FINPATH_SQLITE_PATH || defaultLocalDatabasePath()),
   );
   mkdirSync(dirname(databasePath), { recursive: true, mode: 0o700 });
-  snapshotBeforeOpen(databasePath);
+  const snapshots = localSnapshots(databasePath);
+  const initialSnapshot = snapshotBeforeOpen(databasePath, snapshots);
   const native = new DatabaseSync(databasePath);
   native.exec('PRAGMA foreign_keys = ON');
   native.exec('PRAGMA busy_timeout = 5000');
@@ -198,11 +201,7 @@ export function openLocalLedger(options: {
     if (options.seedDemoWorkspace) seedDemoWorkspace(native);
     const client = createLocalD1Client(native) as never;
     const database = drizzle(client, { schema: persistenceSchema }) as PersistenceDatabase;
-    const backup = () => {
-      const folder = resolve(dirname(databasePath), 'backups');
-      mkdirSync(folder, { recursive: true });
-      native.prepare('VACUUM INTO ?').run(resolve(folder, `${crypto.randomUUID()}.sqlite3`));
-    };
+    const backup = () => snapshots.capture(native, 'write');
     const budgets = createBudgetRepository(database);
     const version = (ws: string) =>
       Number(
@@ -233,6 +232,7 @@ export function openLocalLedger(options: {
           ).commit(ws, actorId, request);
         },
       },
+      recovery: snapshots.attach(native),
       accountAdmin: accountAdmin(native, backup),
       adjustments: {
         version,
@@ -286,6 +286,7 @@ export function openLocalLedger(options: {
           seedDemoWorkspace(native);
         const owner = initializeOwner(native, demo);
         await createCategoryRepository(database).list(owner.workspaceId);
+        if (!initialSnapshot && !snapshots.list().length) snapshots.capture(native, 'startup');
         return owner;
       },
       async resolveActiveMembership(subject) {
