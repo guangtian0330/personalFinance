@@ -1,3 +1,4 @@
+import { registerAdjustments, type Adjustments } from './adjustments.ts';
 import { registerAccounts, type AccountAdmin } from './accounts.ts';
 import { registerPrivacy, type PrivacyDependencies } from './privacy.ts';
 import { type BackupReader, registerBackupRoutes } from './backup.ts';
@@ -69,6 +70,7 @@ import {
 export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
   dependencies: PrivacyDependencies & {
+    readonly adjustments?: Adjustments;
     readonly accountAdmin?: AccountAdmin;
     readonly membershipRole?: (workspaceId: string, actorId: string) => string | null;
     readonly ledger?: LedgerRepository;
@@ -161,6 +163,7 @@ export function createApp(
     await next();
   });
 
+  registerAdjustments(app, dependencies, toTransactionResponse);
   registerAccounts(app, dependencies.accountAdmin);
   registerPrivacy(app, dependencies, authConfig.sessions?.origin);
   const sessionHost = authConfig.sessions;

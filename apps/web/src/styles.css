@@ -697,26 +697,26 @@ footer {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.account-admin {
+:is(.account-admin, .adjustment-panel) {
   margin-top: 1rem;
   overflow-wrap: anywhere;
 }
-.account-admin summary {
+:is(.account-admin, .adjustment-panel) summary {
   cursor: pointer;
   font-weight: 700;
 }
-.account-admin form,
-.account-admin label {
+:is(.account-admin, .adjustment-panel) form,
+:is(.account-admin, .adjustment-panel) label {
   display: grid;
   gap: 0.6rem;
   min-width: 0;
 }
-.account-admin form {
+:is(.account-admin, .adjustment-panel) form {
   padding: 1rem 0;
   border-bottom: 1px solid #cbdad2;
 }
-.account-admin input,
-.account-admin select {
+:is(.account-admin, .adjustment-panel) input,
+:is(.account-admin, .adjustment-panel) select {
   width: 100%;
   min-width: 0;
   padding: 0.6rem;
@@ -724,7 +724,7 @@ footer {
   border-radius: 0.5rem;
   font: inherit;
 }
-.account-admin button {
+:is(.account-admin, .adjustment-panel) button {
   padding: 0.6rem;
   border-radius: 0.5rem;
   max-width: 100%;

@@ -1,3 +1,4 @@
+import { AdjustmentPanel } from './AdjustmentPanel.js';
 import { AccountPanel } from './AccountPanel.js';
 import { BackupPanel } from './BackupPanel.js';
 import { CsvImportPanel } from './CsvImportPanel.js';
@@ -567,6 +568,12 @@ export function App() {
                 {saving ? '正在保存…' : '保存记录'}
               </button>
             </form>
+            <AdjustmentPanel
+              client={client}
+              accounts={accounts}
+              transactions={transactions}
+              refresh={() => setRefreshKey((n) => n + 1)}
+            />
             {accounts.length === 0 && ledgerState === 'ready' && (
               <p className="field-hint">请先创建账户和收入/支出分类，再添加记录。</p>
             )}

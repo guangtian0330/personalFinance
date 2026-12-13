@@ -942,3 +942,27 @@ export const EditAccountSchema = z.union([
   z.strictObject({ archived: z.boolean() }),
 ]);
 export type EditAccount = z.infer<typeof EditAccountSchema>;
+
+const AdjustmentAmount = AmountSchema.extend({ amountMinor: z.string().regex(/^[1-9]\d{0,17}$/) });
+export const RefundSchema = z.strictObject({
+  occurredAt: TimestampSchema,
+  description: DescriptionSchema,
+  amount: AdjustmentAmount,
+  refundAccountId: z.string().min(1),
+});
+export const ReverseSchema = z.strictObject({
+  occurredAt: TimestampSchema,
+  reason: DescriptionSchema,
+  expectedVersion: z.literal(1),
+});
+export const SettlementSchema = z.strictObject({
+  occurredAt: TimestampSchema,
+  description: DescriptionSchema,
+  amount: AdjustmentAmount,
+  cardAccountId: z.string().min(1),
+  cashAccountId: z.string().min(1),
+});
+export type Adjustment =
+  | { action: 'refund'; id: string; data: z.infer<typeof RefundSchema> }
+  | { action: 'reverse'; id: string; data: z.infer<typeof ReverseSchema> }
+  | { action: 'card-settlement'; data: z.infer<typeof SettlementSchema> };

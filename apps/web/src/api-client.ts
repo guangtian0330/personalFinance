@@ -1,4 +1,5 @@
 import {
+  type Adjustment,
   type NewAccount,
   type EditAccount,
   API_ERRORS,
@@ -428,6 +429,18 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         jsonPost({ expectedVersion }, { 'If-Match': `"${expectedActive}"` }),
         BudgetVersionSchema,
         200,
+      );
+    },
+    adjust(input: Adjustment, key: string) {
+      const action =
+        input.action === 'card-settlement'
+          ? input.action
+          : `${encodeURIComponent(input.id)}/${input.action}`;
+      return request(
+        `/private/transactions/${action}`,
+        jsonPost(input.data, { 'Idempotency-Key': key }),
+        TransactionResponseSchema,
+        201,
       );
     },
     getArchivedAccounts() {
