@@ -59,13 +59,17 @@ const localOrigins = new Set([
   'http://127.0.0.1:8788',
 ]);
 
-export function assertLocalMockRequest(request: Request): void {
+export function assertLocalMockRequest(request: Request, localPort?: number): void {
+  const allowed =
+    localPort === undefined
+      ? localOrigins
+      : new Set([new URL('http://127.0.0.1:' + localPort).origin]);
   const origin = request.headers.get('Origin');
   const host = request.headers.get('Host');
   if (
-    !localOrigins.has(new URL(request.url).origin) ||
-    (origin !== null && !localOrigins.has(origin)) ||
-    (host !== null && !localOrigins.has(`http://${host}`)) ||
+    !allowed.has(new URL(request.url).origin) ||
+    (origin !== null && !allowed.has(origin)) ||
+    (host !== null && !allowed.has(`http://${host}`)) ||
     request.headers.get('Sec-Fetch-Site') === 'cross-site' ||
     ['Forwarded', 'X-Forwarded-Host', 'X-Forwarded-Proto', 'X-Forwarded-For'].some((name) =>
       request.headers.has(name),

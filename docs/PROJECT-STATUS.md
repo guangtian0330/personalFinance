@@ -38,6 +38,12 @@ Integrated · [PR #107](https://github.com/guangtian0330/personalFinance/pull/10
 
 Muse（电子谦哥，用户委派）待验清单：预算未打开时首笔支出归类、无分类提示、零分配与标签可读性。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
+### LOCAL-06 · 单进程网页服务
+
+Verified · `codex/local-server` · ADR-0036 · Muse 代决，用户授权。pnpm build 后 pnpm start 实测同进程同端口网页及 API，SPA 路由、资源缺失、异源拒绝和指定本机端口回归通过。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。单机 owner 在第 8 项接入。
+
+Muse（电子谦哥，用户委派）待验清单：本机网页打开、深链接刷新及同源 API。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+
 ### 原路线图
 
 **M02–M09 已集成 42/42，含 M00、M01 共 53/53。**
