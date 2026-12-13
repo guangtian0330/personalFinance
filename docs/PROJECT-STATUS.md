@@ -16,7 +16,7 @@ Muse（电子谦哥，用户委派）待验清单：创建资产和负债并核�
 
 ### LOCAL-02 · 退款、冲正与信用卡还款
 
-Verified · `codex/local-corrections` · ADR-0032 · Muse 代决，用户授权。按长期预授权执行，新增退款、冲正与还款入口，复用核心与事务，写前备份。修正复审发现的历史超退风险，补跨期回填回归。Linux 格式、lint、类型、构建、全量测试（含 Vitest 129 条）、独立账本回归与 44 条浏览器用例通过。
+Integrated · [PR #101](https://github.com/guangtian0330/personalFinance/pull/101) 合并 `31137bc7cbbd65e35a5c19c25bdee5604b928afd`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49054458981) 通过 `23b59d169dfb3bca7391a48285542d63e1ae7b7b`，独立复审通过。 `codex/local-corrections` · ADR-0032 · Muse 代决，用户授权。按长期预授权执行，新增退款、冲正与还款入口，复用核心与事务，写前备份。修正复审发现的历史超退风险，补跨期回填回归。Linux 格式、lint、类型、构建、全量测试（含 Vitest 129 条）、独立账本回归与 44 条浏览器用例通过。
 
 Muse（电子谦哥，用户委派）待验清单：跨期退款、重复冲正、信用卡还款、窄屏和键盘操作。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
