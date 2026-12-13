@@ -56,6 +56,12 @@ Integrated · [PR #113](https://github.com/guangtian0330/personalFinance/pull/11
 
 Muse（电子谦哥，用户委派）待验清单：空库创建首个账户、演示模式隔离、重启持久化、无登录请求。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
+### LOCAL-09 · Windows启动器与使用指南
+
+Verified · `codex/local-launcher` · ADR-0039 · Muse 代决，用户授权。脚本复用已就绪实例，检查端口冲突、重启和预连接停服，README 补安装、备份与回退。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 54 条浏览器用例通过。Windows 批处理复用由 CI 验证。
+
+Muse（电子谦哥，用户委派）待验清单：Windows 双击启动、浏览器自动打开、重复启动不冲突、Ctrl+C 停止后重启。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+
 ### 原路线图
 
 **M02–M09 已集成 42/42，含 M00、M01 共 53/53。**

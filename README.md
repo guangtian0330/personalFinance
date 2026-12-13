@@ -1,5 +1,31 @@
 # personalFinance
 
+## 本地单机版使用指南
+
+这是在本机浏览器使用的单用户程序。服务只监听 IPv4 回环地址，同一台电脑上的其他进程也可能访问它。请使用受信任的个人电脑和受保护的系统账户，勿做端口转发或公开部署。无需注册、登录或配置密钥。
+
+### 首次安装
+
+安装 Node.js 24.22.1 或更新的 24.x。解压源码后在仓库根目录打开 PowerShell 或终端。若尚未安装指定版本的 pnpm，先运行 `npm install --global pnpm@11.25.0`。安装依赖时需要联网。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+### 日常启动与停止
+
+- Windows 双击 [scripts/FinPath.bat](scripts/FinPath.bat)。等浏览器打开后保留第一个窗口。重复双击会检查同端口的单机实例并再次打开页面，不启动第二个服务。浏览器未自动打开时访问 <http://127.0.0.1:8787/>。
+- 所有平台均可在仓库根目录运行 `pnpm start`，再访问上述地址。无需启动 Vite。首次使用在「管理账户与期初余额」创建资产或负债账户，再按需创建同币种的收入和支出账户。
+- 在服务窗口按 Ctrl+C 停止。关闭网页不会停止服务。若端口被其他程序占用，启动器不会打开该程序。可在 PowerShell 设置 `$env:PORT='8877'` 后运行 `.\scripts\FinPath.bat`，按窗口中的地址访问。
+- 更换文件或模式前先停止原实例。PowerShell 设置 `$env:FINPATH_DEMO='true'` 再运行 `pnpm start` 可体验演示模式，独立文件在数据库路径末尾追加 `.demo.sqlite3`。关闭该终端后用新终端正常启动即可回到日常库。
+
+### 备份与更新
+
+数据路径和旧版迁移详见下方「单机数据库位置与旧库迁移」。已有库启动前的快照存放在数据库同目录的 `backups/` 下。请将备份另存到受保护的位置，避免同步到公开目录。网页「数据导出与备份」中的 JSON 和 CSV 用于财务数据交换，完整回退请用 SQLite 快照。
+
+更新前先停止服务，用 SQLite 工具的 `.backup` 命令将当前库备份到一个新的文件名，并保留旧版源码。更新源码后重新执行安装和构建命令，启动并核对账户与余额。回退时停止服务，使用旧版源码和备份副本，在 PowerShell 指定 `$env:FINPATH_SQLITE_PATH='D:\FinPath\rollback.sqlite3'` 再启动。不要覆盖现用文件。
+
 ## FinPath
 
 FinPath is the working name of a goal-driven personal and household finance
