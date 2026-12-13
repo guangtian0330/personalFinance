@@ -1,3 +1,4 @@
+import { LocalRecovery } from './LocalRecovery.js';
 import type { BackupValidation } from '@finpath/contracts';
 import { useRef, useState } from 'react';
 import type { createApiClient } from './api-client.js';
@@ -55,6 +56,7 @@ export function BackupPanel({ client }: { client: ReturnType<typeof createApiCli
     <details className="budget-disclosure">
       <summary>数据导出与备份</summary>
       <section aria-label="数据导出与备份">
+        {document.documentElement.dataset.finpathLocal === 'true' && <LocalRecovery />}
         <p>备份包含工作区财务记录。请将下载文件存放在受保护的位置。</p>
         <ul>
           <li>

@@ -19,7 +19,10 @@ export function loadLocalWeb(root = fileURLToPath(new URL('../../web/build/', im
     !lstatSync(join(root, 'index.html')).isFile()
   )
     throw new Error('Invalid web build');
-  const index = readFileSync(join(root, 'index.html'));
+  const index = readFileSync(join(root, 'index.html'), 'utf8').replace(
+    '<html ',
+    '<html data-finpath-local="true" ',
+  );
   const files = new Map<string, { type: string; bytes: Uint8Array<ArrayBuffer> }>();
   for (const entry of readdirSync(assets, { withFileTypes: true })) {
     const type = types.get(extname(entry.name));

@@ -1,3 +1,4 @@
+import { localSnapshots } from './local-snapshots.js';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve, win32, posix } from 'node:path';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, rmSync, lstatSync } from 'node:fs';
@@ -28,17 +29,14 @@ export function defaultLocalDatabasePath(
 function sidecars(file: string) {
   return ['-wal', '-shm', '-journal'].some((ext) => existsSync(file + ext));
 }
-export function snapshotBeforeOpen(file: string, folder = join(dirname(file), 'backups')) {
+export function snapshotBeforeOpen(file: string, snapshots = localSnapshots(file)) {
   if (!existsSync(file) || lstatSync(file).size === 0) {
     if (sidecars(file)) throw new Error('Database sidecars present without a valid main file');
     return;
   }
-  mkdirSync(folder, { recursive: true, mode: 0o700 });
   const source = new DatabaseSync(file, { readOnly: true });
   try {
-    const destination = join(folder, 'startup-' + crypto.randomUUID() + '.sqlite3');
-    source.prepare('VACUUM INTO ?').run(destination);
-    return destination;
+    return snapshots.capture(source, 'startup');
   } finally {
     source.close();
   }
