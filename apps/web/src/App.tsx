@@ -1,3 +1,4 @@
+import { AccountPanel } from './AccountPanel.js';
 import { BackupPanel } from './BackupPanel.js';
 import { CsvImportPanel } from './CsvImportPanel.js';
 import { NetWorthPanel } from './NetWorthPanel.js';
@@ -411,6 +412,11 @@ export function App() {
                   ))}
                 </ul>
               ))}
+            <AccountPanel
+              client={client}
+              accounts={accounts}
+              refresh={() => setRefreshKey((n) => n + 1)}
+            />
           </section>
 
           <section className="entry-panel" aria-labelledby="entry-title">

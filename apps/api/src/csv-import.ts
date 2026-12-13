@@ -64,6 +64,7 @@ export function registerCsvImportRoutes(app: Hono<ApiEnvironment>, dependencies:
           throw new ApiFailure('UNPROCESSABLE_ENTITY');
         if (hasDatabaseMessage(error, 'RESERVATION_SHORTFALL'))
           throw new ApiFailure('RESERVATION_SHORTFALL');
+        if (hasDatabaseMessage(error, 'archived posting account')) throw new ApiFailure('CONFLICT');
         if (hasDatabaseMessage(error, 'invalid posting category')) throw new ApiFailure('CONFLICT');
         if (hasDatabaseMessage(error, 'UNIQUE constraint failed')) {
           const raced = await Promise.all(

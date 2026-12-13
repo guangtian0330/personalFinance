@@ -1,4 +1,6 @@
 import {
+  type NewAccount,
+  type EditAccount,
   API_ERRORS,
   API_PREFIX,
   BackupValidationSchema,
@@ -425,6 +427,30 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         `/private/budgets/${encodeURIComponent(id)}/activate`,
         jsonPost({ expectedVersion }, { 'If-Match': `"${expectedActive}"` }),
         BudgetVersionSchema,
+        200,
+      );
+    },
+    getArchivedAccounts() {
+      return request(
+        '/private/accounts/archived',
+        { cache: 'no-store' },
+        AccountResponseSchema.array(),
+        200,
+      );
+    },
+    createAccount(input: NewAccount, key: string) {
+      return request(
+        '/private/accounts',
+        jsonPost(input, { 'Idempotency-Key': key }),
+        AccountResponseSchema,
+        201,
+      );
+    },
+    editAccount(id: string, input: EditAccount) {
+      return request(
+        `/private/accounts/${encodeURIComponent(id)}`,
+        { ...jsonPost(input), method: 'PATCH' },
+        AccountResponseSchema,
         200,
       );
     },

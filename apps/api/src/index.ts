@@ -1,3 +1,4 @@
+import { registerAccounts, type AccountAdmin } from './accounts.ts';
 import { registerPrivacy, type PrivacyDependencies } from './privacy.ts';
 import { type BackupReader, registerBackupRoutes } from './backup.ts';
 import { registerCsvImportRoutes } from './csv-import.ts';
@@ -68,6 +69,7 @@ import {
 export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
   dependencies: PrivacyDependencies & {
+    readonly accountAdmin?: AccountAdmin;
     readonly membershipRole?: (workspaceId: string, actorId: string) => string | null;
     readonly ledger?: LedgerRepository;
     readonly backup?: BackupReader;
@@ -159,6 +161,7 @@ export function createApp(
     await next();
   });
 
+  registerAccounts(app, dependencies.accountAdmin);
   registerPrivacy(app, dependencies, authConfig.sessions?.origin);
   const sessionHost = authConfig.sessions;
   if (sessionHost?.handle) {
@@ -505,6 +508,7 @@ export function createApp(
         if (hasDatabaseMessage(error, 'RESERVATION_SHORTFALL')) {
           throw new ApiFailure('RESERVATION_SHORTFALL');
         }
+        if (hasDatabaseMessage(error, 'archived posting account')) throw new ApiFailure('CONFLICT');
         if (hasDatabaseMessage(error, 'invalid posting category')) {
           throw new ApiFailure('UNPROCESSABLE_ENTITY');
         }
