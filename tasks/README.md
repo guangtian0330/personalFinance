@@ -2,6 +2,8 @@
 
 ## 本地优先单机版
 
+实现集成 **10/10 Integrated**（LOCAL-01 至 LOCAL-10）。各项实现 PR 与同一提交的 Ubuntu、Windows 检查见下方。Muse（电子谦哥，用户委派）的体验清单待回传，未计为人工体验通过。Windows CI 验证了批处理复用实例，桌面双击与浏览器唤起待实机核验。仅限本机单用户，未授权生产发布。
+
 | Task | State | Evidence |
 | --- | --- | --- |
 | LOCAL-01 账户管理与期初余额 | Integrated | [PR #99](https://github.com/guangtian0330/personalFinance/pull/99) 合并 `0048c7bc19d863caf5f48a5c19930f25f84431a6`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49053130535) 通过 `28ad611d7d7f7b9b612bdbc3da15b1028abe4f27`，独立复审通过。 ADR-0031 · 按长期预授权执行增量账户 API。期初资产与欠款双分录，归档可恢复，CSV 并发归档返回 409 且整批回滚。Linux 格式、lint、类型、构建、全量测试、账本回归与 42 条浏览器用例通过。 |
@@ -13,7 +15,7 @@
 | LOCAL-07 用户目录与旧库迁移 | Integrated | [PR #111](https://github.com/guangtian0330/personalFinance/pull/111) 合并 `42f4483158bbfc8abea419b6c3bed1347859a660`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49131988262) 通过 `f83c03b4b3ca115f0899c7f71d120f67509c233e`，独立复审通过。 ADR-0037 · 用户目录、路径覆盖、WAL 一致迁移及写前备份。旧库残留旁文件时拒绝空库启动，既有目标不覆盖。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。 |
 | LOCAL-08 单机身份与空工作区 | Integrated | [PR #113](https://github.com/guangtian0330/personalFinance/pull/113) 合并 `de7e8fa14c5958cfc295b8a8e735f8acd98d20b5`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49134077438) 通过 `403fbb0330ee0e97658779e2b7de48902d6c0198`，独立复审通过。 ADR-0038 · 单机 owner 空库、基础分类、旧库隔离、撤权拒绝和显式演示库，未装配 Better Auth。Linux 格式、lint、类型、构建、全量测试（Vitest 138）、独立账本回归与 54 条浏览器用例通过。 |
 | LOCAL-09 Windows启动器与使用指南 | Integrated | [PR #115](https://github.com/guangtian0330/personalFinance/pull/115) 合并 `5a7ebbffb1989a50ed65ec074c14608a7b9a1d4b`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49137244631) 通过 `dcd71bd245f03afcbc64040c05dd263b18aa7c20`，独立复审通过。 ADR-0039 · 脚本复用已就绪实例，检查端口冲突、重启和预连接停服，README 补安装、备份与回退。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 54 条浏览器用例通过。Windows 批处理复用由 CI 验证。 |
-| LOCAL-10 自动备份与受控恢复 | Verified | ADR-0040 · 单机启动快照、轮换归档、整库下载、校验确认、恢复前备份和失败回滚。Linux 格式、lint、类型、构建、全量测试（Vitest 141）、独立账本回归与 56 条浏览器用例通过，含故障注入及断线停服。归档和手动快照仍占磁盘。 |
+| LOCAL-10 自动备份与受控恢复 | Integrated | [PR #117](https://github.com/guangtian0330/personalFinance/pull/117) 合并 `11d8bc90e76204c1d0cd2d49f7a88c555a5b2835`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49140120552) 通过 `023755d100c4ba1ca058a69f65e020f1d017cd9e`，独立复审通过。 ADR-0040 · 单机启动快照、轮换归档、整库下载、校验确认、恢复前备份和失败回滚。Linux 格式、lint、类型、构建、全量测试（Vitest 141）、独立账本回归与 56 条浏览器用例通过，含故障注入及断线停服。归档和手动快照仍占磁盘。 |
 
 ## Current work
 
