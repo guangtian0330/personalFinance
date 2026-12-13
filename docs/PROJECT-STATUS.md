@@ -10,7 +10,7 @@ Updated: 2026-12-12 (America/Toronto).
 
 ### LOCAL-01 · 账户管理与期初余额
 
-Verified · `codex/local-accounts` · ADR-0031 · Muse 代决，用户授权。按长期预授权执行增量账户 API。期初资产与欠款双分录，归档可恢复，CSV 并发归档返回 409 且整批回滚。Linux 格式、lint、类型、构建、全量测试、账本回归与 42 条浏览器用例通过。
+Integrated · [PR #99](https://github.com/guangtian0330/personalFinance/pull/99) 合并 `0048c7bc19d863caf5f48a5c19930f25f84431a6`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49053130535) 通过 `28ad611d7d7f7b9b612bdbc3da15b1028abe4f27`，独立复审通过。 `codex/local-accounts` · ADR-0031 · Muse 代决，用户授权。按长期预授权执行增量账户 API。期初资产与欠款双分录，归档可恢复，CSV 并发归档返回 409 且整批回滚。Linux 格式、lint、类型、构建、全量测试、账本回归与 42 条浏览器用例通过。
 
 Muse（电子谦哥，用户委派）待验清单：创建资产和负债并核对期初，改名，非零归档拒绝，零余额归档恢复，刷新与键盘窄屏。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
