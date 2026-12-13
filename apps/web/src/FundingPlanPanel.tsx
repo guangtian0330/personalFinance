@@ -372,6 +372,7 @@ function ProposalSummary({
               {formatMinorUnits(BigInt(line.proposedMinor), currency)}
               {line.shortfallMinor !== '0' &&
                 ` · 缺口 ${formatMinorUnits(BigInt(line.shortfallMinor), currency)}`}
+              {line.proposedMinor === '0' && ' · 本期未分配'}
               {line.etaMonths !== null && ` · 预计 ${line.etaMonths} 个月`}
               {line.reasonCodes.map((code) => ` · ${explanations[code] ?? code}`)}
             </li>
