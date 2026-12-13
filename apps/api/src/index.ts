@@ -70,6 +70,7 @@ import {
 export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
   dependencies: PrivacyDependencies & {
+    readonly standaloneOwner?: { readonly actorId: string; readonly workspaceId: string };
     readonly loopbackPort?: number;
     readonly allocationGuard?: import('./allocations.ts').AllocationGuard;
     readonly adjustments?: Adjustments;
@@ -88,7 +89,25 @@ export function createApp(
   } = {},
 ) {
   // Construct before listening: unsafe mock configurations fail at startup.
-  const authProvider = createAuthProvider(authConfig);
+  const standardProvider = createAuthProvider(authConfig);
+  const owner = dependencies.standaloneOwner && Object.freeze({ ...dependencies.standaloneOwner });
+  if (
+    owner &&
+    (authConfig.runtime !== 'local-node' ||
+      authConfig.sessions ||
+      authConfig.mockAuth === 'true' ||
+      !dependencies.membershipRole ||
+      !dependencies.loopbackPort)
+  )
+    throw new AuthConfigurationError();
+  const authProvider = owner
+    ? {
+        authenticate: async () =>
+          dependencies.membershipRole?.(owner.workspaceId, owner.actorId) === 'owner'
+            ? owner
+            : null,
+      }
+    : standardProvider;
   const loopbackPort = dependencies.loopbackPort;
   const localMock = authConfig.mockAuth === 'true';
   const app = new Hono<ApiEnvironment>();
@@ -128,13 +147,13 @@ export function createApp(
   app.use(
     `${API_PREFIX}/private/*`,
     async (context, next) => {
-      if (localMock) assertLocalMockRequest(context.req.raw, loopbackPort);
+      if (localMock || owner) assertLocalMockRequest(context.req.raw, loopbackPort);
       await next();
     },
     requireAuth(
       authProvider,
-      authConfig.sessions !== undefined,
-      authConfig.sessions?.origin,
+      authConfig.sessions !== undefined || !!owner,
+      owner ? new URL('http://127.0.0.1:' + loopbackPort).origin : authConfig.sessions?.origin,
       dependencies.membershipRole,
     ),
   );

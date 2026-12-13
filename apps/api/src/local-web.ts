@@ -78,6 +78,7 @@ export function localHandler(
     )
       return new Response(null, { status: 403 });
     if (/^\/(api|health)(\/|$)/.test(url.pathname)) return api(req);
+    if (url.pathname === '/auth') return new Response(null, { status: 404 });
     return web(req);
   };
 }
