@@ -70,6 +70,7 @@ import {
 export function createApp(
   authConfig: AuthConfiguration = { runtime: 'deployed' },
   dependencies: PrivacyDependencies & {
+    readonly allocationGuard?: import('./allocations.ts').AllocationGuard;
     readonly adjustments?: Adjustments;
     readonly accountAdmin?: AccountAdmin;
     readonly membershipRole?: (workspaceId: string, actorId: string) => string | null;
@@ -173,7 +174,13 @@ export function createApp(
   }
 
   registerOnboardingRoutes(app, dependencies.onboarding);
-  registerGoalRoutes(app, dependencies.goals, dependencies.ledger, dependencies.reservations);
+  registerGoalRoutes(
+    app,
+    dependencies.goals,
+    dependencies.ledger,
+    dependencies.reservations,
+    dependencies.allocationGuard,
+  );
   registerFundingPlanRoutes(app, dependencies.reservations, dependencies.fundingPlans);
   registerScenarioRoutes(app, dependencies.scenarios, dependencies.reservations);
   registerCarPurchaseRoutes(app, dependencies);

@@ -1,3 +1,4 @@
+import { allocationRoutes, type AllocationGuard } from './allocations.ts';
 import {
   API_PREFIX,
   CreateGoalRequestSchema,
@@ -24,7 +25,9 @@ export function registerGoalRoutes(
   repository: GoalRepository | undefined,
   ledger?: LedgerRepository,
   reservations?: ReservationRepository,
+  guard?: AllocationGuard,
 ) {
+  const allocations = allocationRoutes(app, repository, ledger, reservations, guard);
   const path = `${API_PREFIX}/private/goals`;
   app.get(path, async (context) => {
     const { workspaceId } = getAuthContext(context);
@@ -110,7 +113,10 @@ export function registerGoalRoutes(
   app.post(`${API_PREFIX}/private/goal-allocations/preview`, async (context) => {
     const { workspaceId } = getAuthContext(context);
     if (!repository || !ledger || !reservations) throw new ApiFailure('SERVICE_UNAVAILABLE');
-    const body = GoalFundingPreviewRequestSchema.safeParse(await readJson(context.req.raw));
+    const input = await readJson(context.req.raw);
+    if (input && typeof input === 'object' && 'confirmable' in input)
+      return allocations(context, input);
+    const body = GoalFundingPreviewRequestSchema.safeParse(input);
     if (!body.success) throw new ApiFailure('INVALID_REQUEST');
     const { goalId, sourceAccountId, amountMinor } = body.data;
     const [goal, accounts] = await Promise.all([

@@ -966,3 +966,48 @@ export type Adjustment =
   | { action: 'refund'; id: string; data: z.infer<typeof RefundSchema> }
   | { action: 'reverse'; id: string; data: z.infer<typeof ReverseSchema> }
   | { action: 'card-settlement'; data: z.infer<typeof SettlementSchema> };
+
+export const AllocationInputSchema = z
+  .strictObject({
+    sourceAccountId: z.string().min(1).max(128),
+    goalId: z.string().min(1).max(128),
+    action: z.enum(['reserve', 'release', 'reassign']),
+    amountMinor: PositiveMinorSchema,
+    destinationGoalId: z.string().min(1).max(128).optional(),
+    confirmable: z.literal(true),
+  })
+  .refine((x) =>
+    x.action === 'reassign'
+      ? !!x.destinationGoalId && x.destinationGoalId !== x.goalId
+      : x.destinationGoalId === undefined,
+  );
+export type AllocationInput = z.infer<typeof AllocationInputSchema>;
+export const AllocationConfirmationSchema = z.strictObject({
+  previewId: z.uuid(),
+  expectedVersion: z.number().int().nonnegative(),
+});
+export type AllocationConfirmation = z.infer<typeof AllocationConfirmationSchema>;
+export const AllocationTotalsSchema = z.strictObject({
+  available: z.string().regex(/^-?\d+$/),
+  reserved: z.string().regex(/^\d+$/),
+  goalReserved: z.string().regex(/^\d+$/),
+});
+export const AllocationPreviewSchema = AllocationTotalsSchema.extend({
+  confirmation: AllocationConfirmationSchema.nullable(),
+  shortfall: z.string().regex(/^\d+$/),
+  reason: z.enum(['ineligible', 'insufficient']).nullable(),
+});
+export type AllocationPreview = z.infer<typeof AllocationPreviewSchema>;
+export const AllocationResultSchema = z
+  .array(
+    z.strictObject({
+      groupId: z.uuid(),
+      goalId: z.string(),
+      accountId: z.string(),
+      action: z.enum(['release', 'reserve']),
+      amountMinor: PositiveMinorSchema,
+      currency: CurrencySchema,
+    }),
+  )
+  .min(1)
+  .max(2);

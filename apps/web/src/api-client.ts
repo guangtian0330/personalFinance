@@ -1,4 +1,9 @@
 import {
+  type AllocationInput,
+  type AllocationConfirmation,
+  AllocationResultSchema,
+  AllocationPreviewSchema,
+  AllocationTotalsSchema,
   type Adjustment,
   type NewAccount,
   type EditAccount,
@@ -225,6 +230,34 @@ export function createApiClient(fetcher: typeof fetch = fetch) {
         `/private/goals/${encodeURIComponent(goal.id)}/transition`,
         jsonPost({ to, expectedVersion: goal.version, reason }),
         GoalResponseSchema,
+        200,
+      );
+    },
+    allocationTotals(account: string, goal: string, signal: AbortSignal) {
+      return request(
+        '/private/goal-allocations/' +
+          encodeURIComponent(account) +
+          '/' +
+          encodeURIComponent(goal) +
+          '/totals',
+        { signal, cache: 'no-store' },
+        AllocationTotalsSchema,
+        200,
+      );
+    },
+    previewAllocation(input: AllocationInput) {
+      return request(
+        '/private/goal-allocations/preview',
+        jsonPost(input),
+        AllocationPreviewSchema,
+        200,
+      );
+    },
+    confirmAllocation(input: AllocationConfirmation) {
+      return request(
+        '/private/goal-allocations/confirm',
+        jsonPost(input),
+        AllocationResultSchema,
         200,
       );
     },
