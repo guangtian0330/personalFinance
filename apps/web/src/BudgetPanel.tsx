@@ -22,7 +22,14 @@ export function BudgetPanel({
   transactions: readonly TransactionResponse[];
   onCategories: (categories: CategoryResponse[]) => void;
 }) {
-  const [month, setMonth] = useState(() => localDateTimeValue().slice(0, 7));
+  const [selectedMonth, setMonth] = useState(() => localDateTimeValue().slice(0, 7));
+  const [annual, setAnnual] = useState(false);
+  const [year, setYear] = useState(() => selectedMonth.slice(0, 4));
+  const month = annual ? year + '-01' : selectedMonth;
+  const periodType = annual ? 'annual' : 'monthly';
+  const valid = annual
+    ? /^\d{4}$/.test(year) && Number(year) > 0 && Number(year) < 9999
+    : /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= '0001-01' && month <= '9999-11';
   const [currency, setCurrency] = useState<Currency>('CAD');
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [versions, setVersions] = useState<BudgetVersionResponse[]>([]);
@@ -56,7 +63,13 @@ export function BudgetPanel({
   }, [client, onCategories, refresh]);
 
   const [now, setNow] = useState(() => Date.now());
-  const { active, scheduled } = budgetVersionsForMonthAt(versions, month, currency, now);
+  const { active, scheduled } = budgetVersionsForMonthAt(
+    versions,
+    month,
+    currency,
+    now,
+    periodType,
+  );
   const scheduledAt = scheduled?.effectiveAt;
   useEffect(() => {
     if (!scheduledAt) return;
@@ -66,18 +79,45 @@ export function BudgetPanel({
   }, [scheduledAt, now]);
 
   return (
-    <section className="budget-panel" aria-label="月度预算">
+    <section className="budget-panel" aria-label={annual ? '年度预算' : '月度预算'}>
       <div className="budget-controls">
-        <label htmlFor="budget-month">预算月份</label>
-        <input
-          id="budget-month"
-          type="month"
-          value={month}
-          disabled={saving}
-          min="0001-01"
-          max="9999-11"
-          onChange={(event) => setMonth(event.target.value)}
-        />
+        <label>
+          预算期间
+          <select
+            disabled={saving}
+            value={periodType}
+            onChange={(e) => setAnnual(e.target.value === 'annual')}
+          >
+            <option value="monthly">按月</option>
+            <option value="annual">按年</option>
+          </select>
+        </label>
+        {annual ? (
+          <label>
+            预算年份
+            <input
+              type="number"
+              min="1"
+              max="9998"
+              disabled={saving}
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+            />
+          </label>
+        ) : (
+          <>
+            <label htmlFor="budget-month">预算月份</label>
+            <input
+              id="budget-month"
+              type="month"
+              value={month}
+              disabled={saving}
+              min="0001-01"
+              max="9999-11"
+              onChange={(event) => setMonth(event.target.value)}
+            />
+          </>
+        )}
         <details>
           <summary>高级选项</summary>
           <label htmlFor="budget-currency">预算币种</label>
@@ -107,9 +147,57 @@ export function BudgetPanel({
           未来预算版本 {scheduled.version} 已安排，将于 {scheduled.periodStart} 生效。
         </p>
       )}
-      {!loading && !error && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && (
-        <MonthlyBudget
-          key={`${month}:${currency}`}
+      {!valid && (
+        <p role="alert">{annual ? '请输入 0001 至 9998 的四位年份。' : '请选择有效月份。'}</p>
+      )}
+      {!loading && !error && valid && (
+        <details key={'history' + periodType + month + currency}>
+          <summary>预算版本历史</summary>
+          <p>
+            {annual ? year : month} · {currency} · 仅查看计划快照
+          </p>
+          {versions
+            .filter(
+              (v) =>
+                v.periodType === periodType &&
+                v.periodStart === month + '-01' &&
+                v.currency === currency,
+            )
+            .sort((a, b) => b.version - a.version)
+            .map((v) => (
+              <article key={v.id} aria-label={'预算版本 ' + v.version}>
+                <h3>
+                  版本 {v.version} ·{' '}
+                  {v.id === scheduled?.id
+                    ? '待生效'
+                    : v.id === active?.id
+                      ? '生效中'
+                      : v.state === 'draft'
+                        ? '草稿'
+                        : '已替代'}
+                </h3>
+                <ul>
+                  {v.lines.map((l) => (
+                    <li key={l.categoryId}>
+                      {categories.find((c) => c.id === l.categoryId)?.name ?? l.categoryId} ·{' '}
+                      {formatMinorUnits(BigInt(l.planned.amountMinor), currency)}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          {!versions.some(
+            (v) =>
+              v.periodType === periodType &&
+              v.periodStart === month + '-01' &&
+              v.currency === currency,
+          ) && <p>暂无版本。</p>}
+        </details>
+      )}
+      {!loading && !error && valid && (
+        <PeriodBudget
+          key={periodType + month + currency}
+          periodType={periodType}
           client={client}
           month={month}
           currency={currency}
@@ -139,7 +227,8 @@ export function BudgetPanel({
   );
 }
 
-function MonthlyBudget({
+function PeriodBudget({
+  periodType,
   client,
   month,
   currency,
@@ -151,6 +240,7 @@ function MonthlyBudget({
   onSaving,
 }: {
   client: Client;
+  periodType: BudgetVersionResponse['periodType'];
   month: string;
   currency: Currency;
   categories: readonly CategoryResponse[];
@@ -211,16 +301,17 @@ function MonthlyBudget({
       if (BigInt(amountMinor) > 9223372036854775807n) throw new Error('INVALID_AMOUNT');
       const periodStart = `${month}-01`;
       const end = new Date(`${periodStart}T00:00:00Z`);
-      end.setUTCMonth(end.getUTCMonth() + 1);
+      end.setUTCMonth(end.getUTCMonth() + (periodType === 'annual' ? 12 : 1));
       const { active: latest, scheduled } = budgetVersionsForMonthAt(
         await client.getBudgets(),
         month,
         currency,
         Date.now(),
+        periodType,
       );
       if (scheduled) throw new Error('SCHEDULED_BUDGET');
       const input: BudgetDraftRequest = {
-        periodType: 'monthly',
+        periodType,
         periodStart,
         periodEnd: end.toISOString().slice(0, 10),
         currency,
@@ -253,7 +344,7 @@ function MonthlyBudget({
         failure instanceof Error && failure.message === 'INVALID_AMOUNT'
           ? '请输入该币种支持的有效预算金额。'
           : failure instanceof Error && failure.message === 'SCHEDULED_BUDGET'
-            ? '该月已有待生效预算。请刷新后查看。'
+            ? '该期间已有待生效预算。请刷新后查看。'
             : '预算暂时无法保存。请检查分类和金额后重试。',
       );
     } finally {
@@ -277,7 +368,7 @@ function MonthlyBudget({
     <div className="budget-grid">
       <div>
         <h3>预算概览</h3>
-        {!active && <p>本月暂无生效预算。</p>}
+        {!active && <p>{periodType === 'annual' ? '本年暂无生效预算。' : '本月暂无生效预算。'}</p>}
         {reportLoading && <p role="status">正在计算预算差异…</p>}
         {reportError && (
           <div>

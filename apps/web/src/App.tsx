@@ -589,7 +589,7 @@ export function App() {
             if (event.currentTarget.open) setBudgetOpen(true);
           }}
         >
-          <summary>月度预算</summary>
+          <summary aria-label="月度预算、年度预算与版本历史">月度预算</summary>
           {budgetOpen && (
             <BudgetPanel client={client} transactions={transactions} onCategories={setCategories} />
           )}

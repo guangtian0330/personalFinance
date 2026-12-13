@@ -5,10 +5,11 @@ export function budgetVersionsForMonthAt(
   month: string,
   currency: BudgetVersionResponse['currency'],
   now: number,
+  periodType: BudgetVersionResponse['periodType'] = 'monthly',
 ) {
   const period = versions.filter(
     (item) =>
-      item.periodType === 'monthly' &&
+      item.periodType === periodType &&
       item.periodStart === `${month}-01` &&
       item.currency === currency,
   );
