@@ -46,7 +46,7 @@ Muse（电子谦哥，用户委派）待验清单：本机网页打开、深链�
 
 ### LOCAL-07 · 用户目录与旧库迁移
 
-Verified · `codex/local-data` · ADR-0037 · Muse 代决，用户授权。用户目录、路径覆盖、WAL 一致迁移及写前备份。旧库残留旁文件时拒绝空库启动，既有目标不覆盖。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。
+Integrated · [PR #111](https://github.com/guangtian0330/personalFinance/pull/111) 合并 `42f4483158bbfc8abea419b6c3bed1347859a660`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49131988262) 通过 `f83c03b4b3ca115f0899c7f71d120f67509c233e`，独立复审通过。 `codex/local-data` · ADR-0037 · Muse 代决，用户授权。用户目录、路径覆盖、WAL 一致迁移及写前备份。旧库残留旁文件时拒绝空库启动，既有目标不覆盖。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。
 
 Muse（电子谦哥，用户委派）待验清单：首次启动目录、旧库记录、覆盖路径和再次启动后数据一致性。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
