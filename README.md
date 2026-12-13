@@ -227,3 +227,15 @@ PowerShell environment. Other checkouts should select the pinned versions above.
 Use synthetic financial fixtures only. Keep credentials, real financial data,
 imports, exports, databases and backups out of Git. Production release requires
 authentication, tenant authorization, privacy and backup/restore verification.
+
+### 单机数据库位置与旧库迁移
+
+先停止旧版 FinPath，再从仓库根目录执行 `pnpm build` 和 `pnpm start`。默认数据库如下。
+
+- Windows · `%APPDATA%\FinPath\finpath.sqlite3`
+- macOS · `~/Library/Application Support/FinPath/finpath.sqlite3`
+- Linux · `$XDG_DATA_HOME/FinPath/finpath.sqlite3`，未配置时用 `~/.local/share/FinPath/finpath.sqlite3`
+
+首次启动会建目录并迁移。若仓库的 `.local-data/finpath.sqlite3` 存在而新位置尚无库，单机入口用 SQLite 复制已提交数据，含 WAL，检查完整性和外键后再启用副本。原库保留。两处都有库时只打开新位置，不合并。开发命令的默认库另存为 `.local-data/development.sqlite3`。
+
+用 `FINPATH_SQLITE_PATH` 指定其他文件会跳过自动导入。回退前停服，妥善保存当前库和备份，再将该变量指向旧库的独立副本。使用 SQLite 备份工具制作副本，勿在运行中只复制主文件。旧版不会自动获得迁移后的新增记录。若目标文件系统不支持硬链接，可用 SQLite 的 `.backup` 命令复制到不存在的新文件，再指定该文件。请勿把数据库或备份提交到仓库。

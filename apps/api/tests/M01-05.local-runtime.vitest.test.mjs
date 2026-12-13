@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/index.ts';
-import { defaultLocalDatabasePath, openLocalLedger } from '@finpath/persistence/local-sqlite';
+import { legacyLocalDatabasePath, openLocalLedger } from '@finpath/persistence/local-sqlite';
 
 const localAuth = {
   runtime: 'local-node',
@@ -23,8 +23,8 @@ describe('M01-05 local persistent SQLite API runtime', () => {
     directory = undefined;
   });
 
-  it('keeps the default database under the repository-local ignored data directory', () => {
-    expect(defaultLocalDatabasePath()).toBe(join(process.cwd(), '.local-data', 'finpath.sqlite3'));
+  it('locates the legacy database under the repository-local ignored data directory', () => {
+    expect(legacyLocalDatabasePath()).toBe(join(process.cwd(), '.local-data', 'finpath.sqlite3'));
   });
 
   it('migrates, seeds synthetic CAD accounts, writes through the API and persists across reopen', async () => {

@@ -1,5 +1,9 @@
 import { serve } from '@hono/node-server';
-import { openLocalLedger } from '@finpath/persistence/local-sqlite';
+import {
+  legacyLocalDatabasePath,
+  prepareLocalPath,
+  openLocalLedger,
+} from '@finpath/persistence/local-sqlite';
 import { createApp } from './index.ts';
 import { loadLocalWeb, localHandler } from './local-web.ts';
 import { createAuthProvider } from './auth.ts';
@@ -22,7 +26,7 @@ try {
   };
   createAuthProvider(config);
   ledger = openLocalLedger({
-    ...(process.env.FINPATH_SQLITE_PATH ? { databasePath: process.env.FINPATH_SQLITE_PATH } : {}),
+    databasePath: await prepareLocalPath(legacyLocalDatabasePath()),
     seedDemoWorkspace: config.mockAuth === 'true',
   });
   const api = createApp(config, { ...ledger, loopbackPort: port });

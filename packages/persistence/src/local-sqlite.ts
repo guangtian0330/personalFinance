@@ -1,3 +1,5 @@
+import { defaultLocalDatabasePath, snapshotBeforeOpen } from './local-data.js';
+export { defaultLocalDatabasePath, prepareLocalPath } from './local-data.js';
 import { accountAdmin } from './account-admin.js';
 import { backupAccess, readLocalBackup } from './backup.js';
 import { createReportRepository } from './reports.js';
@@ -132,7 +134,7 @@ const migrationPaths = [
   new URL('../migrations/0015_m08_04_deletion_requests.sql', import.meta.url),
 ];
 
-export function defaultLocalDatabasePath(): string {
+export function legacyLocalDatabasePath(): string {
   return resolve(localRoot, '.local-data', 'finpath.sqlite3');
 }
 
@@ -179,8 +181,11 @@ export function openLocalLedger(options: {
   readonly onboarding: OnboardingProfileRepository;
   close(): void;
 } {
-  const databasePath = resolve(options.databasePath ?? defaultLocalDatabasePath());
-  mkdirSync(dirname(databasePath), { recursive: true });
+  const databasePath = resolve(
+    options.databasePath ?? (process.env.FINPATH_SQLITE_PATH || defaultLocalDatabasePath()),
+  );
+  mkdirSync(dirname(databasePath), { recursive: true, mode: 0o700 });
+  snapshotBeforeOpen(databasePath);
   const native = new DatabaseSync(databasePath);
   native.exec('PRAGMA foreign_keys = ON');
   native.exec('PRAGMA busy_timeout = 5000');
