@@ -9,6 +9,7 @@
     "pnpm": "11.25.0"
   },
   "scripts": {
+    "start": "node apps/api/dist/local.js",
     "dev": "pnpm build:contracts && pnpm --parallel --filter @finpath/api --filter @finpath/web run dev",
     "dev:api": "pnpm build:contracts && pnpm --filter @finpath/api dev",
     "dev:web": "pnpm build:contracts && pnpm --filter @finpath/web dev",
