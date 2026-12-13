@@ -52,7 +52,7 @@ Muse（电子谦哥，用户委派）待验清单：首次启动目录、旧库�
 
 ### LOCAL-08 · 单机身份与空工作区
 
-Verified · `codex/local-owner` · ADR-0038 · Muse 代决，用户授权。单机 owner 空库、基础分类、旧库隔离、撤权拒绝和显式演示库，未装配 Better Auth。Linux 格式、lint、类型、构建、全量测试（Vitest 138）、独立账本回归与 54 条浏览器用例通过。
+Integrated · [PR #113](https://github.com/guangtian0330/personalFinance/pull/113) 合并 `de7e8fa14c5958cfc295b8a8e735f8acd98d20b5`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49134077438) 通过 `403fbb0330ee0e97658779e2b7de48902d6c0198`，独立复审通过。 `codex/local-owner` · ADR-0038 · Muse 代决，用户授权。单机 owner 空库、基础分类、旧库隔离、撤权拒绝和显式演示库，未装配 Better Auth。Linux 格式、lint、类型、构建、全量测试（Vitest 138）、独立账本回归与 54 条浏览器用例通过。
 
 Muse（电子谦哥，用户委派）待验清单：空库创建首个账户、演示模式隔离、重启持久化、无登录请求。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
 
