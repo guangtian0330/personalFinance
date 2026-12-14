@@ -2,7 +2,7 @@
 
 ## 本地优先单机版
 
-实现集成 **10/10 Integrated**（LOCAL-01 至 LOCAL-10）。各项实现 PR 与同一提交的 Ubuntu、Windows 检查见下方。Muse（电子谦哥，用户委派）的体验清单待回传，未计为人工体验通过。Windows CI 验证了批处理复用实例，桌面双击与浏览器唤起待实机核验。仅限本机单用户，未授权生产发布。
+实现集成 **10/10 Integrated**（LOCAL-01 至 LOCAL-10）。Muse（电子谦哥，用户委派）于 2026-12-13（America/Toronto）完成 UX 代验，结论 **PASS**。其中 9 项通过单机实测，LOCAL-09 仅通过静态审查，Windows 双击实机核验仍待用户完成。 详见[代验记录](../docs/PROJECT-STATUS.md#local-单机版-ux-代验记录)。仅限本机单用户，未授权生产发布。
 
 | Task | State | Evidence |
 | --- | --- | --- |
