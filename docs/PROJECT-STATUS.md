@@ -1,12 +1,18 @@
 # FinPath project status
 
-Updated: 2026-12-12 (America/Toronto).
+Updated: 2026-12-13 (America/Toronto).
 
 ## Current stage
 
 ## 本地优先单机版
 
-实现集成 **10/10 Integrated**（LOCAL-01 至 LOCAL-10）。各项实现 PR 与同一提交的 Ubuntu、Windows 检查见下方。Muse（电子谦哥，用户委派）的体验清单待回传，未计为人工体验通过。Windows CI 验证了批处理复用实例，桌面双击与浏览器唤起待实机核验。仅限本机单用户，未授权生产发布。
+实现集成 **10/10 Integrated**（LOCAL-01 至 LOCAL-10）。Muse（电子谦哥，用户委派）于 2026-12-13（America/Toronto）完成 UX 代验，结论 **PASS**。其中 9 项通过单机实测，LOCAL-09 仅通过静态审查，Windows 双击实机核验仍待用户完成。
+
+### LOCAL 单机版 UX 代验记录
+
+- 验收对象为 [PR #118](https://github.com/guangtian0330/personalFinance/pull/118) 合并后的 `main`，提交 `7f237586d5e9a6a18e4f2a5cbc3e123940e6940e`。Muse 在沙箱中全新克隆该版本，构建全部通过。
+- Muse 回传的自动化结果为 Playwright local **16/16**、local API **13/13**。下方各项分别记录本次代验范围，保留原实现 PR 与双平台 CI 证据。
+- LOCAL-09 的 Windows CI 已验证批处理复用现有实例。桌面双击和浏览器实际唤起未由 Muse 实测，不影响实现集成计数。
 
 独立于原 53 Step。仅限合成数据，不装配 Better Auth，不发布。
 
@@ -14,61 +20,61 @@ Updated: 2026-12-12 (America/Toronto).
 
 Integrated · [PR #99](https://github.com/guangtian0330/personalFinance/pull/99) 合并 `0048c7bc19d863caf5f48a5c19930f25f84431a6`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49053130535) 通过 `28ad611d7d7f7b9b612bdbc3da15b1028abe4f27`，独立复审通过。 `codex/local-accounts` · ADR-0031 · Muse 代决，用户授权。按长期预授权执行增量账户 API。期初资产与欠款双分录，归档可恢复，CSV 并发归档返回 409 且整批回滚。Linux 格式、lint、类型、构建、全量测试、账本回归与 42 条浏览器用例通过。
 
-Muse（电子谦哥，用户委派）待验清单：创建资产和负债并核对期初，改名，非零归档拒绝，零余额归档恢复，刷新与键盘窄屏。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 账户与期初余额。
 
 ### LOCAL-02 · 退款、冲正与信用卡还款
 
 Integrated · [PR #101](https://github.com/guangtian0330/personalFinance/pull/101) 合并 `31137bc7cbbd65e35a5c19c25bdee5604b928afd`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49054458981) 通过 `23b59d169dfb3bca7391a48285542d63e1ae7b7b`，独立复审通过。 `codex/local-corrections` · ADR-0032 · Muse 代决，用户授权。按长期预授权执行，新增退款、冲正与还款入口，复用核心与事务，写前备份。修正复审发现的历史超退风险，补跨期回填回归。Linux 格式、lint、类型、构建、全量测试（含 Vitest 129 条）、独立账本回归与 44 条浏览器用例通过。
 
-Muse（电子谦哥，用户委派）待验清单：跨期退款、重复冲正、信用卡还款、窄屏和键盘操作。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 退款、冲正与信用卡还款。
 
 ### LOCAL-03 · 预留、释放与重新分配
 
 Integrated · [PR #103](https://github.com/guangtian0330/personalFinance/pull/103) 合并 `0df7f533441565a6c6e2b7c2a93065b57bdfec22`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49055786826) 通过 `074af6749507f27edf35aa5b3d457ad4e7eede98`，独立复审通过。 `codex/local-reservations` · ADR-0033 · Muse 代决，用户授权。按长期预授权执行，复用预留事件，确认前检查版本并备份，展示总额和缺口，受限资产与负债不计入可预留金额。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 46 条浏览器用例通过。
 
-Muse（电子谦哥，用户委派）待验清单：核对预留、释放、重新分配、受限资产与超额缺口，检查键盘与窄屏。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 资金预留。
 
 ### LOCAL-04 · 年度预算与版本历史
 
 Integrated · [PR #105](https://github.com/guangtian0330/personalFinance/pull/105) 合并 `57ba7220f5629923b5238ab2b2af3a30a36bef5a`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49056970272) 通过 `6bd9f1c68af459db6a19fcf4a0212b4b847b9f54`，独立复审通过。 `codex/local-annual-budget` · ADR-0034 · Muse 代决，用户授权。依据 ADR-0003 延用既有合同。年度与月度独立，历史只读，验证建稿与激活前的备份。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 48 条浏览器用例通过。
 
-Muse（电子谦哥，用户委派）待验清单：切换年和月、查看多版历史、重载核对金额和键盘展开。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 年度预算。
 
 ### LOCAL-05 · 分类加载、零分配与对比度
 
 Integrated · [PR #107](https://github.com/guangtian0330/personalFinance/pull/107) 合并 `8cb626780cc706c3e1415436efffabf4bb1575c2`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49058132565) 通过 `4e57ac9c81f15bc9871889b1d68a2accedf11634`，独立复审通过。 `codex/local-ux` · ADR-0035 · Muse 代决，用户授权。独立加载支出分类并提示未归类影响，零分配说明和小标签 AA 对比度已通过桌面与窄屏验证。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 52 条浏览器用例通过。
 
-Muse（电子谦哥，用户委派）待验清单：预算未打开时首笔支出归类、无分类提示、零分配与标签可读性。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 分类加载。
 
 ### LOCAL-06 · 单进程网页服务
 
 Integrated · [PR #109](https://github.com/guangtian0330/personalFinance/pull/109) 合并 `d58f5d2ead5f3238b0c36f827cdcc2f59e6daa84`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49059440036) 通过 `bc8115c2d9d9bd5007cb21ec2897a703946f308c`，独立复审通过。 `codex/local-server` · ADR-0036 · Muse 代决，用户授权。pnpm build 后 pnpm start 实测同进程同端口网页及 API，SPA 路由、资源缺失、异源拒绝和指定本机端口回归通过。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。单机 owner 在第 8 项接入。
 
-Muse（电子谦哥，用户委派）待验清单：本机网页打开、深链接刷新及同源 API。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 单进程服务。
 
 ### LOCAL-07 · 用户目录与旧库迁移
 
 Integrated · [PR #111](https://github.com/guangtian0330/personalFinance/pull/111) 合并 `42f4483158bbfc8abea419b6c3bed1347859a660`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49131988262) 通过 `f83c03b4b3ca115f0899c7f71d120f67509c233e`，独立复审通过。 `codex/local-data` · ADR-0037 · Muse 代决，用户授权。用户目录、路径覆盖、WAL 一致迁移及写前备份。旧库残留旁文件时拒绝空库启动，既有目标不覆盖。Linux 格式、lint、类型、构建、全量测试、独立账本回归与 52 条浏览器用例通过。
 
-Muse（电子谦哥，用户委派）待验清单：首次启动目录、旧库记录、覆盖路径和再次启动后数据一致性。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 数据目录。
 
 ### LOCAL-08 · 单机身份与空工作区
 
 Integrated · [PR #113](https://github.com/guangtian0330/personalFinance/pull/113) 合并 `de7e8fa14c5958cfc295b8a8e735f8acd98d20b5`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49134077438) 通过 `403fbb0330ee0e97658779e2b7de48902d6c0198`，独立复审通过。 `codex/local-owner` · ADR-0038 · Muse 代决，用户授权。单机 owner 空库、基础分类、旧库隔离、撤权拒绝和显式演示库，未装配 Better Auth。Linux 格式、lint、类型、构建、全量测试（Vitest 138）、独立账本回归与 54 条浏览器用例通过。
 
-Muse（电子谦哥，用户委派）待验清单：空库创建首个账户、演示模式隔离、重启持久化、无登录请求。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 单机 owner 身份。
 
 ### LOCAL-09 · Windows启动器与使用指南
 
 Integrated · [PR #115](https://github.com/guangtian0330/personalFinance/pull/115) 合并 `5a7ebbffb1989a50ed65ec074c14608a7b9a1d4b`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49137244631) 通过 `dcd71bd245f03afcbc64040c05dd263b18aa7c20`，独立复审通过。 `codex/local-launcher` · ADR-0039 · Muse 代决，用户授权。脚本复用已就绪实例，检查端口冲突、重启和预连接停服，README 补安装、备份与回退。Linux 格式、lint、类型、构建、全量测试、独立账本回归和 54 条浏览器用例通过。Windows 批处理复用由 CI 验证。
 
-Muse（电子谦哥，用户委派）待验清单：Windows 双击启动、浏览器自动打开、重复启动不冲突、Ctrl+C 停止后重启。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 仅静态审查通过。待用户在 Windows 实机双击启动器，核验浏览器自动打开、重复启动不冲突及 Ctrl+C 停止后重启。
 
 ### LOCAL-10 · 自动备份与受控恢复
 
 Integrated · [PR #117](https://github.com/guangtian0330/personalFinance/pull/117) 合并 `11d8bc90e76204c1d0cd2d49f7a88c555a5b2835`，[Ubuntu + Windows](https://github.com/guangtian0330/personalFinance/actions/runs/49140120552) 通过 `023755d100c4ba1ca058a69f65e020f1d017cd9e`，独立复审通过。 `codex/local-recovery` · ADR-0040 · Muse 代决，用户授权。单机启动快照、轮换归档、整库下载、校验确认、恢复前备份和失败回滚。Linux 格式、lint、类型、构建、全量测试（Vitest 141）、独立账本回归与 56 条浏览器用例通过，含故障注入及断线停服。归档和手动快照仍占磁盘。
 
-Muse（电子谦哥，用户委派）待验清单：下载 SQLite、检查轮换、取消恢复、重载核账、恢复前快照撤销、损坏快照拒绝。 记录提交、日期时区、环境、步骤、结果、脱敏证据及遗留项。
+Muse 单机实测 PASS · 备份与恢复。
 
 ### 原路线图
 
